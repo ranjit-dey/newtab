@@ -49,6 +49,10 @@ class QuickNotes {
     }
 
     this.bindEvents();
+    this.render();
+  }
+
+  render() {
     this.renderTabs();
     this.loadActiveNote();
   }

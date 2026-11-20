@@ -103,17 +103,17 @@ class MainApp {
     this.searchForm = document.getElementById('search-form');
     this.voiceSearchBtn = document.getElementById('voice-search-btn');
 
-    // Modals & Drawers
+    // Modals & Panels
     this.settingsDrawer = document.getElementById('settings-drawer');
-    this.notesDrawer = document.getElementById('notes-drawer');
-    this.todoPanel = document.getElementById('todo-panel');
-    this.timerModal = document.getElementById('timer-modal');
-    this.soundsModal = document.getElementById('sounds-modal');
     this.addShortcutModal = document.getElementById('add-shortcut-modal');
     this.cityModal = document.getElementById('city-modal');
     this.modalBackdrop = document.getElementById('modal-backdrop');
 
+    this.activeWidgetPane = 'pulse';
     this.searchEngineDropdown = null;
+
+    // Export instance to global scope
+    window.MainApp = this;
   }
 
   async init() {
@@ -123,13 +123,18 @@ class MainApp {
     // 2. Animated 5-style Clock
     window.ClockWidget.init();
 
-    // 3. Other widgets
+    // 3. Productivity modules
     await window.WeatherWidget.init();
     await window.QuoteManager.init();
     await window.ShortcutManager.init();
     await window.TodoManager.init();
     window.FocusTimer.init();
     await window.QuickNotes.init();
+    await window.DailyFocusManager.init();
+    window.OmniController.init();
+    await window.ZenManager.init();
+    await window.LocalFriendEngine.init();
+    window.CommandPalette.init();
 
     this.initGreeting();
     this.initSearchEngineDropdown();
@@ -137,6 +142,7 @@ class MainApp {
     this.initSoundscapesUI();
     this.initCityPicker();
     this.initAddShortcutModal();
+    this.initWidgetDeck();
     this.initDrawerTriggers();
     this.initKeyboardShortcuts();
 
@@ -149,14 +155,27 @@ class MainApp {
 
     if (this.nameSpanEl) {
       this.nameSpanEl.addEventListener('click', () => {
-        const currentName = window.SettingsManager.settings.userName || 'Friend';
-        const newName = prompt('What is your name?', currentName);
-        if (newName !== null && newName.trim() !== '') {
-          window.SettingsManager.settings.userName = newName.trim();
-          window.SettingsManager.save();
-          this.updateGreeting();
-          const settingInput = document.getElementById('setting-name-input');
-          if (settingInput) settingInput.value = newName.trim();
+        const currentName = window.SettingsManager?.settings?.userName || 'Friend';
+        if (window.LocalFriendEngine && typeof window.LocalFriendEngine.openCustomPromptModal === 'function') {
+          window.LocalFriendEngine.openCustomPromptModal(
+            'Personal Greeting Name',
+            'Enter your name to personalize your dashboard and local presence:',
+            currentName,
+            (newName) => {
+              if (newName && newName.trim() !== '') {
+                window.SettingsManager.settings.userName = newName.trim();
+                window.SettingsManager.save();
+                this.updateGreeting();
+                const settingInput = document.getElementById('setting-name-input');
+                if (settingInput) settingInput.value = newName.trim();
+                if (window.LocalFriendEngine) {
+                  window.LocalFriendEngine.myName = newName.trim();
+                  window.LocalFriendEngine.saveConfig();
+                  window.LocalFriendEngine.render();
+                }
+              }
+            }
+          );
         }
       });
     }
@@ -239,7 +258,7 @@ class MainApp {
       if (SpeechRecognition) {
         let recognition = null;
         let isListening = false;
-        const originalPlaceholder = this.searchInput ? this.searchInput.placeholder : 'Search the web or type a URL...';
+        const originalPlaceholder = this.searchInput ? this.searchInput.placeholder : 'Search web or type math/unit/URL...';
 
         const stopListening = () => {
           isListening = false;
@@ -316,6 +335,109 @@ class MainApp {
     }
   }
 
+  /**
+   * Structured Widget Deck Navigation & Panes Switching
+   */
+  initWidgetDeck() {
+    const tabBtns = document.querySelectorAll('.widget-tab-btn');
+    const toggleCollapseBtn = document.getElementById('btn-toggle-widget-deck');
+    const expandBtn = document.getElementById('btn-expand-widget-deck');
+    const rightAside = document.querySelector('.dashboard-right');
+    const viewport = document.getElementById('app-viewport');
+
+    const updateCollapsedUI = (isCollapsed) => {
+      rightAside?.classList.toggle('deck-collapsed', isCollapsed);
+      viewport?.classList.toggle('deck-collapsed', isCollapsed);
+      if (expandBtn) expandBtn.style.display = isCollapsed ? 'inline-flex' : 'none';
+    };
+
+    tabBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const targetWidget = btn.dataset.widget;
+        this.switchWidgetPane(targetWidget);
+      });
+    });
+
+    // Collapse toggle button in right header
+    if (toggleCollapseBtn) {
+      toggleCollapseBtn.addEventListener('click', () => {
+        const isCollapsed = !rightAside?.classList.contains('deck-collapsed');
+        updateCollapsedUI(isCollapsed);
+        try { localStorage.setItem('aura_deck_collapsed', isCollapsed ? 'true' : 'false'); } catch (e) {}
+      });
+    }
+
+    // Expand button in left header
+    if (expandBtn) {
+      expandBtn.addEventListener('click', () => {
+        updateCollapsedUI(false);
+        try { localStorage.setItem('aura_deck_collapsed', 'false'); } catch (e) {}
+      });
+    }
+
+    // Restore collapsed state
+    try {
+      const savedCollapsed = localStorage.getItem('aura_deck_collapsed') === 'true';
+      if (savedCollapsed) {
+        updateCollapsedUI(true);
+      }
+    } catch (e) {}
+
+    // Restore active widget pane
+    try {
+      const savedTab = localStorage.getItem('aura_active_widget');
+      if (savedTab && document.getElementById(`widget-pane-${savedTab}`)) {
+        this.switchWidgetPane(savedTab, false);
+      }
+    } catch (e) {}
+  }
+
+  switchWidgetPane(paneName, saveToStorage = true) {
+    const targetPane = document.getElementById(`widget-pane-${paneName}`);
+    if (!targetPane) return;
+
+    this.activeWidgetPane = paneName;
+
+    // Expand deck if collapsed
+    const rightAside = document.querySelector('.dashboard-right');
+    const viewport = document.getElementById('app-viewport');
+    const expandBtn = document.getElementById('btn-expand-widget-deck');
+    if (rightAside?.classList.contains('deck-collapsed')) {
+      rightAside.classList.remove('deck-collapsed');
+      viewport?.classList.remove('deck-collapsed');
+      if (expandBtn) expandBtn.style.display = 'none';
+      try { localStorage.setItem('aura_deck_collapsed', 'false'); } catch (e) {}
+    }
+
+    // Update tab buttons
+    document.querySelectorAll('.widget-tab-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.widget === paneName);
+    });
+
+    // Update panes
+    document.querySelectorAll('.widget-pane').forEach(pane => {
+      pane.classList.toggle('active', pane.id === `widget-pane-${paneName}`);
+    });
+
+    // Trigger renders for active pane
+    if (paneName === 'pulse' && window.LocalFriendEngine?.render) {
+      window.LocalFriendEngine.render();
+    } else if (paneName === 'notes' && window.QuickNotes) {
+      if (typeof window.QuickNotes.render === 'function') {
+        window.QuickNotes.render();
+      } else {
+        window.QuickNotes.renderTabs?.();
+        window.QuickNotes.loadActiveNote?.();
+      }
+    } else if (paneName === 'todos' && window.TodoManager?.render) {
+      window.TodoManager.render();
+    }
+
+    if (saveToStorage) {
+      try { localStorage.setItem('aura_active_widget', paneName); } catch (e) {}
+    }
+  }
+
   initSoundscapesUI() {
     const soundBtns = document.querySelectorAll('.sound-chip');
     const playPauseBtn = document.getElementById('sound-play-toggle');
@@ -334,7 +456,6 @@ class MainApp {
           case 'noise': window.SoundscapeEngine.playBrownNoise(); break;
         }
         if (playPauseBtn) playPauseBtn.textContent = 'Pause Sound';
-        document.getElementById('sounds-toggle-btn')?.classList.add('playing');
       });
     });
 
@@ -344,12 +465,10 @@ class MainApp {
           window.SoundscapeEngine.stop();
           soundBtns.forEach(b => b.classList.remove('active'));
           playPauseBtn.textContent = 'Play';
-          document.getElementById('sounds-toggle-btn')?.classList.remove('playing');
         } else {
           window.SoundscapeEngine.playRain();
           soundBtns[0]?.classList.add('active');
           playPauseBtn.textContent = 'Pause Sound';
-          document.getElementById('sounds-toggle-btn')?.classList.add('playing');
         }
       });
     }
@@ -362,30 +481,27 @@ class MainApp {
   }
 
   initDrawerTriggers() {
-    // Backdrop
+    // Backdrop click closes full-window modals
     if (this.modalBackdrop) {
       this.modalBackdrop.addEventListener('click', () => this.closeAllModals());
     }
 
-    // Settings
+    // Command Palette Trigger
+    document.getElementById('palette-trigger-btn')?.addEventListener('click', () => {
+      window.CommandPalette?.open();
+    });
+
+    // Zen Breathing Trigger
+    document.getElementById('zen-trigger-btn')?.addEventListener('click', () => {
+      window.ZenManager?.openBreathing();
+    });
+    document.getElementById('btn-sound-start-zen')?.addEventListener('click', () => {
+      window.ZenManager?.openBreathing();
+    });
+
+    // Settings Modal
     document.getElementById('settings-toggle-btn')?.addEventListener('click', () => this.toggleModal(this.settingsDrawer));
     document.getElementById('settings-close-btn')?.addEventListener('click', () => this.closeModal(this.settingsDrawer));
-
-    // Notes
-    document.getElementById('notes-toggle-btn')?.addEventListener('click', () => this.toggleModal(this.notesDrawer));
-    document.getElementById('notes-close-btn')?.addEventListener('click', () => this.closeModal(this.notesDrawer));
-
-    // Todo
-    document.getElementById('todo-toggle-btn')?.addEventListener('click', () => this.toggleModal(this.todoPanel, false));
-    document.getElementById('todo-close-btn')?.addEventListener('click', () => this.closeModal(this.todoPanel));
-
-    // Focus Timer
-    document.getElementById('timer-pill-btn')?.addEventListener('click', () => this.toggleModal(this.timerModal));
-    document.getElementById('timer-close-btn')?.addEventListener('click', () => this.closeModal(this.timerModal));
-
-    // Sounds
-    document.getElementById('sounds-toggle-btn')?.addEventListener('click', () => this.toggleModal(this.soundsModal));
-    document.getElementById('sounds-close-btn')?.addEventListener('click', () => this.closeModal(this.soundsModal));
   }
 
   toggleModal(modalEl, useBackdrop = true) {
@@ -408,14 +524,14 @@ class MainApp {
   closeModal(modalEl) {
     if (!modalEl) return;
     modalEl.classList.remove('open');
-    const openModals = document.querySelectorAll('.modal-window.open, .drawer-panel.open');
+    const openModals = document.querySelectorAll('.modal-window.open');
     if (openModals.length === 0 && this.modalBackdrop) {
       this.modalBackdrop.classList.remove('active');
     }
   }
 
   closeAllModals() {
-    document.querySelectorAll('.modal-window.open, .drawer-panel.open, .popover-panel.open').forEach(el => {
+    document.querySelectorAll('.modal-window.open').forEach(el => {
       el.classList.remove('open');
     });
     if (this.modalBackdrop) {
@@ -517,6 +633,20 @@ class MainApp {
       const activeTag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
       const isInput = activeTag === 'input' || activeTag === 'textarea';
 
+      // Press 'T' to open Tasks in the right deck when not typing
+      if ((e.key === 't' || e.key === 'T') && !isInput && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        this.switchWidgetPane('todos');
+        setTimeout(() => document.getElementById('todo-input')?.focus(), 50);
+      }
+
+      // Press 'N' to open Notes in the right deck when not typing
+      if ((e.key === 'n' || e.key === 'N') && !isInput && !e.metaKey && !e.ctrlKey) {
+        e.preventDefault();
+        this.switchWidgetPane('notes');
+        setTimeout(() => document.getElementById('notes-textarea')?.focus(), 50);
+      }
+
       // Press '/' to focus search omnibar
       if (e.key === '/' && !isInput) {
         e.preventDefault();
@@ -526,13 +656,24 @@ class MainApp {
 
       // Escape to close open modal / blur search
       if (e.key === 'Escape') {
-        if (document.querySelectorAll('.modal-window.open, .drawer-panel.open, .popover-panel.open').length > 0) {
+        if (document.querySelectorAll('.modal-window.open').length > 0) {
           this.closeAllModals();
         } else if (isInput) {
           document.activeElement.blur();
         }
       }
     });
+
+    // Make the search shortcut hint clickable to open Command Palette
+    const shortcutHint = document.querySelector('.search-shortcut-hint');
+    if (shortcutHint) {
+      shortcutHint.style.cursor = 'pointer';
+      shortcutHint.title = 'Open Command Palette (Cmd + K)';
+      shortcutHint.onclick = (e) => {
+        e.preventDefault();
+        window.CommandPalette?.open();
+      };
+    }
   }
 }
 

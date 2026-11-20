@@ -1,45 +1,56 @@
-# New Tab — Minimal, Serene & Customizable Dashboard
+# New Tab — Minimal, Serene & Hyper-Productive Dashboard
 
-A clean, modern, and human-crafted new tab extension built with authentic frosted glassmorphism, responsive design, and native Web APIs (Manifest V3 compatible with Chrome, Brave, Edge, Arc, and Opera).
+A clean, modern, and human-crafted new tab extension built with authentic frosted glassmorphism, responsive design, native Web APIs (Manifest V3 compatible with Chrome, Brave, Edge, Arc, and Opera), and a built-in **Pulse** peer collaboration network.
 
 ---
 
-## Features
+## Architecture: Two-Sided Productivity Workspace
 
-- **22 Curated 4K Wallpapers & Solid Colors**:
-  - High-definition atmospheric landscapes (*Alpine Peaks, Misty Redwoods, Nordic Cascade, Sahara Twilight, Glacial Reflection, Mount Fuji*).
-  - Deep space vistas (*Deep Nebula, Earth Atmosphere, Milky Way Ridge, Solar Corona*).
-  - Cyberpunk & urban dusk (*Shinjuku Rain, Shanghai Dusk, Neon Backstreet*).
-  - Minimalist architecture & 3D flow (*Bauhaus Shadows, Kyoto Pavilion, Nordic Solitude, Slate Topography, Fluid Chrome, Velvet Gradient*).
-  - **8 Solid Color Themes** (*OLED Black, Space Slate, Midnight Navy, Charcoal, Deep Emerald, Velvet Plum, Warm Espresso, Light Pearl*) + live **Hex Color Picker**.
-  - Custom local image upload with live blur and brightness sliders.
-- **Power-User Preferences & Control Center Window**:
-  - Replaces narrow sidebars with a full-window preferences dashboard (940px modal with sidebar tabs).
-  - Comprehensive control: Wallpapers & 4K, Solid Colors, Clock Typography, Pomodoro Durations, Search Engines, Widget Visibility, and JSON Backup/Restore.
-- **Upgraded & Customizable Pomodoro Focus Timer**:
-  - Customizable focus durations, short breaks, and long breaks (e.g. 50m / 10m / 20m).
-  - Exact H : M : S custom time inputs with duration slider.
-  - Quick adjustment buttons: `-5m`, `-1m`, `+1m`, `+5m` directly in the timer.
-  - Daily Pomodoro streak counter (*"X focus sessions completed today"*).
-  - Discreet office-safe acoustic micro-tap and ambient chimes.
-  - Auto-start next session toggle.
-- **5 Clock Styles with Smooth macOS Slide-Up Transitions**:
-  - *macOS Minimal*, *Glass Capsule*, *Cyber Monospace*, *Editorial Serif*, and *Bento Stack*.
-  - When minutes change, the old number slides up and fades out while the new number slides in smoothly from below.
-- **Clean Left-Aligned Custom Dropdowns**:
-  - Replaced browser system dropdowns with clean, frosted glass popovers with left-aligned labels, icons, and active checkmarks.
-- **Built-in Tip to Hide Chrome's Native Bottom Bar**:
-  - Includes a dismissible helper tip explaining how to remove the native Chrome bottom bar (`New Tab` & `Customise Chrome`) with a single right-click.
-- **Ambient Procedural Soundscapes**:
-  - Web Audio API synthesizer for *Gentle Rain*, *Ocean Waves*, *Campfire Crackle*, and *Focus Noise* with volume control.
-- **Live Weather Widget**:
-  - Free Open-Meteo API integration with automatic geolocation and searchable cities worldwide.
-- **Daily Tasks & Scratchpad**:
-  - Clean tasks checklist popover with filter tabs (*All*, *Active*, *Done*) and unread counter badge.
-  - Auto-saving scratchpad notes with word and character counters.
-- **Omni Search Bar**:
-  - Google, DuckDuckGo, Bing, Brave, Perplexity, YouTube, GitHub, Reddit.
-  - Voice search and keyboard shortcut (`/` to focus).
+New Tab v2.1.0 introduces a clean **two-sided split layout** designed to give you serene clarity on the left while providing an integrated productivity deck on the right:
+
+### 1. Left Side — Serene Normal Dashboard
+- **Header**: Minimal weather pill, quick Command Palette trigger, mindful Zen Box Breathing guide, and Preferences button.
+- **Center Hero**:
+  - **Animated 5-Style Clock**: macOS Minimal, Glass Capsule, Monospace, Editorial Serif, or Bento Stack with smooth slide-up animations.
+  - **Date & Warm Greeting**: Fully customizable with personalized display name.
+  - **Daily Primary Focus ("The Big One")**: Anchors your day to your #1 priority with streak tracking.
+  - **Omni Search Bar**: Search Google, DuckDuckGo, Bing, Brave, Perplexity, YouTube, GitHub, Reddit with real-time math evaluation (`12 * 8`) and unit conversions (`100 c to f`).
+  - **Speed-dial Shortcuts Grid**: Fast, customizable launchpad for all your favorite sites.
+- **Footer**: Daily inspirational quotes with one-click refresh.
+
+### 2. Right Side — Structured Productivity Hub
+A unified, structured widget deck with quick-switch tabs:
+- **Pulse**: Local WiFi & same-network collaboration.
+  - **Peers**: Live peer discovery across the same WiFi or different browser profiles, avatar colors, status indicators, and one-click pings (*Coffee*, *High Five*).
+  - **Local Chat**: Ephemeral, zero-account chat room scoped to your local network room.
+  - **Custom Rooms**: Join or create custom rooms (`#Office`, `#Floor2`, `#Dorm`).
+- **Focus Timer**: Pomodoro and exact custom H:M:S timer, duration slider, quick adjusters (`-5m`, `+5m`), streak tracking, and circular visual progress.
+- **Tasks & Habits**: Color-coded task priorities, today filter, task backlog, and habit streak counters.
+- **Scratchpad Notes**: Multi-note horizontal tab system with auto-saving, word/char counts, and quick copy.
+- **Ambient Soundscapes**: Web Audio procedural synthesizer for *Gentle Rain*, *Ocean Waves*, *Campfire*, and *Focus Noise* with volume slider.
+- **Serenity / Collapse Toggle**: Click the collapse button on the deck header to tuck the right side away into a 100% serene full-screen view anytime.
+
+---
+
+## Core Features & Guidelines Compliance
+
+- **Zero Emojis**: 100% SVG vector icons across all UI elements, controls, and dialogs.
+- **Strict Custom Dropdowns**: Standardized custom dropdowns with equal left and right padding, keeping chevrons aligned and gap-consistent.
+- **Subtle Modern Radii**: Consistent border radii (`--radius-sm: 6px`, `--radius-md: 8px`, `--radius-lg: 10px`, `--radius-xl: 12px`).
+- **Custom Modals**: No native browser `alert()`, `confirm()`, or `prompt()`. All alerts and confirmations use frosted glass modal dialogs.
+- **CSP Compliant**: Full Manifest V3 compliance with zero inline scripts or inline event handlers.
+
+---
+
+## Keyboard Shortcuts
+
+| Shortcut | Action |
+| :--- | :--- |
+| <kbd>Cmd</kbd> + <kbd>K</kbd> / <kbd>Ctrl</kbd> + <kbd>K</kbd> | Open Spotlight Command Palette |
+| <kbd>T</kbd> | Switch to Tasks & Habits in right deck |
+| <kbd>N</kbd> | Switch to Notes in right deck |
+| <kbd>/</kbd> | Focus Omni Search Bar |
+| <kbd>Esc</kbd> | Close open modal or blur active input |
 
 ---
 
@@ -49,8 +60,8 @@ A clean, modern, and human-crafted new tab extension built with authentic froste
    - **Chrome / Brave**: `chrome://extensions/`
    - **Edge**: `edge://extensions/`
    - **Opera**: `opera://extensions/`
-2. Enable **Developer mode** (toggle in the top-right corner).
-3. Click the **Load unpacked** button in the top-left corner.
+2. Enable **Developer mode** (toggle in top-right corner).
+3. Click the **Load unpacked** button.
 4. Select the project folder:
    ```text
    /Users/ranjitdey/Dev/newtab
@@ -61,4 +72,3 @@ A clean, modern, and human-crafted new tab extension built with authentic froste
 
 ## How to Permanently Remove the Chrome Footer
 Right-click directly on the bottom bar containing `New Tab` & `Customise Chrome`, then click **"Hide footer on New Tab page"**.
-# newtab

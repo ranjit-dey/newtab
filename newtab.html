@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>New Tab</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/icon.svg">
   <link rel="icon" type="image/png" href="assets/icons/icon48.png">
 
   <!-- Typography -->
@@ -19,13 +20,14 @@
   <div id="bg-layer"></div>
   <div id="bg-overlay"></div>
 
-  <!-- Main Viewport -->
-  <main id="app-viewport">
+  <!-- Main Viewport: Two-Sided Split Workspace -->
+  <main id="app-viewport" class="split-viewport">
 
-    <!-- Top Header -->
-    <header id="top-header" class="top-header">
-      <div class="header-left">
-        <!-- Weather Widget -->
+    <!-- ==================== LEFT SIDE: SERENE DASHBOARD ==================== -->
+    <section class="dashboard-left">
+
+      <!-- Left Header: Weather & Quick Tools -->
+      <header class="dashboard-left-header">
         <div id="weather-widget">
           <div class="weather-pill glass-interactive">
             <span class="weather-icon">
@@ -37,153 +39,532 @@
             </div>
           </div>
         </div>
-      </div>
 
-      <div class="header-right">
-        <!-- Pomodoro Focus Pill -->
-        <button id="timer-pill-btn" class="glass-pill timer-pill-btn glass-interactive" title="Focus Timer">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <circle cx="12" cy="12" r="10"></circle>
-            <polyline points="12 6 12 12 16 14"></polyline>
-          </svg>
-          <span id="timer-pill-display">25:00</span>
-        </button>
+        <div class="left-header-actions">
+          <!-- Expand Deck Pill (visible only when deck is collapsed) -->
+          <button id="btn-expand-widget-deck" class="glass-pill glass-interactive deck-expand-pill" style="display:none;" title="Expand Productivity Deck">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
+            <span>Deck</span>
+          </button>
 
-        <!-- Ambient Soundscapes Toggle -->
-        <button id="sounds-toggle-btn" class="btn-icon sounds-toggle-btn" title="Ambient Soundscapes (Rain, Waves, Fire)">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M9 18V5l12-2v13"></path>
-            <circle cx="6" cy="18" r="3"></circle>
-            <circle cx="18" cy="16" r="3"></circle>
-          </svg>
-        </button>
+          <!-- Command Palette Trigger (Cmd + K) -->
+          <button id="palette-trigger-btn" class="btn-icon" title="Command Palette (Cmd + K)">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </button>
 
-        <!-- Quick Notes Drawer Button -->
-        <button id="notes-toggle-btn" class="btn-icon" title="Scratchpad Notes">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
-            <polyline points="14 2 14 8 20 8"></polyline>
-            <line x1="16" y1="13" x2="8" y2="13"></line>
-            <line x1="16" y1="17" x2="8" y2="17"></line>
-          </svg>
-        </button>
+          <!-- Zen Box Breathing Guide Trigger -->
+          <button id="zen-trigger-btn" class="btn-icon" title="Mindful Breathing Guide">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M8 12a4 4 0 0 1 8 0"></path>
+              <line x1="12" y1="2" x2="12" y2="4"></line>
+              <line x1="12" y1="20" x2="12" y2="22"></line>
+            </svg>
+          </button>
 
-        <!-- Settings Button -->
-        <button id="settings-toggle-btn" class="btn-icon" title="Control Center & Preferences">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-      </div>
-    </header>
-
-    <!-- Center Hero Section -->
-    <div class="center-container">
-
-      <!-- 5-Style Animated Clock with macOS Slide-Up -->
-      <section id="clock-section" class="clock-section clock-style-minimal">
-        <div class="clock-time-container">
-          <div class="clock-unit" id="unit-hours">
-            <div class="digit-box" id="digit-hours-box">
-              <span class="digit-span current">12</span>
-            </div>
-          </div>
-          <span class="clock-colon">:</span>
-          <div class="clock-unit" id="unit-minutes">
-            <div class="digit-box" id="digit-minutes-box">
-              <span class="digit-span current">00</span>
-            </div>
-          </div>
-          <div class="clock-unit seconds-unit" id="clock-seconds-wrapper" style="display:none;">
-            <span class="clock-colon">:</span>
-            <div class="digit-box" id="digit-seconds-box">
-              <span class="digit-span current">00</span>
-            </div>
-          </div>
-          <span id="clock-ampm" class="clock-ampm">AM</span>
-        </div>
-        <div id="clock-date" class="clock-date">Loading date...</div>
-      </section>
-
-      <!-- Warm Greeting -->
-      <section id="greeting-section" class="greeting-section">
-        <span id="greeting-text">Good day, </span>
-        <span id="user-name-display" class="user-name-display" title="Click to change your name">Ranjit</span>
-      </section>
-
-      <!-- Omni Search Bar with Custom Dropdown -->
-      <section id="search-container" class="search-container">
-        <form id="search-form" class="search-bar" action="javascript:void(0);">
-
-          <div id="search-engine-custom-container" class="search-engine-custom-container"></div>
-
-          <div class="search-divider"></div>
-
-          <input type="text" id="search-input" class="search-input" placeholder="Search the web or type a URL..." autocomplete="off" spellcheck="false">
-
-          <div class="search-actions">
-            <span class="search-shortcut-hint">/</span>
-            <button type="button" id="voice-search-btn" class="search-btn voice-search-btn" title="Voice Search">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                <line x1="12" y1="19" x2="12" y2="23"></line>
-                <line x1="8" y1="23" x2="16" y2="23"></line>
-              </svg>
-            </button>
-            <button type="submit" class="search-btn" title="Search">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                <circle cx="11" cy="11" r="8"></circle>
-                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-              </svg>
-            </button>
-          </div>
-        </form>
-      </section>
-
-      <!-- Quick Shortcuts Grid -->
-      <section id="shortcuts-container" class="shortcuts-container">
-        <div id="shortcuts-grid" class="shortcuts-grid">
-          <!-- Populated dynamically via shortcuts.js -->
-        </div>
-      </section>
-
-    </div>
-
-    <!-- Bottom Footer -->
-    <footer id="bottom-footer" class="bottom-footer">
-      <div class="footer-left"></div>
-
-      <!-- Inspirational Quote -->
-      <div id="quote-container" class="footer-center quote-container">
-        <p id="quote-text" class="quote-text">"The secret of getting ahead is getting started."</p>
-        <div class="quote-meta">
-          <span id="quote-author" class="quote-author">— Mark Twain</span>
-          <button id="quote-refresh" class="quote-refresh-btn" title="Next quote">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-              <polyline points="23 4 23 10 17 10"></polyline>
-              <polyline points="1 20 1 14 7 14"></polyline>
-              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+          <!-- Preferences & Control Center -->
+          <button id="settings-toggle-btn" class="btn-icon" title="Preferences & Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
             </svg>
           </button>
         </div>
+      </header>
+
+      <!-- Left Center: Time, Date, Greeting, Focus, Search, Shortcuts -->
+      <div class="dashboard-left-center">
+
+        <!-- 5-Style Animated Clock -->
+        <section id="clock-section" class="clock-section clock-style-minimal">
+          <div class="clock-time-container">
+            <div class="clock-unit" id="unit-hours">
+              <div class="digit-box" id="digit-hours-box">
+                <span class="digit-span current">12</span>
+              </div>
+            </div>
+            <span class="clock-colon">:</span>
+            <div class="clock-unit" id="unit-minutes">
+              <div class="digit-box" id="digit-minutes-box">
+                <span class="digit-span current">00</span>
+              </div>
+            </div>
+            <div class="clock-unit seconds-unit" id="clock-seconds-wrapper" style="display:none;">
+              <span class="clock-colon">:</span>
+              <div class="digit-box" id="digit-seconds-box">
+                <span class="digit-span current">00</span>
+              </div>
+            </div>
+            <span id="clock-ampm" class="clock-ampm">AM</span>
+          </div>
+          <div id="clock-date" class="clock-date">Loading date...</div>
+        </section>
+
+        <!-- Warm Greeting -->
+        <section id="greeting-section" class="greeting-section">
+          <span id="greeting-text">Good day, </span>
+          <span id="user-name-display" class="user-name-display" title="Click to change your name">Ranjit</span>
+        </section>
+
+        <!-- Daily Primary Focus ("The Big One") -->
+        <section id="daily-focus-container" class="daily-focus-container">
+          <!-- Populated via dailyfocus.js -->
+        </section>
+
+        <!-- Omni Search Bar with Custom Dropdown -->
+        <section id="search-container" class="search-container">
+          <form id="search-form" class="search-bar">
+            <div id="search-engine-custom-container" class="search-engine-custom-container"></div>
+            <div class="search-divider"></div>
+            <input type="text" id="search-input" class="search-input" placeholder="Search web or type math/unit/URL..." autocomplete="off" spellcheck="false">
+            <div class="search-actions">
+              <button type="button" class="search-shortcut-hint" title="Command Palette (Cmd + K)">Cmd K</button>
+              <button type="button" id="voice-search-btn" class="search-btn voice-search-btn" title="Voice Search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                  <line x1="12" y1="19" x2="12" y2="23"></line>
+                  <line x1="8" y1="23" x2="16" y2="23"></line>
+                </svg>
+              </button>
+              <button type="submit" class="search-btn" title="Search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <!-- Quick Shortcuts Grid -->
+        <section id="shortcuts-container" class="shortcuts-container">
+          <div id="shortcuts-grid" class="shortcuts-grid">
+            <!-- Populated dynamically via shortcuts.js -->
+          </div>
+        </section>
+
       </div>
 
-      <!-- Clean Tasks Capsule Button -->
-      <div class="footer-right">
-        <button id="todo-toggle-btn" class="glass-pill task-pill-btn glass-interactive" title="Tasks (Press T)">
-          <div class="task-pill-icon-box">
-            <svg class="task-check-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6">
+      <!-- Left Bottom: Inspirational Quote -->
+      <footer class="dashboard-left-footer">
+        <div id="quote-container" class="quote-container">
+          <p id="quote-text" class="quote-text">"The secret of getting ahead is getting started."</p>
+          <div class="quote-meta">
+            <span id="quote-author" class="quote-author">— Mark Twain</span>
+            <button id="quote-refresh" class="quote-refresh-btn" title="Next quote">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <polyline points="1 20 1 14 7 14"></polyline>
+                <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </footer>
+
+    </section>
+
+    <!-- ==================== RIGHT SIDE: STRUCTURED FEATURE HUB ==================== -->
+    <aside class="dashboard-right">
+
+      <!-- Widget Hub Top Navigation -->
+      <div class="widget-hub-header">
+        <div class="widget-hub-title-row">
+          <div class="widget-hub-brand">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+            <span class="widget-hub-heading">Productivity Hub</span>
+          </div>
+
+          <!-- Collapse / Serenity Toggle -->
+          <button id="btn-toggle-widget-deck" class="widget-deck-toggle-btn" title="Collapse / Expand productivity deck">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+
+        <!-- Segmented Widget Nav Tabs -->
+        <nav class="widget-tabs-nav" role="tablist">
+          <button class="widget-tab-btn active" data-widget="pulse" role="tab" title="Pulse (Same-WiFi Network Mesh)">
+            <span class="widget-tab-icon-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+              </svg>
+              <span id="local-friend-status-dot" class="pulse-tab-dot"></span>
+            </span>
+            <span>Pulse</span>
+            <span id="local-friend-count-badge" class="badge" style="display:none;">0</span>
+          </button>
+
+          <button class="widget-tab-btn" data-widget="timer" role="tab" title="Focus Timer">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+            <span>Focus</span>
+            <span id="timer-pill-display" class="widget-mini-time">25:00</span>
+          </button>
+
+          <button class="widget-tab-btn" data-widget="todos" role="tab" title="Tasks & Habits (Press T)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="8 12 11 15 16 9"></polyline>
             </svg>
-          </div>
-          <span class="task-pill-title">Tasks</span>
-          <span id="todo-badge" class="badge" style="display:none;">0</span>
-        </button>
+            <span>Tasks</span>
+            <span id="todo-badge" class="badge" style="display:none;">0</span>
+          </button>
+
+          <button class="widget-tab-btn" data-widget="notes" role="tab" title="Scratchpad Notes">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="16" y1="13" x2="8" y2="13"></line>
+              <line x1="16" y1="17" x2="8" y2="17"></line>
+            </svg>
+            <span>Notes</span>
+          </button>
+
+          <button class="widget-tab-btn" data-widget="sounds" role="tab" title="Ambient Soundscapes">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18V5l12-2v13"></path>
+              <circle cx="6" cy="18" r="3"></circle>
+              <circle cx="18" cy="16" r="3"></circle>
+            </svg>
+            <span>Sounds</span>
+          </button>
+        </nav>
       </div>
-    </footer>
+
+      <!-- Widget Panes Deck -->
+      <div class="widget-deck">
+
+        <!-- ==================== PANE 1: PULSE (Peers & Local Chat) ==================== -->
+        <div id="widget-pane-pulse" class="widget-pane active">
+
+          <!-- Pulse Network Status Bar -->
+          <div class="pulse-network-bar">
+            <div class="pulse-room-info">
+              <span class="pulse-room-label">Room:</span>
+              <span id="my-peer-room" class="pulse-room-name">Local WiFi</span>
+              <button id="btn-change-room" class="pulse-sub-btn" title="Change Network Room">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <button id="btn-broadcast-presence" class="pulse-sub-btn" title="Broadcast presence & refresh peers">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
+              </button>
+            </div>
+            <span id="lf-connection-pill" class="lf-live-pill" title="Network Connection Status">
+              <span class="pulse-indicator"></span>
+              <span id="lf-connection-status-text">Connected</span>
+            </span>
+          </div>
+
+          <!-- My Identity Card with Custom Dropdown -->
+          <div class="my-peer-bar glass-interactive">
+            <div class="my-peer-left">
+              <div id="my-peer-avatar" class="peer-avatar">F</div>
+              <div class="my-peer-meta">
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <span id="my-peer-name" class="my-peer-name">Friend</span>
+                  <button id="btn-edit-peer-name" class="pulse-sub-btn" title="Edit your display name">
+                    <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                  </button>
+                </div>
+                <span class="my-peer-sub">Broadcasting on same WiFi</span>
+              </div>
+            </div>
+            <div class="my-peer-right">
+              <div id="dropdown-presence-status" class="dropdown-wrapper lf-status-dropdown-wrapper"></div>
+            </div>
+          </div>
+
+          <!-- Pulse Sub-Tabs: Peers vs Local Chat -->
+          <div class="local-friend-tabs-bar">
+            <button class="local-friend-tab-btn active" data-tab="peers">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+              <span>Peers</span>
+            </button>
+            <button class="local-friend-tab-btn" data-tab="chat">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+              <span>Local Chat</span>
+            </button>
+          </div>
+
+          <!-- Sub-Tab 1: Peers List -->
+          <div id="lf-tab-peers" class="lf-tab-pane active">
+            <div id="lf-peers-list" class="lf-peers-list"></div>
+            <div class="pulse-info-card glass-interactive">
+              <div class="pulse-info-title-row">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+                <span class="pulse-info-title">Zero-Server Local Mesh</span>
+              </div>
+              <p class="pulse-info-body">Peer discovery &amp; local messages stay 100% inside your Wi-Fi mesh network via WebRTC and local BroadcastChannel. Private, instant, and serverless.</p>
+            </div>
+          </div>
+
+          <!-- Sub-Tab 2: Local Chat -->
+          <div id="lf-tab-chat" class="lf-tab-pane" style="display:none;">
+            <div id="lf-chat-messages" class="lf-chat-messages"></div>
+            <form id="local-chat-form" class="lf-chat-input-row">
+              <input type="text" id="local-chat-input" class="lf-chat-input" placeholder="Message local peers in room... (Enter to send)" autocomplete="off">
+              <button type="submit" class="btn-primary lf-chat-send-btn" title="Send message">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+              </button>
+            </form>
+          </div>
+
+        </div>
+
+        <!-- ==================== PANE 2: FOCUS TIMER ==================== -->
+        <div id="widget-pane-timer" class="widget-pane">
+          <div id="timer-modal" class="timer-widget-deck-content">
+            <div class="widget-section-header">
+              <h3 class="widget-section-title">Focus Timer</h3>
+              <p id="timer-streak-count" class="widget-section-subtitle">0 focus sessions completed today</p>
+            </div>
+
+            <div class="timer-modes">
+              <button class="timer-mode-btn active" data-mode="pomodoro">Focus (25m)</button>
+              <button class="timer-mode-btn" data-mode="short">Short Break (5m)</button>
+              <button class="timer-mode-btn" data-mode="long">Long Break (15m)</button>
+            </div>
+
+            <div class="timer-circle-container">
+              <svg class="timer-svg" width="180" height="180" viewBox="0 0 160 160">
+                <circle class="timer-circle-bg" cx="80" cy="80" r="64" />
+                <circle id="timer-progress-ring" class="timer-circle-progress" cx="80" cy="80" r="64" />
+              </svg>
+              <div id="timer-display" class="timer-display">25:00</div>
+            </div>
+
+            <!-- Quick Time Adjusters -->
+            <div class="timer-quick-adjusters">
+              <button class="timer-adjust-btn" data-delta="-5">-5m</button>
+              <button class="timer-adjust-btn" data-delta="-1">-1m</button>
+              <button class="timer-adjust-btn" data-delta="1">+1m</button>
+              <button class="timer-adjust-btn" data-delta="5">+5m</button>
+            </div>
+
+            <!-- Styled Range Slider -->
+            <div class="timer-slider-wrapper">
+              <div class="slider-header">
+                <span>Duration Slider</span>
+                <span id="timer-slider-val">25m</span>
+              </div>
+              <input type="range" id="timer-duration-slider" class="styled-range-slider" min="1" max="120" step="1" value="25">
+            </div>
+
+            <!-- Distinct H : M : S Input Boxes -->
+            <div class="custom-timer-hms-container">
+              <span class="custom-timer-title">Exact Custom Time</span>
+              <div class="custom-hms-row">
+                <div class="hms-box">
+                  <input type="number" id="timer-h-input" class="hms-input" min="0" max="23" placeholder="00" value="00">
+                  <span class="hms-unit">H</span>
+                </div>
+                <span class="hms-colon">:</span>
+                <div class="hms-box">
+                  <input type="number" id="timer-m-input" class="hms-input" min="0" max="59" placeholder="25" value="25">
+                  <span class="hms-unit">M</span>
+                </div>
+                <span class="hms-colon">:</span>
+                <div class="hms-box">
+                  <input type="number" id="timer-s-input" class="hms-input" min="0" max="59" placeholder="00" value="00">
+                  <span class="hms-unit">S</span>
+                </div>
+                <button type="button" id="timer-apply-custom-btn" class="btn-secondary hms-apply-btn">Set</button>
+              </div>
+            </div>
+
+            <div class="timer-actions">
+              <button id="timer-start-btn" class="btn-primary" style="display:inline-flex; align-items:center; gap:8px;">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span>Start</span>
+              </button>
+              <button id="timer-reset-btn" class="btn-secondary">Reset</button>
+            </div>
+
+            <!-- Daily Milestone & Ambient Quick-Companion -->
+            <div class="timer-milestones-card glass-interactive">
+              <div class="timer-milestones-header">
+                <span class="timer-milestones-title">Daily Focus Target</span>
+                <span id="timer-daily-sessions-badge" class="timer-milestones-badge">0 of 4 Sessions</span>
+              </div>
+              <div class="timer-milestones-dots" id="timer-milestones-dots">
+                <div class="milestone-dot" title="Session 1">1</div>
+                <div class="milestone-dot" title="Session 2">2</div>
+                <div class="milestone-dot" title="Session 3">3</div>
+                <div class="milestone-dot" title="Session 4">4</div>
+              </div>
+              <div class="timer-ambience-quickbar">
+                <span class="timer-ambience-title">Focus Sound:</span>
+                <button type="button" class="timer-quick-sound-btn" data-sound="rain" title="Toggle Rain Sound">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 14H9a5 5 0 1 1 4.9-6H17.5a3.5 3.5 0 1 1 0 7Z"/><path d="M8 19v2"/><path d="M12 19v2"/><path d="M16 19v2"/></svg>
+                  <span>Rain</span>
+                </button>
+                <button type="button" class="timer-quick-sound-btn" data-sound="waves" title="Toggle Ocean Waves">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c1.5 1.5 3 2 4.5 2s3-.5 4.5-2c1.5-1.5 3-2 4.5-2s3 .5 4.5 2c1.5 1.5 3 2 4.5 2"/><path d="M2 18c1.5 1.5 3 2 4.5 2s3-.5 4.5-2c1.5-1.5 3-2 4.5-2s3 .5 4.5 2c1.5 1.5 3 2 4.5 2"/></svg>
+                  <span>Waves</span>
+                </button>
+                <button type="button" class="timer-quick-sound-btn" data-sound="noise" title="Toggle White Noise">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                  <span>Noise</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== PANE 3: TASKS & HABITS ==================== -->
+        <div id="widget-pane-todos" class="widget-pane">
+          <div id="todo-panel" class="todo-widget-deck-content">
+            <div class="widget-section-header">
+              <div class="task-panel-header-left">
+                <div class="task-dot-indicator"></div>
+                <h3 class="widget-section-title">Tasks &amp; Habits</h3>
+              </div>
+            </div>
+
+            <div class="todo-segmented-control">
+              <button id="tab-btn-tasks" class="todo-segment-btn active">Tasks</button>
+              <button id="tab-btn-habits" class="todo-segment-btn">Habits &amp; Streaks</button>
+            </div>
+
+            <div class="todo-input-wrapper">
+              <input type="text" id="todo-input" class="todo-input" placeholder="Add a new task... (press Enter)">
+              <div id="dropdown-todo-priority" class="dropdown-wrapper todo-prio-custom-dropdown"></div>
+            </div>
+
+            <div class="todo-filters">
+              <button class="todo-filter-btn active" data-filter="all">All</button>
+              <button class="todo-filter-btn" data-filter="today">Today</button>
+              <button class="todo-filter-btn" data-filter="active">Active</button>
+              <button class="todo-filter-btn" data-filter="completed">Done</button>
+            </div>
+
+            <div id="todo-list" class="todo-list">
+              <!-- Populated via todos.js -->
+            </div>
+            <div id="todo-empty" class="todo-empty" style="display:none;">All done! Enjoy the clarity.</div>
+
+            <div class="todo-footer">
+              <span id="todo-count-info" class="todo-count-info">0 tasks</span>
+              <button id="todo-clear-completed" class="todo-clear-btn">Clear completed</button>
+            </div>
+            <div class="todo-hint-pill">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <span>Press <kbd>T</kbd> anywhere to focus Tasks</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== PANE 4: NOTES ==================== -->
+        <div id="widget-pane-notes" class="widget-pane">
+          <div id="notes-drawer" class="notes-widget-deck-content">
+            <div class="widget-section-header notes-deck-header">
+              <div class="notes-header-left">
+                <h3 class="widget-section-title">Notes</h3>
+                <span id="notes-count-badge" class="badge">1 note</span>
+              </div>
+              <button id="notes-new-btn" class="btn-secondary btn-sm" title="Create New Note" style="display:inline-flex; align-items:center; gap:6px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                <span>New Note</span>
+              </button>
+            </div>
+
+            <!-- Notes Horizontal Tabs Bar -->
+            <div id="notes-tabs-bar" class="notes-tabs-bar">
+              <!-- Populated dynamically via notes.js -->
+            </div>
+
+            <!-- Active Note Editor -->
+            <div class="note-editor-container">
+              <div class="note-title-wrapper">
+                <input type="text" id="note-title-input" class="note-title-input" placeholder="Untitled Note" spellcheck="false" autocomplete="off">
+                <span id="note-status-hint" class="note-auto-saved-hint">Saved</span>
+              </div>
+              <textarea id="notes-textarea" class="notes-textarea" placeholder="Start typing your note... Auto-saved instantly." spellcheck="false"></textarea>
+              <div class="notes-footer">
+                <span id="notes-stats" class="notes-stats">0 words • 0 chars</span>
+                <div class="notes-actions">
+                  <button id="notes-copy-btn" class="btn-secondary btn-sm">Copy</button>
+                  <button id="notes-delete-btn" class="btn-secondary btn-sm note-del-action" title="Delete current note">Delete</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==================== PANE 5: SOUNDSCAPES ==================== -->
+        <div id="widget-pane-sounds" class="widget-pane">
+          <div id="sounds-modal" class="sounds-widget-deck-content">
+            <div class="widget-section-header">
+              <h3 class="widget-section-title">Ambient Soundscapes</h3>
+            </div>
+
+            <div class="sound-chips-grid">
+              <button class="sound-chip" data-sound="rain">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 14H9a5 5 0 1 1 4.9-6H17.5a3.5 3.5 0 1 1 0 7Z"/><path d="M8 19v2"/><path d="M12 19v2"/><path d="M16 19v2"/></svg>
+                <span>Gentle Rain</span>
+              </button>
+              <button class="sound-chip" data-sound="waves">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c1.5 1.5 3 2 4.5 2s3-.5 4.5-2c1.5-1.5 3-2 4.5-2s3 .5 4.5 2c1.5 1.5 3 2 4.5 2"/><path d="M2 18c1.5 1.5 3 2 4.5 2s3-.5 4.5-2c1.5-1.5 3-2 4.5-2s3 .5 4.5 2c1.5 1.5 3 2 4.5 2"/></svg>
+                <span>Ocean Waves</span>
+              </button>
+              <button class="sound-chip" data-sound="campfire">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
+                <span>Campfire</span>
+              </button>
+              <button class="sound-chip" data-sound="noise">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                <span>Focus Noise</span>
+              </button>
+            </div>
+
+            <div class="sound-controls">
+              <div class="volume-slider-group">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                  <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                </svg>
+                <input type="range" id="sound-volume-slider" class="volume-slider" min="0" max="1" step="0.05" value="0.5">
+              </div>
+              <button id="sound-play-toggle" class="btn-secondary">Play</button>
+            </div>
+
+            <!-- Mindful Breathing Companion Card -->
+            <div class="sounds-companion-card glass-interactive">
+              <div class="sounds-companion-meta">
+                <div class="sounds-companion-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 12a4 4 0 0 1 8 0"></path><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line></svg>
+                </div>
+                <div>
+                  <h4 class="sounds-companion-title">Mindful Box Breathing</h4>
+                  <p class="sounds-companion-desc">Inhale 4s, Hold 4s, Exhale 4s, Hold 4s to rapidly reset focus.</p>
+                </div>
+              </div>
+              <button type="button" id="btn-sound-start-zen" class="btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span>Start Exercise</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </aside>
 
   </main>
 
@@ -209,164 +590,56 @@
   <!-- ==================== Modals & Full Windows ==================== -->
   <div id="modal-backdrop"></div>
 
-  <!-- Pomodoro Focus Timer Modal (Upgraded & Customizable) -->
-  <div id="timer-modal" class="modal-window glass-card">
+  <!-- ==================== COMMAND PALETTE (Cmd + K) ==================== -->
+  <div id="command-palette-modal" class="modal-window command-palette-window glass-card" role="dialog" aria-modal="true">
+    <div class="palette-input-wrapper">
+      <svg class="palette-search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+      <input type="text" id="palette-input" class="palette-input" placeholder="Type a command, bookmark, or search query..." autocomplete="off" spellcheck="false">
+      <span class="palette-esc-badge">ESC</span>
+      <button id="palette-close-btn" class="btn-close" title="Close">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div id="palette-results" class="palette-results-list"></div>
+    <div class="palette-footer">
+      <div class="palette-shortcut-hints">
+        <span><kbd>↑</kbd> <kbd>↓</kbd> Navigate</span>
+        <span><kbd>↵</kbd> Select</span>
+        <span><kbd>ESC</kbd> Close</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 1-MINUTE BOX BREATHING GUIDE ==================== -->
+  <div id="breathing-modal" class="modal-window breathing-window glass-card" role="dialog" aria-modal="true">
     <div class="modal-header">
       <div>
-        <h3 class="modal-title">Focus Timer</h3>
-        <p id="timer-streak-count" class="modal-subtitle">0 focus sessions completed today</p>
+        <h3 class="modal-title">Box Breathing Guide</h3>
+        <p class="modal-subtitle">4s Inhale • 4s Hold • 4s Exhale • 4s Hold</p>
       </div>
-      <button id="timer-close-btn" class="btn-close">
+      <button id="breathing-close-btn" class="btn-close" title="Close">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </div>
-
-    <div class="timer-modes">
-      <button class="timer-mode-btn active" data-mode="pomodoro">Focus (25m)</button>
-      <button class="timer-mode-btn" data-mode="short">Short Break (5m)</button>
-      <button class="timer-mode-btn" data-mode="long">Long Break (15m)</button>
-    </div>
-
-    <div class="timer-circle-container">
-      <svg class="timer-svg" width="200" height="200" viewBox="0 0 160 160">
-        <circle class="timer-circle-bg" cx="80" cy="80" r="64" />
-        <circle id="timer-progress-ring" class="timer-circle-progress" cx="80" cy="80" r="64" />
-      </svg>
-      <div id="timer-display" class="timer-display">25:00</div>
-    </div>
-
-    <!-- Quick Time Adjusters -->
-    <div class="timer-quick-adjusters">
-      <button class="timer-adjust-btn" data-delta="-5">-5m</button>
-      <button class="timer-adjust-btn" data-delta="-1">-1m</button>
-      <button class="timer-adjust-btn" data-delta="1">+1m</button>
-      <button class="timer-adjust-btn" data-delta="5">+5m</button>
-    </div>
-
-    <!-- Styled Range Slider for Duration Scrubbing -->
-    <div class="timer-slider-wrapper">
-      <div class="slider-header">
-        <span>Duration Slider</span>
-        <span id="timer-slider-val">25m</span>
+    <div class="breathing-visual-container">
+      <div id="breathing-orb" class="breathing-orb orb-idle">
+        <div id="breathing-counter" class="breathing-counter">4</div>
       </div>
-      <input type="range" id="timer-duration-slider" class="styled-range-slider" min="1" max="120" step="1" value="25">
+      <div id="breathing-instruction" class="breathing-instruction">Inhale slowly...</div>
     </div>
-
-    <!-- Distinct H : M : S Input Boxes for Custom Exact Timer -->
-    <div class="custom-timer-hms-container">
-      <span class="custom-timer-title">Exact Custom Time</span>
-      <div class="custom-hms-row">
-        <div class="hms-box">
-          <input type="number" id="timer-h-input" class="hms-input" min="0" max="23" placeholder="00" value="00">
-          <span class="hms-unit">H</span>
-        </div>
-        <span class="hms-colon">:</span>
-        <div class="hms-box">
-          <input type="number" id="timer-m-input" class="hms-input" min="0" max="59" placeholder="25" value="25">
-          <span class="hms-unit">M</span>
-        </div>
-        <span class="hms-colon">:</span>
-        <div class="hms-box">
-          <input type="number" id="timer-s-input" class="hms-input" min="0" max="59" placeholder="00" value="00">
-          <span class="hms-unit">S</span>
-        </div>
-        <button type="button" id="timer-apply-custom-btn" class="btn-secondary hms-apply-btn">Set</button>
-      </div>
-    </div>
-
-    <div class="timer-actions">
-      <button id="timer-start-btn" class="btn-primary" style="display:inline-flex; align-items:center; gap:8px;">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+    <div class="breathing-actions">
+      <button id="breathing-toggle-btn" class="btn-primary" style="display:inline-flex; align-items:center; gap:8px;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
         <span>Start</span>
       </button>
-      <button id="timer-reset-btn" class="btn-secondary">Reset</button>
     </div>
   </div>
 
-  <!-- Ambient Soundscapes Modal -->
-  <div id="sounds-modal" class="modal-window glass-card">
-    <div class="modal-header">
-      <h3 class="modal-title">Ambient Soundscapes</h3>
-      <button id="sounds-close-btn" class="btn-close">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
-    </div>
-
-    <div class="sound-chips-grid">
-      <button class="sound-chip" data-sound="rain">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 14H9a5 5 0 1 1 4.9-6H17.5a3.5 3.5 0 1 1 0 7Z"/><path d="M8 19v2"/><path d="M12 19v2"/><path d="M16 19v2"/></svg>
-        <span>Gentle Rain</span>
-      </button>
-      <button class="sound-chip" data-sound="waves">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c1.5 1.5 3 2 4.5 2s3-.5 4.5-2c1.5-1.5 3-2 4.5-2s3 .5 4.5 2c1.5 1.5 3 2 4.5 2"/><path d="M2 18c1.5 1.5 3 2 4.5 2s3-.5 4.5-2c1.5-1.5 3-2 4.5-2s3 .5 4.5 2c1.5 1.5 3 2 4.5 2"/></svg>
-        <span>Ocean Waves</span>
-      </button>
-      <button class="sound-chip" data-sound="campfire">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>
-        <span>Campfire</span>
-      </button>
-      <button class="sound-chip" data-sound="noise">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-        <span>Focus Noise</span>
-      </button>
-    </div>
-
-    <div class="sound-controls">
-      <div class="volume-slider-group">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-          <path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-        </svg>
-        <input type="range" id="sound-volume-slider" class="volume-slider" min="0" max="1" step="0.05" value="0.5">
-      </div>
-      <button id="sound-play-toggle" class="btn-secondary">Play</button>
-    </div>
-  </div>
-
-  <!-- Advanced Note Taker Drawer (Multi-note, inline name edit, save, delete) -->
-  <div id="notes-drawer" class="drawer-panel glass-card">
-    <div class="modal-header">
-      <div class="notes-header-left">
-        <h3 class="modal-title">Notes</h3>
-        <span id="notes-count-badge" class="badge">1 note</span>
-      </div>
-      <div class="notes-header-actions">
-        <button id="notes-new-btn" class="btn-secondary btn-sm" title="Create New Note" style="display:inline-flex; align-items:center; gap:6px;">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-          <span>New Note</span>
-        </button>
-        <button id="notes-close-btn" class="btn-close" title="Close Notes">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-        </button>
-      </div>
-    </div>
-
-    <!-- Horizontal Notes Tabs Bar -->
-    <div id="notes-tabs-bar" class="notes-tabs-bar">
-      <!-- Populated dynamically via notes.js -->
-    </div>
-
-    <!-- Active Note Editor -->
-    <div class="note-editor-container">
-      <div class="note-title-wrapper">
-        <input type="text" id="note-title-input" class="note-title-input" placeholder="Untitled Note" spellcheck="false" autocomplete="off">
-        <span id="note-status-hint" class="note-auto-saved-hint">Saved</span>
-      </div>
-      <textarea id="notes-textarea" class="notes-textarea" placeholder="Start typing your note... Auto-saved instantly." spellcheck="false"></textarea>
-      <div class="notes-footer">
-        <span id="notes-stats" class="notes-stats">0 words • 0 chars</span>
-        <div class="notes-actions">
-          <button id="notes-copy-btn" class="btn-secondary btn-sm">Copy</button>
-          <button id="notes-delete-btn" class="btn-secondary btn-sm note-del-action" title="Delete current note">Delete</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ==================== POWER-USER FULL WINDOW PREFERENCES MODAL ==================== -->
+  <!-- ==================== POWER-USER PREFERENCES MODAL ==================== -->
   <div id="settings-drawer" class="modal-window preferences-window glass-card" role="dialog" aria-modal="true">
-
-    <!-- Top Bar -->
     <div class="preferences-top-bar">
       <div class="preferences-title-group">
         <h2 class="preferences-main-title">Preferences & Control Center</h2>
@@ -376,422 +649,217 @@
       </button>
     </div>
 
-    <!-- Main Window Layout: Sidebar Tabs + Content Pane -->
     <div class="preferences-body">
-
-      <!-- Sidebar Navigation -->
+      <!-- Left Category Sidebar -->
       <nav class="preferences-nav-sidebar">
-        <button class="settings-tab-btn active" data-tab="wallpapers">
-          <span class="tab-icon">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-          </span>
-          <span class="tab-text">Wallpapers</span>
+        <button class="settings-tab-btn active" data-tab="general">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+          <span>General</span>
         </button>
-        <button class="settings-tab-btn" data-tab="header">
-          <span class="tab-icon">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h7"/></svg>
-          </span>
-          <span class="tab-text">Header</span>
+        <button class="settings-tab-btn" data-tab="appearance">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a10 10 0 0 0 0 20z"></path><path d="M12 18a6 6 0 0 0 0-12z"></path></svg>
+          <span>Appearance</span>
         </button>
         <button class="settings-tab-btn" data-tab="clock">
-          <span class="tab-icon">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-          </span>
-          <span class="tab-text">Clock &amp; Greeting</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
+          <span>Clock &amp; Date</span>
         </button>
         <button class="settings-tab-btn" data-tab="search">
-          <span class="tab-icon">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          </span>
-          <span class="tab-text">Search &amp; Shortcuts</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <span>Search Engine</span>
         </button>
         <button class="settings-tab-btn" data-tab="timer">
-          <span class="tab-icon">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
-          </span>
-          <span class="tab-text">Pomodoro Timer</span>
-        </button>
-        <button class="settings-tab-btn" data-tab="footer">
-          <span class="tab-icon">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16m-7 6h7"/></svg>
-          </span>
-          <span class="tab-text">Footer</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 8 14"></polyline></svg>
+          <span>Focus &amp; Break</span>
         </button>
         <button class="settings-tab-btn" data-tab="backup">
-          <span class="tab-icon">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-          </span>
-          <span class="tab-text">Data &amp; Backup</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+          <span>Backup &amp; Reset</span>
         </button>
       </nav>
 
-      <!-- Right Content Panes -->
+      <!-- Right Content Panels -->
       <div class="preferences-content-area">
-
-        <!-- Tab 1: Wallpapers & Backgrounds -->
-        <div id="tab-pane-wallpapers" class="settings-tab-pane active">
-          <div class="pane-header">
-            <h3 class="pane-title">Wallpapers</h3>
+        <!-- Tab 1: General -->
+        <div id="tab-pane-general" class="settings-tab-pane active">
+          <h3 class="pref-pane-title">General Preferences</h3>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Your Name</span>
+              <span class="setting-item-sub">Personalizes greeting and your local peer display name</span>
+            </div>
+            <input type="text" id="setting-name-input" class="settings-text-input" placeholder="Your name">
           </div>
-
-          <div id="wallpapers-gallery" class="wallpapers-gallery-grid">
-            <!-- Dynamically populated from settings.js -->
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Open Shortcuts in New Tab</span>
+              <span class="setting-item-sub">Launch quick links in background tabs</span>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-open-links-newtab">
+              <span class="toggle-slider"></span>
+            </label>
           </div>
-
-          <div class="pane-subgroup" style="margin-top: 24px;">
-            <h4 class="pane-subtitle">Solid Colors</h4>
-            <div id="solid-colors-grid" class="solid-colors-grid">
-              <!-- Populated via settings.js -->
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Temperature Unit</span>
+              <span class="setting-item-sub">Celsius (°C) or Fahrenheit (°F)</span>
             </div>
-            <div style="display:flex; align-items: center; gap: 14px; margin-top: 14px;">
-              <input type="color" id="custom-color-picker" class="custom-color-input" value="#0b0f19">
-              <span style="font-size: 0.85rem; color: var(--text-secondary);">Custom Hex Color Swatch</span>
-            </div>
+            <div id="dropdown-temp-unit" class="dropdown-wrapper"></div>
           </div>
-
-          <div class="pane-subgroup" style="margin-top: 24px;">
-            <h4 class="pane-subtitle">Custom Image</h4>
-            <div style="display: flex; gap: 12px; align-items: center; margin-top: 10px;">
-              <label class="btn-secondary" style="cursor: pointer; display: inline-flex; align-items: center; gap: 8px;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                <span>Upload Local Image</span>
-                <input type="file" id="custom-bg-input" accept="image/*" style="display: none;">
-              </label>
-              <span style="font-size: 0.8rem; color: var(--text-muted);">Supports PNG, JPG, WebP</span>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Bottom Bar Removal Tip</span>
+              <span class="setting-item-sub">Guide on hiding Chrome's dark bottom bar</span>
             </div>
-          </div>
-
-          <div class="pane-subgroup" style="margin-top: 24px;">
-            <h4 class="pane-subtitle">Atmosphere Adjustments</h4>
-            <div class="slider-group">
-              <div class="slider-header">
-                <span>Background Blur</span>
-                <span id="val-blur">0px</span>
-              </div>
-              <input type="range" id="slider-blur" min="0" max="25" step="1" value="0">
-            </div>
-
-            <div class="slider-group" style="margin-top: 12px;">
-              <div class="slider-header">
-                <span>Background Brightness</span>
-                <span id="val-brightness">90%</span>
-              </div>
-              <input type="range" id="slider-brightness" min="20" max="100" step="5" value="90">
-            </div>
+            <button id="btn-show-footer-tip" class="btn-secondary btn-sm">Show Removal Tip</button>
           </div>
         </div>
 
-        <!-- Tab 2: Header -->
-        <div id="tab-pane-header" class="settings-tab-pane">
-          <div class="pane-header">
-            <h3 class="pane-title">Top Header Bar</h3>
-            <p class="pane-desc">Configure top widgets, weather updates, and quick utility controls.</p>
+        <!-- Tab 2: Appearance -->
+        <div id="tab-pane-appearance" class="settings-tab-pane">
+          <h3 class="pref-pane-title">Appearance &amp; Wallpapers</h3>
+          <div class="pref-section-title">Wallpapers Gallery</div>
+          <div id="wallpapers-gallery" class="wallpapers-gallery"></div>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Custom Wallpaper Image</span>
+              <span class="setting-item-sub">Upload any custom local image</span>
+            </div>
+            <input type="file" id="custom-bg-input" accept="image/*" class="custom-file-input">
           </div>
-
-          <div class="settings-row-group">
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Top Header Bar</span>
-                <span class="row-subtext">Master toggle to show or hide the entire top bar</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-header" checked><span class="switch-slider"></span></label>
+          <div class="pref-section-title">Solid Colors</div>
+          <div id="solid-colors-grid" class="solid-colors-grid"></div>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Custom Solid Color</span>
+              <span class="setting-item-sub">Pick any hex or RGB tint</span>
             </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Weather Pill</span>
-                <span class="row-subtext">Show or hide live temperature in top-left</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-weather" checked><span class="switch-slider"></span></label>
+            <input type="color" id="custom-color-picker" class="custom-color-picker" value="#121624">
+          </div>
+          <div class="setting-item slider-item">
+            <div class="slider-label-row">
+              <span class="setting-item-label">Wallpaper Blur</span>
+              <span id="val-blur" class="slider-val-badge">0px</span>
             </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Weather Temperature Unit</span>
-                <span class="row-subtext">Switch between Celsius (°C) and Fahrenheit (°F)</span>
-              </div>
-              <div id="dropdown-temp-unit" class="dropdown-wrapper"></div>
+            <input type="range" id="slider-blur" class="styled-range-slider" min="0" max="25" step="1" value="0">
+          </div>
+          <div class="setting-item slider-item">
+            <div class="slider-label-row">
+              <span class="setting-item-label">Wallpaper Brightness</span>
+              <span id="val-brightness" class="slider-val-badge">100%</span>
             </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Focus Timer Pill</span>
-                <span class="row-subtext">Show or hide countdown pill in top-right</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-timer" checked><span class="switch-slider"></span></label>
-            </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Ambient Soundscapes Button</span>
-                <span class="row-subtext">Show or hide background audio soundscapes player</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-sounds" checked><span class="switch-slider"></span></label>
-            </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Scratchpad Notes Button</span>
-                <span class="row-subtext">Show or hide multi-note scratchpad drawer button</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-notes" checked><span class="switch-slider"></span></label>
-            </div>
+            <input type="range" id="slider-brightness" class="styled-range-slider" min="20" max="130" step="5" value="100">
           </div>
         </div>
 
-        <!-- Tab 3: Clock & Greeting -->
+        <!-- Tab 3: Clock & Date -->
         <div id="tab-pane-clock" class="settings-tab-pane">
-          <div class="pane-header">
-            <h3 class="pane-title">Clock &amp; Greeting</h3>
-            <p class="pane-desc">Configure clock styles, time standards, and personal greeting display.</p>
+          <h3 class="pref-pane-title">Clock &amp; Date Customization</h3>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Clock Visual Style</span>
+              <span class="setting-item-sub">Minimal, Glassmorphic, Modern Serif, Monospace, or Giant Neo</span>
+            </div>
+            <div id="dropdown-clock-style" class="dropdown-wrapper"></div>
           </div>
-
-          <div class="settings-row-group">
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Digital Clock</span>
-                <span class="row-subtext">Show or hide the main center clock display</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-clock" checked><span class="switch-slider"></span></label>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Time Format</span>
+              <span class="setting-item-sub">12-Hour (AM/PM) or 24-Hour International</span>
             </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Clock Design Style</span>
-                <span class="row-subtext">5 distinct typographic designs</span>
-              </div>
-              <div id="dropdown-clock-style" class="dropdown-wrapper"></div>
+            <div id="dropdown-time-format" class="dropdown-wrapper"></div>
+          </div>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Show Seconds</span>
+              <span class="setting-item-sub">Display real-time seconds ticking</span>
             </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Time Format</span>
-                <span class="row-subtext">Choose between standard AM/PM and 24-hour military clock</span>
-              </div>
-              <div id="dropdown-time-format" class="dropdown-wrapper"></div>
-            </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Display Seconds</span>
-                <span class="row-subtext">Show animated seconds roller</span>
-              </div>
-              <label class="switch-toggle">
-                <input type="checkbox" id="toggle-seconds">
-                <span class="switch-slider"></span>
-              </label>
-            </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Personal Greeting</span>
-                <span class="row-subtext">Show or hide the dynamic time-of-day greeting</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-greeting" checked><span class="switch-slider"></span></label>
-            </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Your Name</span>
-                <span class="row-subtext">Shown in the daily greeting</span>
-              </div>
-              <input type="text" id="setting-name-input" class="settings-text-input" placeholder="Friend">
-            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-seconds">
+              <span class="toggle-slider"></span>
+            </label>
           </div>
         </div>
 
-        <!-- Tab 4: Search & Shortcuts -->
+        <!-- Tab 4: Search Engine -->
         <div id="tab-pane-search" class="settings-tab-pane">
-          <div class="pane-header">
-            <h3 class="pane-title">Search &amp; Shortcuts</h3>
-            <p class="pane-desc">Configure search providers and speed dial bookmark navigation.</p>
-          </div>
-
-          <div class="settings-row-group">
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Omni Search Bar</span>
-                <span class="row-subtext">Show or hide the center search bar</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-search" checked><span class="switch-slider"></span></label>
+          <h3 class="pref-pane-title">Default Search Engine</h3>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Search Provider</span>
+              <span class="setting-item-sub">Google, DuckDuckGo, Bing, Brave, Perplexity, YouTube, GitHub, Reddit</span>
             </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Default Search Engine</span>
-                <span class="row-subtext">Search provider used when querying the omnibar</span>
-              </div>
-              <div id="dropdown-setting-search-engine" class="dropdown-wrapper"></div>
-            </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Speed Dial Shortcuts</span>
-                <span class="row-subtext">Show or hide the bookmarks grid below search</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-shortcuts" checked><span class="switch-slider"></span></label>
-            </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Open Shortcuts in New Tab</span>
-                <span class="row-subtext">Launch clicked speed dial bookmarks in a fresh browser tab</span>
-              </div>
-              <label class="switch-toggle">
-                <input type="checkbox" id="toggle-open-links-newtab" checked>
-                <span class="switch-slider"></span>
-              </label>
-            </div>
+            <div id="dropdown-setting-search-engine" class="dropdown-wrapper"></div>
           </div>
         </div>
 
-        <!-- Tab 5: Pomodoro Timer -->
+        <!-- Tab 5: Focus & Break -->
         <div id="tab-pane-timer" class="settings-tab-pane">
-          <div class="pane-header">
-            <h3 class="pane-title">Pomodoro &amp; Focus Session</h3>
-            <p class="pane-desc">Tailor durations, break periods, and audio chime alerts for your flow.</p>
+          <h3 class="pref-pane-title">Focus &amp; Break Durations</h3>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Focus Duration</span>
+              <span class="setting-item-sub">Default focus session minutes</span>
+            </div>
+            <input type="number" id="setting-focus-mins" class="settings-number-input" min="1" max="120" value="25">
           </div>
-
-          <div class="settings-row-group">
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Focus Interval (Minutes)</span>
-                <span class="row-subtext">Length of deep work session</span>
-              </div>
-              <input type="number" id="setting-focus-mins" class="settings-number-input" min="1" max="180" value="25">
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Short Break</span>
+              <span class="setting-item-sub">Short pause minutes</span>
             </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Short Break (Minutes)</span>
-                <span class="row-subtext">Quick breathing room interval</span>
-              </div>
-              <input type="number" id="setting-short-break-mins" class="settings-number-input" min="1" max="60" value="5">
+            <input type="number" id="setting-short-break-mins" class="settings-number-input" min="1" max="30" value="5">
+          </div>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Long Break</span>
+              <span class="setting-item-sub">Deep recovery pause minutes</span>
             </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Long Break (Minutes)</span>
-                <span class="row-subtext">Extended recovery interval</span>
-              </div>
-              <input type="number" id="setting-long-break-mins" class="settings-number-input" min="1" max="120" value="15">
+            <input type="number" id="setting-long-break-mins" class="settings-number-input" min="1" max="60" value="15">
+          </div>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Completion Sound</span>
+              <span class="setting-item-sub">Audio chime when session ends</span>
             </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Completion Chime Sound</span>
-                <span class="row-subtext">Audio cue played upon timer finish</span>
-              </div>
-              <div id="dropdown-timer-sound" class="dropdown-wrapper"></div>
+            <div id="dropdown-timer-sound" class="dropdown-wrapper"></div>
+          </div>
+          <div class="setting-item">
+            <div class="setting-item-meta">
+              <span class="setting-item-label">Auto-Start Breaks</span>
+              <span class="setting-item-sub">Start break timer automatically</span>
             </div>
-
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Auto-Start Next Session</span>
-                <span class="row-subtext">Automatically start breaks and focus sessions without clicking</span>
-              </div>
-              <label class="switch-toggle">
-                <input type="checkbox" id="toggle-timer-autostart">
-                <span class="switch-slider"></span>
-              </label>
-            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="toggle-timer-autostart">
+              <span class="toggle-slider"></span>
+            </label>
           </div>
         </div>
 
-        <!-- Tab 6: Footer -->
-        <div id="tab-pane-footer" class="settings-tab-pane">
-          <div class="pane-header">
-            <h3 class="pane-title">Bottom Footer Bar</h3>
-            <p class="pane-desc">Manage bottom bar widgets, quotes, and Chrome native bar options.</p>
-          </div>
-
-          <div class="settings-row-group">
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Bottom Footer Bar</span>
-                <span class="row-subtext">Master toggle to show or hide the entire bottom container</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-footer" checked><span class="switch-slider"></span></label>
-            </div>
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Inspiring Daily Quotes</span>
-                <span class="row-subtext">Show or hide the daily quote in the center footer</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-quotes" checked><span class="switch-slider"></span></label>
-            </div>
-            <div class="settings-input-row">
-              <div class="row-text">
-                <span class="row-label">Tasks Panel Button</span>
-                <span class="row-subtext">Show or hide the tasks button in the bottom right</span>
-              </div>
-              <label class="switch-toggle"><input type="checkbox" id="toggle-widget-todos" checked><span class="switch-slider"></span></label>
-            </div>
-          </div>
-
-          <div class="pane-subgroup" style="margin-top: 24px;">
-            <h4 class="pane-subtitle">Chrome Native Bottom Bar ("New Tab" &amp; "Customise Chrome")</h4>
-            <div class="footer-guide-box">
-              <div style="font-size: 0.85rem; line-height: 1.6; color: var(--text-secondary);">
-                <p style="margin-bottom: 8px;"><strong style="color: var(--text-primary);">How to Disable or Enable:</strong></p>
-                <ol style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px;">
-                  <li>Hover over Chrome's native bottom bar (the dark bar containing <em>"New Tab"</em> or <em>"Customise Chrome"</em>).</li>
-                  <li><strong>Right-click</strong> anywhere directly on that bar.</li>
-                  <li>Click <strong>"Hide footer on New Tab page"</strong> to toggle it.</li>
-                </ol>
-              </div>
-              <div style="display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap;">
-                <button type="button" id="btn-open-appearance" class="btn-primary btn-sm">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="3"></circle>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-                  </svg>
-                  <span>Open Appearance Settings</span>
-                </button>
-                <button type="button" id="btn-show-footer-tip" class="btn-secondary btn-sm">
-                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <circle cx="12" cy="12" r="10"></circle>
-                    <line x1="12" y1="8" x2="12" y2="12"></line>
-                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
-                  </svg>
-                  <span>Show On-Screen Pointer Alert</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tab 7: Data & Backup -->
+        <!-- Tab 6: Backup & Reset -->
         <div id="tab-pane-backup" class="settings-tab-pane">
-          <div class="pane-header">
-            <h3 class="pane-title">Data, Backup & Reset</h3>
-            <p class="pane-desc">Export your configurations as JSON, restore backups, or reset to original settings.</p>
-          </div>
-
-          <div style="display: flex; flex-direction: column; gap: 16px; margin-top: 14px;">
+          <h3 class="pref-pane-title">Backup &amp; Reset</h3>
+          <div class="backup-actions-grid">
             <div class="backup-action-card">
               <div>
-                <h4 style="font-size: 0.95rem; font-weight: 600;">Export Settings</h4>
-                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Download a JSON file containing all your shortcuts, wallpaper, and preferences.</p>
+                <h4 style="font-size: 0.95rem; font-weight: 600;">Export Configurations</h4>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Save shortcuts, settings, and notes to a JSON file.</p>
               </div>
-              <button id="backup-export-btn" class="btn-secondary">Export JSON</button>
+              <button id="backup-export-btn" class="btn-primary btn-sm">Export JSON</button>
             </div>
-
             <div class="backup-action-card">
               <div>
-                <h4 style="font-size: 0.95rem; font-weight: 600;">Import Settings</h4>
-                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Restore your preferences from an exported JSON file.</p>
+                <h4 style="font-size: 0.95rem; font-weight: 600;">Import Configurations</h4>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Restore your setup from a previously exported JSON backup.</p>
               </div>
-              <label class="btn-secondary" style="cursor: pointer;">
-                Import JSON
-                <input type="file" id="backup-import-input" accept=".json" style="display: none;">
-              </label>
+              <input type="file" id="backup-import-input" accept=".json" style="display:none;">
+              <button id="backup-import-btn" class="btn-secondary btn-sm">Import JSON</button>
             </div>
-
             <div class="backup-action-card" style="border-color: rgba(239, 68, 68, 0.3);">
               <div>
                 <h4 style="font-size: 0.95rem; font-weight: 600; color: #f87171;">Reset All to Default</h4>
-                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Erase custom configurations and return to the factory new tab state.</p>
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">Erase custom configurations and return to factory state.</p>
               </div>
               <button id="settings-reset-btn" class="btn-secondary" style="color: #f87171;">Reset Everything</button>
             </div>
@@ -799,38 +867,6 @@
         </div>
 
       </div>
-    </div>
-  </div>
-
-  <!-- Tasks Popover Panel -->
-  <div id="todo-panel" class="popover-panel glass-card">
-    <div class="modal-header">
-      <div class="task-panel-header-left">
-        <div class="task-dot-indicator"></div>
-        <h3 class="modal-title">Tasks</h3>
-      </div>
-      <button id="todo-close-btn" class="btn-close">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
-    </div>
-
-    <div class="todo-input-wrapper">
-      <input type="text" id="todo-input" class="todo-input" placeholder="Add a new task... (press Enter)">
-    </div>
-
-    <div class="todo-filters">
-      <button class="todo-filter-btn active" data-filter="all">All</button>
-      <button class="todo-filter-btn" data-filter="active">Active</button>
-      <button class="todo-filter-btn" data-filter="completed">Done</button>
-    </div>
-
-    <div id="todo-list" class="todo-list">
-      <!-- Populated via todos.js -->
-    </div>
-    <div id="todo-empty" class="todo-empty" style="display:none;">All done! Enjoy the clarity.</div>
-
-    <div class="todo-footer">
-      <button id="todo-clear-completed" class="todo-clear-btn">Clear completed</button>
     </div>
   </div>
 
@@ -886,16 +922,16 @@
       </button>
     </div>
     <div class="custom-dialog-content">
-      <h3 id="custom-dialog-title" class="custom-dialog-title">Reset Preferences</h3>
-      <p id="custom-dialog-message" class="custom-dialog-message">Are you sure you want to reset all preferences to their factory defaults? Your custom shortcuts will also be restored to default.</p>
+      <h3 id="custom-dialog-title" class="custom-dialog-title">Notice</h3>
+      <p id="custom-dialog-message" class="custom-dialog-message">Are you sure?</p>
       <div id="custom-dialog-actions" class="custom-dialog-actions">
         <button type="button" id="custom-dialog-cancel" class="btn-secondary">Cancel</button>
-        <button type="button" id="custom-dialog-confirm" class="btn-dialog-danger">Reset Everything</button>
+        <button type="button" id="custom-dialog-confirm" class="btn-dialog-danger">Confirm</button>
       </div>
     </div>
   </div>
 
-  <!-- Scripts -->
+  <!-- Core Scripts -->
   <script src="js/storage.js"></script>
   <script src="js/dropdown.js"></script>
   <script src="js/clock.js"></script>
@@ -907,6 +943,11 @@
   <script src="js/timer.js"></script>
   <script src="js/notes.js"></script>
   <script src="js/settings.js"></script>
+  <script src="js/dailyfocus.js"></script>
+  <script src="js/omnictrl.js"></script>
+  <script src="js/zen.js"></script>
+  <script src="js/localfriend.js"></script>
+  <script src="js/palette.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

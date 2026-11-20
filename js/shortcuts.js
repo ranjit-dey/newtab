@@ -59,7 +59,7 @@ class ShortcutManager {
 
       card.innerHTML = `
         <div class="shortcut-icon-wrapper">
-          <img src="${faviconUrl}" alt="${sc.title}" class="shortcut-favicon" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+          <img src="${faviconUrl}" alt="${sc.title}" class="shortcut-favicon" />
           <div class="shortcut-fallback" style="display:none;">${initial}</div>
         </div>
         <span class="shortcut-label">${sc.title}</span>
@@ -70,6 +70,16 @@ class ShortcutManager {
           </svg>
         </button>
       `;
+
+      // Handle image load error gracefully without inline event handlers (CSP compliant)
+      const img = card.querySelector('.shortcut-favicon');
+      const fallback = card.querySelector('.shortcut-fallback');
+      if (img && fallback) {
+        img.addEventListener('error', () => {
+          img.style.display = 'none';
+          fallback.style.display = 'flex';
+        });
+      }
 
       const removeBtn = card.querySelector('.shortcut-remove-btn');
       removeBtn.addEventListener('click', (e) => {

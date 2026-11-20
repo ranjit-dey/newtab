@@ -35,7 +35,11 @@ const DEFAULT_SETTINGS = {
   showTodos: true,
   showNotes: true,
   showFooter: true,
-  showHeader: true
+  showHeader: true,
+  showLocalFriend: true,
+  showDailyFocus: true,
+  enableEyeCare: true,
+  enableOmniCalc: true
 };
 
 const SEARCH_ENGINES = {
@@ -172,7 +176,9 @@ class SettingsManager {
       'todo-toggle-btn': this.settings.showTodos,
       'notes-toggle-btn': this.settings.showNotes,
       'bottom-footer': this.settings.showFooter !== false,
-      'top-header': this.settings.showHeader !== false
+      'top-header': this.settings.showHeader !== false,
+      'local-friend-btn': this.settings.showLocalFriend !== false,
+      'daily-focus-container': this.settings.showDailyFocus !== false
     };
 
     for (const [id, visible] of Object.entries(mapping)) {
@@ -508,7 +514,9 @@ class SettingsManager {
       { id: 'toggle-widget-todos', key: 'showTodos' },
       { id: 'toggle-widget-notes', key: 'showNotes' },
       { id: 'toggle-widget-footer', key: 'showFooter' },
-      { id: 'toggle-widget-header', key: 'showHeader' }
+      { id: 'toggle-widget-header', key: 'showHeader' },
+      { id: 'toggle-widget-local-friend', key: 'showLocalFriend' },
+      { id: 'toggle-widget-daily-focus', key: 'showDailyFocus' }
     ];
 
     widgetToggles.forEach(({ id, key }) => {
@@ -569,7 +577,14 @@ class SettingsManager {
       });
     }
 
+    const importBtn = document.getElementById('backup-import-btn');
     const importInput = document.getElementById('backup-import-input');
+    if (importBtn && importInput) {
+      importBtn.addEventListener('click', () => {
+        importInput.click();
+      });
+    }
+
     if (importInput) {
       importInput.addEventListener('change', (e) => {
         const file = e.target.files[0];

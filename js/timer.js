@@ -82,7 +82,25 @@ class FocusTimer {
       });
     }
 
+    // Quick Ambient Sound companions
+    document.querySelectorAll('.timer-quick-sound-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const soundType = btn.dataset.sound;
+        const isActive = btn.classList.contains('active');
+        document.querySelectorAll('.timer-quick-sound-btn').forEach(b => b.classList.remove('active'));
+        if (isActive) {
+          window.SoundscapeEngine?.stop();
+        } else {
+          btn.classList.add('active');
+          if (soundType === 'rain') window.SoundscapeEngine?.playRain();
+          else if (soundType === 'waves') window.SoundscapeEngine?.playWaves();
+          else if (soundType === 'noise') window.SoundscapeEngine?.playBrownNoise();
+        }
+      });
+    });
+
     this.updateDisplay();
+    this.updateStreakDisplay();
   }
 
   syncFromSettings() {
@@ -292,6 +310,15 @@ class FocusTimer {
     if (this.streakEl) {
       this.streakEl.textContent = `${this.completedToday} session${this.completedToday === 1 ? '' : 's'} completed today`;
     }
+    const badge = document.getElementById('timer-daily-sessions-badge');
+    if (badge) {
+      badge.textContent = `${this.completedToday} of 4 Sessions`;
+    }
+    const dots = document.querySelectorAll('#timer-milestones-dots .milestone-dot');
+    dots.forEach((dot, idx) => {
+      const isDone = idx < (this.completedToday % 4 || (this.completedToday > 0 ? 4 : 0));
+      dot.classList.toggle('completed', isDone);
+    });
   }
 
   formatTime(totalSecs) {
