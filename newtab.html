@@ -41,12 +41,6 @@
         </div>
 
         <div class="left-header-actions">
-          <!-- Expand Deck Pill (visible only when deck is collapsed) -->
-          <button id="btn-expand-widget-deck" class="glass-pill glass-interactive deck-expand-pill" style="display:none;" title="Expand Productivity Deck">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="3" width="7" height="7" rx="1.5"></rect><rect x="14" y="14" width="7" height="7" rx="1.5"></rect><rect x="3" y="14" width="7" height="7" rx="1.5"></rect></svg>
-            <span>Deck</span>
-          </button>
-
           <!-- Command Palette Trigger (Cmd + K) -->
           <button id="palette-trigger-btn" class="btn-icon" title="Command Palette (Cmd + K)">
             <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -55,21 +49,21 @@
             </svg>
           </button>
 
-          <!-- Zen Box Breathing Guide Trigger -->
-          <button id="zen-trigger-btn" class="btn-icon" title="Mindful Breathing Guide">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M8 12a4 4 0 0 1 8 0"></path>
-              <line x1="12" y1="2" x2="12" y2="4"></line>
-              <line x1="12" y1="20" x2="12" y2="22"></line>
+          <!-- Preferences & Control Center -->
+          <button id="settings-toggle-btn" class="btn-icon" title="Preferences & Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/>
+              <circle cx="12" cy="12" r="3"/>
             </svg>
           </button>
 
-          <!-- Preferences & Control Center -->
-          <button id="settings-toggle-btn" class="btn-icon" title="Preferences & Settings">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="3"></circle>
-              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          <!-- Expand Nexus Deck (4-dot grid icon, placed to the right of settings) -->
+          <button id="btn-expand-widget-deck" class="btn-icon" style="display:none;" title="Open Nexus">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
             </svg>
           </button>
         </div>
@@ -109,11 +103,6 @@
           <span id="user-name-display" class="user-name-display" title="Click to change your name">Ranjit</span>
         </section>
 
-        <!-- Daily Primary Focus ("The Big One") -->
-        <section id="daily-focus-container" class="daily-focus-container">
-          <!-- Populated via dailyfocus.js -->
-        </section>
-
         <!-- Omni Search Bar with Custom Dropdown -->
         <section id="search-container" class="search-container">
           <form id="search-form" class="search-bar">
@@ -121,7 +110,6 @@
             <div class="search-divider"></div>
             <input type="text" id="search-input" class="search-input" placeholder="Search web or type math/unit/URL..." autocomplete="off" spellcheck="false">
             <div class="search-actions">
-              <button type="button" class="search-shortcut-hint" title="Command Palette (Cmd + K)">Cmd K</button>
               <button type="button" id="voice-search-btn" class="search-btn voice-search-btn" title="Voice Search">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                   <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
@@ -181,7 +169,7 @@
               <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
               <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
             </svg>
-            <span class="widget-hub-heading">Productivity Hub</span>
+            <span class="widget-hub-heading">Nexus</span>
           </div>
 
           <!-- Collapse / Serenity Toggle -->
@@ -194,7 +182,7 @@
 
         <!-- Segmented Widget Nav Tabs -->
         <nav class="widget-tabs-nav" role="tablist">
-          <button class="widget-tab-btn active" data-widget="pulse" role="tab" title="Pulse (Same-WiFi Network Mesh)">
+          <button class="widget-tab-btn active" data-widget="pulse" role="tab">
             <span class="widget-tab-icon-box">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                 <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
@@ -202,22 +190,21 @@
                 <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
                 <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
               </svg>
-              <span id="local-friend-status-dot" class="pulse-tab-dot"></span>
             </span>
             <span>Pulse</span>
+            <span id="local-friend-status-dot" class="pulse-tab-dot"></span>
             <span id="local-friend-count-badge" class="badge" style="display:none;">0</span>
           </button>
 
-          <button class="widget-tab-btn" data-widget="timer" role="tab" title="Focus Timer">
+          <button class="widget-tab-btn" data-widget="timer" role="tab">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="12 6 12 12 16 14"></polyline>
             </svg>
             <span>Focus</span>
-            <span id="timer-pill-display" class="widget-mini-time">25:00</span>
           </button>
 
-          <button class="widget-tab-btn" data-widget="todos" role="tab" title="Tasks & Habits (Press T)">
+          <button class="widget-tab-btn" data-widget="todos" role="tab">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
               <circle cx="12" cy="12" r="10"></circle>
               <polyline points="8 12 11 15 16 9"></polyline>
@@ -226,7 +213,7 @@
             <span id="todo-badge" class="badge" style="display:none;">0</span>
           </button>
 
-          <button class="widget-tab-btn" data-widget="notes" role="tab" title="Scratchpad Notes">
+          <button class="widget-tab-btn" data-widget="notes" role="tab">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
               <polyline points="14 2 14 8 20 8"></polyline>
@@ -236,7 +223,7 @@
             <span>Notes</span>
           </button>
 
-          <button class="widget-tab-btn" data-widget="sounds" role="tab" title="Ambient Soundscapes">
+          <button class="widget-tab-btn" data-widget="sounds" role="tab">
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M9 18V5l12-2v13"></path>
               <circle cx="6" cy="18" r="3"></circle>
@@ -256,19 +243,21 @@
           <!-- Pulse Network Status Bar -->
           <div class="pulse-network-bar">
             <div class="pulse-room-info">
-              <span class="pulse-room-label">Room:</span>
-              <span id="my-peer-room" class="pulse-room-name">Local WiFi</span>
-              <button id="btn-change-room" class="pulse-sub-btn" title="Change Network Room">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              <span class="pulse-room-label">Network:</span>
+              <button id="btn-change-room" class="pulse-network-chip" title="Click to set your network name">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>
+                <span id="my-peer-room" class="pulse-room-name">Local Network</span>
               </button>
-              <button id="btn-broadcast-presence" class="pulse-sub-btn" title="Broadcast presence & refresh peers">
+            </div>
+            <div class="pulse-network-right">
+              <span id="lf-connection-pill" class="lf-live-pill connecting" title="Network Connection Status">
+                <span class="pulse-indicator"></span>
+                <span id="lf-connection-status-text">Connecting...</span>
+              </span>
+              <button id="btn-broadcast-presence" class="pulse-sub-btn" title="Refresh peers">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"></polyline><polyline points="1 20 1 14 7 14"></polyline><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path></svg>
               </button>
             </div>
-            <span id="lf-connection-pill" class="lf-live-pill" title="Network Connection Status">
-              <span class="pulse-indicator"></span>
-              <span id="lf-connection-status-text">Connected</span>
-            </span>
           </div>
 
           <!-- My Identity Card with Custom Dropdown -->
@@ -282,7 +271,7 @@
                     <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                   </button>
                 </div>
-                <span class="my-peer-sub">Broadcasting on same WiFi</span>
+                <span class="my-peer-sub">Broadcasting to peers on this network</span>
               </div>
             </div>
             <div class="my-peer-right">
@@ -305,19 +294,23 @@
           <!-- Sub-Tab 1: Peers List -->
           <div id="lf-tab-peers" class="lf-tab-pane active">
             <div id="lf-peers-list" class="lf-peers-list"></div>
-            <div class="pulse-info-card glass-interactive">
-              <div class="pulse-info-title-row">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
-                <span class="pulse-info-title">Zero-Server Local Mesh</span>
-              </div>
-              <p class="pulse-info-body">Peer discovery &amp; local messages stay 100% inside your Wi-Fi mesh network via WebRTC and local BroadcastChannel. Private, instant, and serverless.</p>
-            </div>
           </div>
 
           <!-- Sub-Tab 2: Local Chat -->
           <div id="lf-tab-chat" class="lf-tab-pane" style="display:none;">
+            <!-- Chat Recipient Banner (Room vs Direct) -->
+            <div id="lf-chat-header-bar" class="lf-chat-header-bar"></div>
+
             <div id="lf-chat-messages" class="lf-chat-messages"></div>
+
+            <!-- Pending Attachment Preview Bar -->
+            <div id="lf-chat-attachment-preview" class="lf-chat-attachment-preview" style="display:none;"></div>
+
             <form id="local-chat-form" class="lf-chat-input-row">
+              <input type="file" id="local-chat-file-input" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;">
+              <button type="button" id="local-chat-attach-btn" class="lf-chat-attach-btn" title="Attach image / photo">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              </button>
               <input type="text" id="local-chat-input" class="lf-chat-input" placeholder="Message local peers in room... (Enter to send)" autocomplete="off">
               <button type="submit" class="btn-primary lf-chat-send-btn" title="Send message">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
@@ -437,6 +430,9 @@
               </div>
             </div>
 
+            <!-- Daily Primary Focus ("The Big One") relocated into Tasks & Habits -->
+            <section id="daily-focus-container" class="daily-focus-container in-tasks-pane"></section>
+
             <div class="todo-segmented-control">
               <button id="tab-btn-tasks" class="todo-segment-btn active">Tasks</button>
               <button id="tab-btn-habits" class="todo-segment-btn">Habits &amp; Streaks</button>
@@ -543,23 +539,6 @@
               </div>
               <button id="sound-play-toggle" class="btn-secondary">Play</button>
             </div>
-
-            <!-- Mindful Breathing Companion Card -->
-            <div class="sounds-companion-card glass-interactive">
-              <div class="sounds-companion-meta">
-                <div class="sounds-companion-icon">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><path d="M8 12a4 4 0 0 1 8 0"></path><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line></svg>
-                </div>
-                <div>
-                  <h4 class="sounds-companion-title">Mindful Box Breathing</h4>
-                  <p class="sounds-companion-desc">Inhale 4s, Hold 4s, Exhale 4s, Hold 4s to rapidly reset focus.</p>
-                </div>
-              </div>
-              <button type="button" id="btn-sound-start-zen" class="btn-primary btn-sm" style="display:inline-flex; align-items:center; gap:6px;">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                <span>Start Exercise</span>
-              </button>
-            </div>
           </div>
         </div>
 
@@ -610,31 +589,6 @@
         <span><kbd>↵</kbd> Select</span>
         <span><kbd>ESC</kbd> Close</span>
       </div>
-    </div>
-  </div>
-
-  <!-- ==================== 1-MINUTE BOX BREATHING GUIDE ==================== -->
-  <div id="breathing-modal" class="modal-window breathing-window glass-card" role="dialog" aria-modal="true">
-    <div class="modal-header">
-      <div>
-        <h3 class="modal-title">Box Breathing Guide</h3>
-        <p class="modal-subtitle">4s Inhale • 4s Hold • 4s Exhale • 4s Hold</p>
-      </div>
-      <button id="breathing-close-btn" class="btn-close" title="Close">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-      </button>
-    </div>
-    <div class="breathing-visual-container">
-      <div id="breathing-orb" class="breathing-orb orb-idle">
-        <div id="breathing-counter" class="breathing-counter">4</div>
-      </div>
-      <div id="breathing-instruction" class="breathing-instruction">Inhale slowly...</div>
-    </div>
-    <div class="breathing-actions">
-      <button id="breathing-toggle-btn" class="btn-primary" style="display:inline-flex; align-items:center; gap:8px;">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-        <span>Start</span>
-      </button>
     </div>
   </div>
 
@@ -874,7 +828,7 @@
   <div id="add-shortcut-modal" class="modal-window glass-card">
     <div class="modal-header">
       <h3 class="modal-title">Add Quick Link</h3>
-      <button id="add-shortcut-close" class="btn-close">
+      <button id="add-shortcut-close" class="btn-close" type="button" title="Close">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </div>
@@ -887,8 +841,9 @@
         <label class="form-label" for="shortcut-url-input">Web Address (URL)</label>
         <input type="text" id="shortcut-url-input" class="form-input" placeholder="e.g. notion.so or https://..." required>
       </div>
-      <div style="display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px;">
-        <button type="submit" class="btn-primary">Add Shortcut</button>
+      <div class="modal-actions" style="display: flex; justify-content: flex-end; align-items: center; gap: 10px; margin-top: 20px;">
+        <button type="button" id="add-shortcut-cancel" class="btn-dialog-secondary">Cancel</button>
+        <button type="submit" class="btn-dialog-primary">Add Shortcut</button>
       </div>
     </form>
   </div>
@@ -897,7 +852,7 @@
   <div id="city-modal" class="modal-window glass-card">
     <div class="modal-header">
       <h3 class="modal-title">Weather Location</h3>
-      <button id="city-modal-close" class="btn-close">
+      <button id="city-modal-close" class="btn-close" type="button" title="Close">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </div>
@@ -914,20 +869,33 @@
   <!-- Custom Dialog Modal (Rule 5: No browser alert/confirm, custom modal only) -->
   <div id="custom-dialog-modal" class="modal-window custom-dialog-window" role="alertdialog" aria-modal="true">
     <div class="custom-dialog-header">
-      <div id="custom-dialog-icon" class="custom-dialog-badge badge-danger">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <div id="custom-dialog-icon" class="custom-dialog-badge badge-info">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
       </div>
-      <button id="custom-dialog-close" class="btn-close" title="Close">
+      <button id="custom-dialog-close" class="btn-close" type="button" title="Close">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </div>
     <div class="custom-dialog-content">
       <h3 id="custom-dialog-title" class="custom-dialog-title">Notice</h3>
-      <p id="custom-dialog-message" class="custom-dialog-message">Are you sure?</p>
+      <div id="custom-dialog-message" class="custom-dialog-message">Are you sure?</div>
       <div id="custom-dialog-actions" class="custom-dialog-actions">
-        <button type="button" id="custom-dialog-cancel" class="btn-secondary">Cancel</button>
-        <button type="button" id="custom-dialog-confirm" class="btn-dialog-danger">Confirm</button>
+        <button type="button" id="custom-dialog-cancel" class="btn-dialog-secondary">Cancel</button>
+        <button type="button" id="custom-dialog-confirm" class="btn-dialog-primary">Confirm</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Image Lightbox Modal for Chat Attachments -->
+  <div id="image-lightbox-modal" class="modal-window image-lightbox-window glass-card" style="display:none;" role="dialog" aria-modal="true">
+    <div class="image-lightbox-header">
+      <span id="lightbox-caption" class="image-lightbox-caption">Photo Attachment</span>
+      <button id="image-lightbox-close" class="btn-close" type="button" title="Close">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+      </button>
+    </div>
+    <div class="image-lightbox-body">
+      <img id="image-lightbox-img" src="" alt="Enlarged attachment" />
     </div>
   </div>
 

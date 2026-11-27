@@ -92,6 +92,77 @@ window.showCustomConfirm = (title, message, onConfirm, isDanger = false) => {
   modal.classList.add('open');
 };
 
+window.showCustomPrompt = (title, message, defaultValue, onConfirm) => {
+  const modal = document.getElementById('custom-dialog-modal');
+  const backdrop = document.getElementById('modal-backdrop');
+  if (!modal) return;
+  const titleEl = document.getElementById('custom-dialog-title');
+  const msgEl = document.getElementById('custom-dialog-message');
+  const iconEl = document.getElementById('custom-dialog-icon');
+  const cancelBtn = document.getElementById('custom-dialog-cancel');
+  const confirmBtn = document.getElementById('custom-dialog-confirm');
+  const closeBtn = document.getElementById('custom-dialog-close');
+
+  if (titleEl) titleEl.textContent = title || 'Edit';
+
+  if (iconEl) {
+    iconEl.className = 'custom-dialog-badge badge-info';
+    iconEl.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>`;
+  }
+
+  const safeVal = (defaultValue || '').replace(/"/g, '&quot;');
+  if (msgEl) {
+    msgEl.innerHTML = `
+      <p style="margin-bottom: 12px; color: var(--text-secondary);">${message || ''}</p>
+      <input type="text" id="custom-dialog-input" class="settings-text-input" value="${safeVal}" style="width: 100%; border-radius: var(--radius-md);" />
+    `;
+  }
+
+  const closeDialog = () => {
+    modal.classList.remove('open');
+    backdrop?.classList.remove('active');
+  };
+
+  if (closeBtn) closeBtn.onclick = closeDialog;
+
+  if (cancelBtn) {
+    cancelBtn.style.display = 'inline-flex';
+    cancelBtn.className = 'btn-dialog-secondary';
+    cancelBtn.onclick = closeDialog;
+  }
+
+  if (confirmBtn) {
+    confirmBtn.className = 'btn-dialog-primary';
+    confirmBtn.textContent = 'Save';
+    confirmBtn.onclick = () => {
+      const input = document.getElementById('custom-dialog-input');
+      const val = input ? input.value : defaultValue;
+      closeDialog();
+      if (typeof onConfirm === 'function') onConfirm(val);
+    };
+  }
+
+  backdrop?.classList.add('active');
+  modal.classList.add('open');
+
+  setTimeout(() => {
+    const input = document.getElementById('custom-dialog-input');
+    if (input) {
+      input.focus();
+      input.select();
+      input.onkeydown = (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          confirmBtn?.click();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeDialog();
+        }
+      };
+    }
+  }, 50);
+};
+
 /**
  * Main Application Coordinator
  */
@@ -486,17 +557,20 @@ class MainApp {
       this.modalBackdrop.addEventListener('click', () => this.closeAllModals());
     }
 
+    // Universal close trigger delegator for all modals and drawers
+    document.addEventListener('click', (e) => {
+      const closeTrigger = e.target.closest('.btn-close, [data-modal-close], #custom-dialog-close, #settings-close-btn, #add-shortcut-close, #city-modal-close, #add-shortcut-cancel');
+      if (closeTrigger) {
+        const modal = closeTrigger.closest('.modal-window, .preferences-window, .custom-dialog-window, [role="dialog"], [role="alertdialog"]');
+        if (modal) {
+          this.closeModal(modal);
+        }
+      }
+    });
+
     // Command Palette Trigger
     document.getElementById('palette-trigger-btn')?.addEventListener('click', () => {
       window.CommandPalette?.open();
-    });
-
-    // Zen Breathing Trigger
-    document.getElementById('zen-trigger-btn')?.addEventListener('click', () => {
-      window.ZenManager?.openBreathing();
-    });
-    document.getElementById('btn-sound-start-zen')?.addEventListener('click', () => {
-      window.ZenManager?.openBreathing();
     });
 
     // Settings Modal
@@ -543,10 +617,12 @@ class MainApp {
     const modal = this.addShortcutModal;
     const form = document.getElementById('add-shortcut-form');
     const closeBtn = document.getElementById('add-shortcut-close');
+    const cancelBtn = document.getElementById('add-shortcut-cancel');
     const titleInput = document.getElementById('shortcut-title-input');
     const urlInput = document.getElementById('shortcut-url-input');
 
     closeBtn?.addEventListener('click', () => this.closeModal(modal));
+    cancelBtn?.addEventListener('click', () => this.closeModal(modal));
 
     form?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -663,17 +739,6 @@ class MainApp {
         }
       }
     });
-
-    // Make the search shortcut hint clickable to open Command Palette
-    const shortcutHint = document.querySelector('.search-shortcut-hint');
-    if (shortcutHint) {
-      shortcutHint.style.cursor = 'pointer';
-      shortcutHint.title = 'Open Command Palette (Cmd + K)';
-      shortcutHint.onclick = (e) => {
-        e.preventDefault();
-        window.CommandPalette?.open();
-      };
-    }
   }
 }
 
