@@ -350,23 +350,27 @@
         <!-- ==================== PANE 2: FOCUS TIMER ==================== -->
         <div id="widget-pane-timer" class="widget-pane">
           <div id="timer-modal" class="timer-widget-deck-content">
-            <div class="widget-section-header">
-              <h3 class="widget-section-title">Focus Timer</h3>
-              <p id="timer-streak-count" class="widget-section-subtitle">0 focus sessions completed today</p>
+            <div class="timer-top-row">
+              <div class="timer-modes">
+                <button class="timer-mode-btn active" data-mode="pomodoro">Focus</button>
+                <button class="timer-mode-btn" data-mode="short">Short</button>
+                <button class="timer-mode-btn" data-mode="long">Long</button>
+              </div>
+              <button type="button" id="timer-custom-toggle-btn" class="timer-custom-toggle-btn" title="Exact Custom Time (H:M:S)">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+              </button>
             </div>
 
-            <div class="timer-modes">
-              <button class="timer-mode-btn active" data-mode="pomodoro">Focus (25m)</button>
-              <button class="timer-mode-btn" data-mode="short">Short Break (5m)</button>
-              <button class="timer-mode-btn" data-mode="long">Long Break (15m)</button>
-            </div>
-
+            <!-- Luminous Circular Dial -->
             <div class="timer-circle-container">
-              <svg class="timer-svg" width="180" height="180" viewBox="0 0 160 160">
+              <svg class="timer-svg" width="168" height="168" viewBox="0 0 160 160">
                 <circle class="timer-circle-bg" cx="80" cy="80" r="64" />
                 <circle id="timer-progress-ring" class="timer-circle-progress" cx="80" cy="80" r="64" />
               </svg>
-              <div id="timer-display" class="timer-display">25:00</div>
+              <div class="timer-dial-center">
+                <div id="timer-display" class="timer-display">25:00</div>
+                <span id="timer-streak-count" class="timer-dial-sub">0 sessions today</span>
+              </div>
             </div>
 
             <!-- Quick Time Adjusters -->
@@ -377,18 +381,17 @@
               <button class="timer-adjust-btn" data-delta="5">+5m</button>
             </div>
 
-            <!-- Styled Range Slider -->
+            <!-- Compact Duration Slider -->
             <div class="timer-slider-wrapper">
               <div class="slider-header">
-                <span>Duration Slider</span>
-                <span id="timer-slider-val">25m</span>
+                <span>Duration</span>
+                <span id="timer-slider-val" class="timer-slider-badge">25m</span>
               </div>
               <input type="range" id="timer-duration-slider" class="styled-range-slider" min="1" max="120" step="1" value="25">
             </div>
 
-            <!-- Distinct H : M : S Input Boxes -->
-            <div class="custom-timer-hms-container">
-              <span class="custom-timer-title">Exact Custom Time</span>
+            <!-- Collapsible Exact Custom Time (H:M:S) -->
+            <div id="custom-timer-hms-container" class="custom-timer-hms-container" style="display:none;">
               <div class="custom-hms-row">
                 <div class="hms-box">
                   <input type="number" id="timer-h-input" class="hms-input" min="0" max="23" placeholder="00" value="00">
@@ -408,40 +411,45 @@
               </div>
             </div>
 
+            <!-- Primary Controls -->
             <div class="timer-actions">
-              <button id="timer-start-btn" class="btn-primary" style="display:inline-flex; align-items:center; gap:8px;">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
-                <span>Start</span>
+              <button id="timer-start-btn" class="btn-primary" style="display:inline-flex; align-items:center; justify-content:center; gap:8px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+                <span>Start Focus</span>
               </button>
-              <button id="timer-reset-btn" class="btn-secondary">Reset</button>
+              <button id="timer-reset-btn" class="btn-secondary" title="Reset Timer">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="1 4 1 10 7 10"></polyline><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path></svg>
+              </button>
             </div>
 
             <!-- Daily Milestone & Ambient Quick-Companion -->
-            <div class="timer-milestones-card glass-interactive">
+            <div class="timer-milestones-card">
               <div class="timer-milestones-header">
-                <span class="timer-milestones-title">Daily Focus Target</span>
-                <span id="timer-daily-sessions-badge" class="timer-milestones-badge">0 of 4 Sessions</span>
+                <span class="timer-milestones-title">Daily Goal</span>
+                <span id="timer-daily-sessions-badge" class="timer-milestones-badge">0 / 4</span>
               </div>
               <div class="timer-milestones-dots" id="timer-milestones-dots">
-                <div class="milestone-dot" title="Session 1">1</div>
-                <div class="milestone-dot" title="Session 2">2</div>
-                <div class="milestone-dot" title="Session 3">3</div>
-                <div class="milestone-dot" title="Session 4">4</div>
+                <div class="milestone-dot" title="Session 1"></div>
+                <div class="milestone-dot" title="Session 2"></div>
+                <div class="milestone-dot" title="Session 3"></div>
+                <div class="milestone-dot" title="Session 4"></div>
               </div>
               <div class="timer-ambience-quickbar">
-                <span class="timer-ambience-title">Focus Sound:</span>
-                <button type="button" class="timer-quick-sound-btn" data-sound="rain" title="Toggle Rain Sound">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 14H9a5 5 0 1 1 4.9-6H17.5a3.5 3.5 0 1 1 0 7Z"/><path d="M8 19v2"/><path d="M12 19v2"/><path d="M16 19v2"/></svg>
-                  <span>Rain</span>
-                </button>
-                <button type="button" class="timer-quick-sound-btn" data-sound="waves" title="Toggle Ocean Waves">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c1.5 1.5 3 2 4.5 2s3-.5 4.5-2c1.5-1.5 3-2 4.5-2s3 .5 4.5 2c1.5 1.5 3 2 4.5 2"/><path d="M2 18c1.5 1.5 3 2 4.5 2s3-.5 4.5-2c1.5-1.5 3-2 4.5-2s3 .5 4.5 2c1.5 1.5 3 2 4.5 2"/></svg>
-                  <span>Waves</span>
-                </button>
-                <button type="button" class="timer-quick-sound-btn" data-sound="noise" title="Toggle White Noise">
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                  <span>Noise</span>
-                </button>
+                <span class="timer-ambience-title">Sound</span>
+                <div class="timer-ambience-pills">
+                  <button type="button" class="timer-quick-sound-btn" data-sound="rain" title="Toggle Rain Sound">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 14H9a5 5 0 1 1 4.9-6H17.5a3.5 3.5 0 1 1 0 7Z"/><path d="M8 19v2"/><path d="M12 19v2"/><path d="M16 19v2"/></svg>
+                    <span>Rain</span>
+                  </button>
+                  <button type="button" class="timer-quick-sound-btn" data-sound="waves" title="Toggle Ocean Waves">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12c1.5 1.5 3 2 4.5 2s3-.5 4.5-2c1.5-1.5 3-2 4.5-2s3 .5 4.5 2c1.5 1.5 3 2 4.5 2"/><path d="M2 18c1.5 1.5 3 2 4.5 2s3-.5 4.5-2c1.5-1.5 3-2 4.5-2s3 .5 4.5 2c1.5 1.5 3 2 4.5 2"/></svg>
+                    <span>Waves</span>
+                  </button>
+                  <button type="button" class="timer-quick-sound-btn" data-sound="noise" title="Toggle Focus Noise">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+                    <span>Noise</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>

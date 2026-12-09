@@ -47,18 +47,18 @@
   --accent-danger: #ef4444;
   --accent-danger-dim: rgba(239, 68, 68, 0.15);
 
-  /* Frosted Glass Layers & Surface Hierarchy */
-  --glass-bg: rgba(18, 24, 38, 0.65);
-  --glass-bg-hover: rgba(26, 34, 52, 0.80);
-  --glass-border: rgba(255, 255, 255, 0.10);
-  --glass-border-hover: rgba(255, 255, 255, 0.22);
-  --glass-blur: blur(24px);
-  --glass-shadow: 0 12px 32px 0 rgba(0, 0, 0, 0.40);
+  /* Frosted Glass Layers & Surface Hierarchy (Luminous, Airy) */
+  --glass-bg: rgba(14, 18, 30, 0.44);
+  --glass-bg-hover: rgba(22, 28, 44, 0.62);
+  --glass-border: rgba(255, 255, 255, 0.14);
+  --glass-border-hover: rgba(255, 255, 255, 0.26);
+  --glass-blur: blur(32px) saturate(165%);
+  --glass-shadow: 0 20px 50px 0 rgba(0, 0, 0, 0.35);
 
-  --surface-sunken: rgba(0, 0, 0, 0.22);
-  --surface-card: rgba(255, 255, 255, 0.04);
-  --surface-card-hover: rgba(255, 255, 255, 0.075);
-  --surface-elevated: rgba(255, 255, 255, 0.10);
+  --surface-sunken: rgba(0, 0, 0, 0.18);
+  --surface-card: rgba(255, 255, 255, 0.045);
+  --surface-card-hover: rgba(255, 255, 255, 0.085);
+  --surface-elevated: rgba(255, 255, 255, 0.12);
 
   /* Subtle Rounded Radii (Rule: Not so rounded, little rounded) */
   --radius-xs: 4px;
@@ -182,21 +182,34 @@ body.app-loaded #app-viewport {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: 24px 36px 20px 36px;
+  padding: 84px 424px 24px 32px;
   box-sizing: border-box;
   position: relative;
   z-index: 5;
   overflow-y: auto;
   overflow-x: hidden;
+  transition: padding-right 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.split-viewport.deck-collapsed .dashboard-left {
+  padding-right: 32px;
 }
 
 .dashboard-left-header {
+  position: fixed;
+  top: 18px;
+  left: 28px;
+  right: 24px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  width: 100%;
-  min-height: 40px;
-  z-index: 15;
+  min-height: 42px;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.dashboard-left-header > * {
+  pointer-events: auto;
 }
 
 .left-header-actions {
@@ -498,39 +511,31 @@ body.app-loaded #app-viewport {
    -------------------------------------------------------------------------- */
 
 .dashboard-right {
-  width: 416px;
-  min-width: 376px;
-  max-width: 436px;
-  height: calc(100vh - 28px);
-  margin: 14px 14px 14px 0;
+  position: fixed;
+  top: 74px;
+  right: 24px;
+  width: 380px;
+  height: auto;
+  max-height: calc(100vh - 98px);
   display: flex;
   flex-direction: column;
-  background: rgba(15, 20, 32, 0.72);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   border-radius: var(--radius-xl);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
-  position: relative;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
   z-index: 20;
   box-sizing: border-box;
-  transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              min-width 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              margin 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-              transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
               opacity 0.25s ease;
   overflow: hidden;
 }
 
 .dashboard-right.deck-collapsed {
-  width: 0 !important;
-  min-width: 0 !important;
-  max-width: 0 !important;
-  margin: 14px 0 !important;
-  transform: translateX(100%);
+  transform: translateX(calc(100% + 32px));
   opacity: 0;
   pointer-events: none;
-  border: none;
 }
 
 /* ==========================================================================
@@ -1109,9 +1114,10 @@ input:checked + .custom-checkbox svg {
   align-items: center;
   justify-content: center;
   height: 1.15em;
-  font-size: clamp(4.5rem, 8vw, 6.6rem);
-  font-weight: 700;
+  font-size: clamp(4.2rem, 7.2vw, 5.8rem);
+  font-weight: 400;
   margin: 0 2px;
+  transform: translateY(-0.06em);
   vertical-align: middle;
   animation: colonPulse 2.4s ease-in-out infinite;
   will-change: opacity, transform;
@@ -1168,10 +1174,10 @@ input:checked + .custom-checkbox svg {
 .clock-style-minimal .digit-box,
 .clock-style-minimal .clock-colon {
   font-family: var(--font-display);
-  font-size: clamp(5.2rem, 9.5vw, 7.2rem);
-  font-weight: 700;
-  letter-spacing: -3px;
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  font-size: clamp(4.6rem, 8vw, 6.4rem);
+  font-weight: 500;
+  letter-spacing: -0.04em;
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.32);
 }
 
 .clock-style-glass .clock-time-container {
@@ -1222,23 +1228,20 @@ input:checked + .custom-checkbox svg {
   letter-spacing: -3px;
 }
 
-/* Greeting Section (Serene Eyebrow above Clock) */
+/* Greeting Section (Clean Editorial Eyebrow above Clock) */
 .greeting-section {
-  font-size: var(--text-md);
+  font-size: 1.05rem;
   font-weight: 500;
-  letter-spacing: 0.015em;
-  color: rgba(255, 255, 255, 0.78);
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.85);
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 12px;
-  border-radius: var(--radius-md);
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  margin-bottom: -4px;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  padding: 0;
+  background: transparent;
+  border: none;
+  margin-bottom: -6px;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.45);
 }
 
 .user-name-display {
@@ -1453,20 +1456,20 @@ input:checked + .custom-checkbox svg {
   align-items: center;
   width: 100%;
   height: 48px;
-  padding: 4px 8px 4px 10px;
-  background: rgba(18, 22, 34, 0.68);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  padding: 4px 8px 4px 8px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: var(--radius-lg);
-  box-shadow: 0 8px 28px -4px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px -4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   transition: all var(--transition-smooth);
 }
 
 .search-bar:focus-within {
-  background: rgba(18, 22, 34, 0.82);
-  border-color: rgba(99, 102, 241, 0.55);
-  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(99, 102, 241, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.32);
+  box-shadow: 0 16px 40px -4px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
 .search-engine-custom-container {
@@ -1478,14 +1481,14 @@ input:checked + .custom-checkbox svg {
 .search-engine-custom-container .custom-dropdown-trigger {
   min-width: 72px;
   max-width: 120px;
-  height: 32px;
-  padding: 0 8px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.07);
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  height: 34px;
+  padding: 0 10px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid transparent;
   font-size: var(--text-xs);
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.85);
+  color: rgba(255, 255, 255, 0.9);
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -1650,7 +1653,7 @@ input:checked + .custom-checkbox svg {
   gap: 8px;
   text-decoration: none;
   color: var(--text-primary);
-  width: 80px;
+  width: 88px;
   padding: 4px;
   cursor: pointer;
   border-radius: var(--radius-md);
@@ -1662,14 +1665,14 @@ input:checked + .custom-checkbox svg {
 }
 
 .shortcut-icon-wrapper {
-  width: 54px;
-  height: 54px;
+  width: 50px;
+  height: 50px;
   border-radius: var(--radius-lg);
-  background: rgba(255, 255, 255, 0.065);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(20px) saturate(150%);
+  -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.14);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1709,11 +1712,11 @@ input:checked + .custom-checkbox svg {
 .shortcut-label {
   font-size: 12px;
   font-weight: 500;
-  color: rgba(255, 255, 255, 0.75);
+  color: rgba(255, 255, 255, 0.8);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  max-width: 76px;
+  max-width: 86px;
   text-align: center;
   transition: color var(--transition-fast);
 }
@@ -1870,34 +1873,46 @@ input:checked + .custom-checkbox svg {
   background: rgba(255, 255, 255, 0.08);
 }
 
-/* Widget Tab Bar */
+/* Widget Tab Bar (5-Column Icon + Label Grid — Zero Cramping) */
 .widget-tabs-nav {
-  display: flex;
-  align-items: center;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  align-items: stretch;
   background: var(--surface-sunken);
-  border: 1px solid rgba(255, 255, 255, 0.06);
-  padding: 3px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 4px;
   border-radius: var(--radius-md);
-  gap: 2px;
+  gap: 4px;
 }
 
 .widget-tab-btn {
-  flex: 1;
-  display: inline-flex;
+  display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 7px 4px;
-  font-size: var(--text-xs);
+  gap: 4px;
+  padding: 7px 2px;
+  font-size: 10.5px;
   font-weight: 500;
   color: var(--text-secondary);
   background: transparent;
-  border: none;
+  border: 1px solid transparent;
   border-radius: var(--radius-sm);
   cursor: pointer;
   transition: all var(--transition-fast);
   position: relative;
   white-space: nowrap;
+}
+
+.widget-tab-btn .badge {
+  position: absolute;
+  top: 3px;
+  right: 5px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  font-size: 9px;
+  line-height: 1;
 }
 
 .widget-tab-btn:hover {
@@ -1908,8 +1923,9 @@ input:checked + .custom-checkbox svg {
 .widget-tab-btn.active {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.13);
+  border-color: rgba(255, 255, 255, 0.14);
   font-weight: 600;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 6px rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 2px 8px rgba(0, 0, 0, 0.22);
 }
 
 .widget-tab-icon-box {
@@ -1925,12 +1941,13 @@ input:checked + .custom-checkbox svg {
 #local-friend-status-dot,
 .pulse-tab-dot {
   display: inline-block !important;
-  position: static !important;
+  position: absolute !important;
+  top: 5px !important;
+  left: 8px !important;
   width: 6px !important;
   height: 6px !important;
   border-radius: 50% !important;
-  margin-left: 3px !important;
-  vertical-align: middle !important;
+  margin-left: 0 !important;
   flex-shrink: 0 !important;
   background: #64748b;
   pointer-events: none !important;
@@ -2777,14 +2794,25 @@ input:checked + .custom-checkbox svg {
   flex: 1;
   min-height: 0;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
+  width: 100%;
+}
+
+.timer-top-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   width: 100%;
 }
 
 .timer-modes {
   display: flex;
-  width: 100%;
-  gap: 6px;
+  flex: 1;
+  padding: 3px;
+  background: var(--surface-sunken);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  gap: 3px;
 }
 
 .timer-mode-btn {
@@ -2793,8 +2821,8 @@ input:checked + .custom-checkbox svg {
   font-size: var(--text-xs);
   font-weight: 500;
   border-radius: var(--radius-sm);
-  background: var(--surface-card);
-  border: 1px solid var(--glass-border);
+  background: transparent;
+  border: 1px solid transparent;
   color: var(--text-secondary);
   cursor: pointer;
   transition: all var(--transition-fast);
@@ -2802,21 +2830,42 @@ input:checked + .custom-checkbox svg {
 }
 
 .timer-mode-btn:hover {
-  background: var(--surface-card-hover);
   color: var(--text-primary);
 }
 
 .timer-mode-btn.active {
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.13);
   color: #ffffff;
   font-weight: 600;
-  border-color: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.timer-custom-toggle-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-sunken);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: all var(--transition-fast);
+}
+
+.timer-custom-toggle-btn:hover,
+.timer-custom-toggle-btn.active {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(59, 130, 246, 0.35);
+  color: #93c5fd;
 }
 
 .timer-circle-container {
   position: relative;
-  width: 180px;
-  height: 180px;
+  width: 168px;
+  height: 168px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2831,31 +2880,53 @@ input:checked + .custom-checkbox svg {
 .timer-circle-bg {
   fill: none;
   stroke: rgba(255, 255, 255, 0.08);
-  stroke-width: 6;
+  stroke-width: 5.5;
 }
 
 .timer-circle-progress {
   fill: none;
   stroke: var(--accent-blue);
-  stroke-width: 6;
+  stroke-width: 5.5;
   stroke-linecap: round;
   stroke-dasharray: 402.12;
   stroke-dashoffset: 0;
   transition: stroke-dashoffset 0.5s ease;
 }
 
-.timer-display {
+.timer-running .timer-circle-progress {
+  filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.55));
+}
+
+.timer-dial-center {
   position: absolute;
   inset: 0;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 2px;
+}
+
+.timer-display {
   font-size: 2.15rem;
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
   font-weight: 700;
   color: var(--text-primary);
   letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.timer-dial-sub {
+  font-size: var(--text-2xs);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.timer-slider-badge {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  color: var(--text-primary);
 }
 
 .timer-quick-adjusters {
@@ -2970,15 +3041,16 @@ input:checked + .custom-checkbox svg {
 }
 
 .timer-actions #timer-start-btn {
-  flex: 2;
+  flex: 1;
   height: 38px;
   font-size: var(--text-sm);
 }
 
 .timer-actions #timer-reset-btn {
-  flex: 1;
+  width: 38px;
   height: 38px;
-  font-size: var(--text-sm);
+  padding: 0;
+  flex: 0 0 38px;
 }
 
 /* Daily Milestone & Ambience Card */
@@ -2987,9 +3059,9 @@ input:checked + .custom-checkbox svg {
   flex-direction: column;
   gap: 10px;
   width: 100%;
-  padding: 12px 14px;
+  padding: 12px;
   background: var(--surface-card);
-  border: 1px solid var(--glass-border);
+  border: 1px solid rgba(255, 255, 255, 0.08);
   border-radius: var(--radius-md);
   margin-top: auto;
   box-sizing: border-box;
@@ -3009,48 +3081,47 @@ input:checked + .custom-checkbox svg {
 
 .timer-milestones-badge {
   font-size: var(--text-2xs);
+  font-family: var(--font-mono);
   font-weight: 600;
-  color: var(--accent-blue);
+  color: #93c5fd;
   background: var(--accent-blue-dim);
-  padding: 2px 8px;
-  border-radius: var(--radius-full);
+  padding: 2px 7px;
+  border-radius: var(--radius-xs);
 }
 
 .timer-milestones-dots {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
-  justify-content: space-between;
 }
 
 .milestone-dot {
   flex: 1;
-  height: 26px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-card);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  height: 7px;
+  border-radius: var(--radius-xs);
+  background: rgba(255, 255, 255, 0.09);
+  border: none;
   transition: all var(--transition-fast);
 }
 
 .milestone-dot.completed {
-  background: var(--accent-green-dim);
-  border-color: var(--accent-green);
-  color: var(--accent-green);
-  box-shadow: 0 0 10px rgba(16, 185, 129, 0.3);
+  background: var(--accent-green);
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.45);
 }
 
 .timer-ambience-quickbar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding-top: 6px;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.timer-ambience-pills {
+  display: flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .timer-ambience-title {
@@ -4869,15 +4940,27 @@ input:checked + .custom-checkbox svg {
   .dashboard-left {
     height: auto;
     min-height: 100vh;
-    padding: 20px 20px;
+    padding: 20px 20px !important;
+  }
+
+  .dashboard-left-header {
+    position: static;
+    width: 100%;
+    margin-bottom: 16px;
   }
 
   .dashboard-right {
+    position: static;
     width: 100%;
     min-width: 100%;
     max-width: 100%;
     height: auto;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
     border-left: none;
+    border-right: none;
+    border-bottom: none;
     border-top: 1px solid var(--glass-border);
   }
 

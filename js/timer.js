@@ -62,7 +62,17 @@ class FocusTimer {
       });
     });
 
-    // Custom H:M:S Set Button
+    // Custom H:M:S toggle & Set Button
+    const customToggleBtn = document.getElementById('timer-custom-toggle-btn');
+    const customHmsContainer = document.getElementById('custom-timer-hms-container');
+    if (customToggleBtn && customHmsContainer) {
+      customToggleBtn.addEventListener('click', () => {
+        const isHidden = customHmsContainer.style.display === 'none';
+        customHmsContainer.style.display = isHidden ? 'block' : 'none';
+        customToggleBtn.classList.toggle('active', isHidden);
+      });
+    }
+
     if (this.applyCustomBtn) {
       this.applyCustomBtn.addEventListener('click', () => this.applyCustomHMS());
     }
@@ -110,11 +120,11 @@ class FocusTimer {
     this.longBreakMins = s.timerLongBreakMins || 15;
 
     const pBtn = document.querySelector('.timer-mode-btn[data-mode="pomodoro"]');
-    if (pBtn) pBtn.textContent = `Focus (${this.focusMins}m)`;
+    if (pBtn) pBtn.textContent = 'Focus';
     const sBtn = document.querySelector('.timer-mode-btn[data-mode="short"]');
-    if (sBtn) sBtn.textContent = `Short (${this.shortBreakMins}m)`;
+    if (sBtn) sBtn.textContent = 'Short';
     const lBtn = document.querySelector('.timer-mode-btn[data-mode="long"]');
-    if (lBtn) lBtn.textContent = `Long (${this.longBreakMins}m)`;
+    if (lBtn) lBtn.textContent = 'Long';
 
     if (!this.isRunning && this.currentMode !== 'custom') {
       this.switchMode(this.currentMode);
@@ -251,10 +261,8 @@ class FocusTimer {
     }
     this.switchMode(this.currentMode);
     if (this.startBtn) this.startBtn.innerHTML = `
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-        <polygon points="5 3 19 12 5 21 5 3"></polygon>
-      </svg>
-      <span>Start</span>
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>
+      <span>Start Focus</span>
     `;
   }
 
@@ -321,11 +329,11 @@ class FocusTimer {
 
   updateStreakDisplay() {
     if (this.streakEl) {
-      this.streakEl.textContent = `${this.completedToday} session${this.completedToday === 1 ? '' : 's'} completed today`;
+      this.streakEl.textContent = `${this.completedToday} session${this.completedToday === 1 ? '' : 's'} today`;
     }
     const badge = document.getElementById('timer-daily-sessions-badge');
     if (badge) {
-      badge.textContent = `${this.completedToday} of 4 Sessions`;
+      badge.textContent = `${this.completedToday} / 4`;
     }
     const dots = document.querySelectorAll('#timer-milestones-dots .milestone-dot');
     dots.forEach((dot, idx) => {
