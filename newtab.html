@@ -42,6 +42,46 @@
 
         <div class="left-header-actions">
           <div class="header-control-dock">
+            <!-- Privacy Blur Mode Toggle -->
+            <button id="privacy-blur-btn" class="btn-icon header-dock-btn" title="Privacy Mode (Blur Bookmarks)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+
+            <!-- Compact View Toggle -->
+            <button id="compact-mode-btn" class="btn-icon header-dock-btn" title="Toggle Compact Cards">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="8" y1="6" x2="21" y2="6"></line>
+                <line x1="8" y1="12" x2="21" y2="12"></line>
+                <line x1="8" y1="18" x2="21" y2="18"></line>
+                <line x1="3" y1="6" x2="3.01" y2="6"></line>
+                <line x1="3" y1="12" x2="3.01" y2="12"></line>
+                <line x1="3" y1="18" x2="3.01" y2="18"></line>
+              </svg>
+            </button>
+
+            <!-- Trash & Restore Popover -->
+            <div class="trash-anchor">
+              <button id="trash-toggle-btn" class="btn-icon header-dock-btn" title="Trash & Restore">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="3 6 5 6 21 6"></polyline>
+                  <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                </svg>
+                <span id="trash-count-badge" class="notif-unread-badge" style="display:none;">0</span>
+              </button>
+              <div id="trash-popover" class="notifications-popover trash-popover glass-card" role="dialog" aria-label="Trash">
+                <div class="notifications-popover-header">
+                  <span class="notifications-popover-title">Trash &amp; Recovery</span>
+                  <button type="button" id="trash-empty-btn" class="notif-ctrl-btn">Empty</button>
+                </div>
+                <div id="trash-items-list" class="notifications-history-list"></div>
+              </div>
+            </div>
+
+            <div class="header-dock-divider"></div>
+
             <!-- Notification Center Trigger & Popover -->
             <div class="notifications-anchor">
               <button id="notifications-toggle-btn" class="btn-icon header-dock-btn" title="Notifications">
@@ -96,68 +136,81 @@
         </div>
       </header>
 
-      <!-- Left Center: Greeting, Time, Date, Search, Shortcuts -->
+      <!-- Left Center: Repositioned Hero Strip + Workspace Pages & Visual Boards -->
       <div class="dashboard-left-center">
 
-        <!-- Warm Greeting Eyebrow -->
-        <section id="greeting-section" class="greeting-section">
-          <span id="greeting-text">Good day, </span>
-          <span id="user-name-display" class="user-name-display" title="Click to change your name">Ranjit</span>
-        </section>
-
-        <!-- 5-Style Animated Clock -->
-        <section id="clock-section" class="clock-section clock-style-minimal">
-          <div class="clock-time-container">
-            <div class="clock-unit" id="unit-hours">
-              <div class="digit-box" id="digit-hours-box">
-                <span class="digit-span current">12</span>
+        <!-- Hero Header Strip: Clock + Date/Greeting + Omni Search -->
+        <div class="hero-workspace-header">
+          <div class="hero-identity-col">
+            <!-- 5-Style Animated Clock -->
+            <section id="clock-section" class="clock-section clock-style-minimal">
+              <div class="clock-time-container">
+                <div class="clock-unit" id="unit-hours">
+                  <div class="digit-box" id="digit-hours-box">
+                    <span class="digit-span current">12</span>
+                  </div>
+                </div>
+                <span class="clock-colon">:</span>
+                <div class="clock-unit" id="unit-minutes">
+                  <div class="digit-box" id="digit-minutes-box">
+                    <span class="digit-span current">00</span>
+                  </div>
+                </div>
+                <div class="clock-unit seconds-unit" id="clock-seconds-wrapper" style="display:none;">
+                  <span class="clock-colon">:</span>
+                  <div class="digit-box" id="digit-seconds-box">
+                    <span class="digit-span current">00</span>
+                  </div>
+                </div>
+                <span id="clock-ampm" class="clock-ampm">AM</span>
               </div>
-            </div>
-            <span class="clock-colon">:</span>
-            <div class="clock-unit" id="unit-minutes">
-              <div class="digit-box" id="digit-minutes-box">
-                <span class="digit-span current">00</span>
+              <div class="hero-subline">
+                <div id="clock-date" class="clock-date">Loading date...</div>
+                <span class="hero-subline-sep">•</span>
+                <section id="greeting-section" class="greeting-section">
+                  <span id="greeting-text">Good day, </span>
+                  <span id="user-name-display" class="user-name-display" title="Click to change your name">Ranjit</span>
+                </section>
               </div>
-            </div>
-            <div class="clock-unit seconds-unit" id="clock-seconds-wrapper" style="display:none;">
-              <span class="clock-colon">:</span>
-              <div class="digit-box" id="digit-seconds-box">
-                <span class="digit-span current">00</span>
-              </div>
-            </div>
-            <span id="clock-ampm" class="clock-ampm">AM</span>
+            </section>
           </div>
-          <div id="clock-date" class="clock-date">Loading date...</div>
-        </section>
 
-        <!-- Omni Search Bar with Custom Dropdown -->
-        <section id="search-container" class="search-container">
-          <form id="search-form" class="search-bar">
-            <div id="search-engine-custom-container" class="search-engine-custom-container"></div>
-            <div class="search-divider"></div>
-            <input type="text" id="search-input" class="search-input" placeholder="Search web or type math/unit/URL..." autocomplete="off" spellcheck="false">
-            <div class="search-actions">
-              <button type="button" id="voice-search-btn" class="search-btn voice-search-btn" title="Voice Search">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
-                  <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
-                  <line x1="12" y1="19" x2="12" y2="23"></line>
-                  <line x1="8" y1="23" x2="16" y2="23"></line>
-                </svg>
-              </button>
-              <button type="submit" class="search-btn" title="Search">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-                  <circle cx="11" cy="11" r="8"></circle>
-                  <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-              </button>
-            </div>
-          </form>
-        </section>
+          <!-- Omni Search Bar with Custom Dropdown -->
+          <section id="search-container" class="search-container">
+            <form id="search-form" class="search-bar">
+              <div id="search-engine-custom-container" class="search-engine-custom-container"></div>
+              <div class="search-divider"></div>
+              <input type="text" id="search-input" class="search-input" placeholder="Search web, math (12*8), or URL..." autocomplete="off" spellcheck="false">
+              <div class="search-actions">
+                <button type="button" id="voice-search-btn" class="search-btn voice-search-btn" title="Voice Search">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                    <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                    <line x1="12" y1="19" x2="12" y2="23"></line>
+                    <line x1="8" y1="23" x2="16" y2="23"></line>
+                  </svg>
+                </button>
+                <button type="submit" class="search-btn" title="Search">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
 
-        <!-- Quick Shortcuts Grid -->
-        <section id="shortcuts-container" class="shortcuts-container">
-          <div id="shortcuts-grid" class="shortcuts-grid">
+        <!-- LumiList Workspace Pages & Drag-and-Drop Visual Boards -->
+        <section id="shortcuts-container" class="shortcuts-container workspace-boards-section">
+          <div class="workspace-toolbar">
+            <div id="workspace-pages-bar" class="workspace-pages-bar"></div>
+            <button type="button" id="btn-add-board" class="workspace-add-board-btn" title="Create New Board">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+              <span>New Board</span>
+            </button>
+          </div>
+          <div id="shortcuts-grid" class="shortcuts-grid lumi-boards-grid">
             <!-- Populated dynamically via shortcuts.js -->
           </div>
         </section>

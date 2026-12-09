@@ -188,6 +188,9 @@ class FocusTimer {
     const deltaSecs = deltaMins * 60;
     this.remainingSeconds = Math.max(60, this.remainingSeconds + deltaSecs);
     this.totalSeconds = Math.max(this.remainingSeconds, this.totalSeconds);
+    if (this.isRunning) {
+      this.endTime = Date.now() + (this.remainingSeconds * 1000);
+    }
     this.syncHMSInputs(this.remainingSeconds);
     this.updateDisplay();
   }
