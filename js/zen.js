@@ -53,13 +53,19 @@
     triggerEyeCareAlert() {
       this.playZenChime();
 
-      if (window.LocalFriendEngine && window.LocalFriendEngine.showToast) {
+      if (window.Notify) {
+        window.Notify.show({
+          title: '20-20-20 Eye Break',
+          message: 'Look at an object 20 feet away for 20 seconds to ease eye strain.',
+          type: 'info',
+          icon: ZEN_ICONS.eye,
+          duration: 8000
+        });
+      } else if (window.LocalFriendEngine && window.LocalFriendEngine.showToast) {
         window.LocalFriendEngine.showToast({
           title: '20-20-20 Eye Break',
           message: 'Look at an object 20 feet away for 20 seconds to ease eye strain.',
-          icon: ZEN_ICONS.eye,
-          actionLabel: 'Start 1-Min Breathing',
-          onAction: () => this.openBreathingModal()
+          icon: ZEN_ICONS.eye
         });
       }
     }

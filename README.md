@@ -9,26 +9,29 @@ A clean, modern, and human-crafted new tab extension built with authentic froste
 New Tab v2.1.0 introduces a clean **two-sided split layout** designed to give you serene clarity on the left while providing an integrated productivity deck on the right:
 
 ### 1. Left Side — Serene Normal Dashboard
-- **Header**: Minimal weather pill, quick Command Palette trigger, mindful Zen Box Breathing guide, and Preferences button.
+- **Header**: Minimal weather pill on the left, and a unified floating control dock on the right featuring the **Notification Center** (with unread badge & Do Not Disturb toggle), **Command Palette** (`Cmd/Ctrl + K`), **Preferences**, and **Nexus Deck** toggle.
 - **Center Hero**:
   - **Animated 5-Style Clock**: macOS Minimal, Glass Capsule, Monospace, Editorial Serif, or Bento Stack with smooth slide-up animations.
   - **Date & Warm Greeting**: Fully customizable with personalized display name.
-  - **Daily Primary Focus ("The Big One")**: Anchors your day to your #1 priority with streak tracking.
-  - **Omni Search Bar**: Search Google, DuckDuckGo, Bing, Brave, Perplexity, YouTube, GitHub, Reddit with real-time math evaluation (`12 * 8`) and unit conversions (`100 c to f`).
+  - **Omni Search Bar**: Search Google, DuckDuckGo, Bing, Brave, Perplexity, YouTube, GitHub, Reddit with MV3-safe real-time math evaluation (`12 * 8`) and unit conversions (`100 c to f`).
   - **Speed-dial Shortcuts Grid**: Fast, customizable launchpad for all your favorite sites.
 - **Footer**: Daily inspirational quotes with one-click refresh.
 
-### 2. Right Side — Structured Productivity Hub
+### 2. Right Side — Structured Productivity Hub (Nexus)
 A unified, structured widget deck with quick-switch tabs:
 - **Pulse**: Local WiFi & same-network collaboration.
-  - **Peers**: Live peer discovery across the same WiFi or different browser profiles, avatar colors, status indicators, and one-click pings (*Coffee*, *High Five*).
-  - **Local Chat**: Ephemeral, zero-account chat room scoped to your local network room.
-  - **Custom Rooms**: Join or create custom rooms (`#Office`, `#Floor2`, `#Dorm`).
+  - **Peers**: Live peer discovery across the same WiFi or different browser profiles, avatar colors, status indicators, and targeted **Ping** and **Direct Chat** actions.
+  - **Local Chat**: Ephemeral group room chat + private 1-on-1 direct chat, with compressed photo/image attachments (picker, drag-and-drop, and clipboard paste) and click-to-enlarge lightbox.
 - **Focus Timer**: Pomodoro and exact custom H:M:S timer, duration slider, quick adjusters (`-5m`, `+5m`), streak tracking, and circular visual progress.
-- **Tasks & Habits**: Color-coded task priorities, today filter, task backlog, and habit streak counters.
+- **Tasks & Habits**: Daily Primary Focus ("The Big One"), color-coded task priorities, today filter, task backlog, and habit streak counters.
 - **Scratchpad Notes**: Multi-note horizontal tab system with auto-saving, word/char counts, and quick copy.
 - **Ambient Soundscapes**: Web Audio procedural synthesizer for *Gentle Rain*, *Ocean Waves*, *Campfire*, and *Focus Noise* with volume slider.
 - **Serenity / Collapse Toggle**: Click the collapse button on the deck header to tuck the right side away into a 100% serene full-screen view anytime.
+
+---
+
+## Technical Architecture
+See [ARCHITECTURE.md](ARCHITECTURE.md) for the complete build structure, tech stack, storage schema, notification pipeline, and maintenance checklist.
 
 ---
 

@@ -32,39 +32,39 @@
 
       this.staticActions = [
         // Pomodoro Timer
-        { id: 'timer_25', title: 'Start 25m Focus Block', subtitle: 'Pomodoro timer deep work session', icon: PALETTE_ICONS.timer, category: 'Focus Timer', action: () => { window.FocusTimer?.setCustomSeconds(25 * 60); window.FocusTimer?.start(); } },
-        { id: 'timer_50', title: 'Start 50m Deep Work Block', subtitle: 'Extended uninterrupted focus', icon: PALETTE_ICONS.timer, category: 'Focus Timer', action: () => { window.FocusTimer?.setCustomSeconds(50 * 60); window.FocusTimer?.start(); } },
-        { id: 'timer_short_break', title: 'Start 5m Short Break', subtitle: 'Relax and hydrate', icon: PALETTE_ICONS.timer, category: 'Focus Timer', action: () => { window.FocusTimer?.switchMode('short'); window.FocusTimer?.start(); } },
+        { id: 'timer_25', title: 'Start 25m Focus Block', subtitle: 'Pomodoro timer deep work session', icon: PALETTE_ICONS.timer, category: 'Focus Timer', action: () => { (window.MainApp || window.AuraApp)?.switchWidgetPane('timer'); window.FocusTimer?.setCustomSeconds(25 * 60); window.FocusTimer?.start(); } },
+        { id: 'timer_50', title: 'Start 50m Deep Work Block', subtitle: 'Extended uninterrupted focus', icon: PALETTE_ICONS.timer, category: 'Focus Timer', action: () => { (window.MainApp || window.AuraApp)?.switchWidgetPane('timer'); window.FocusTimer?.setCustomSeconds(50 * 60); window.FocusTimer?.start(); } },
+        { id: 'timer_short_break', title: 'Start 5m Short Break', subtitle: 'Relax and hydrate', icon: PALETTE_ICONS.timer, category: 'Focus Timer', action: () => { (window.MainApp || window.AuraApp)?.switchWidgetPane('timer'); window.FocusTimer?.switchMode('short'); window.FocusTimer?.start(); } },
         { id: 'timer_reset', title: 'Reset Timer', subtitle: 'Stop active countdown', icon: PALETTE_ICONS.timer, category: 'Focus Timer', action: () => { window.FocusTimer?.reset(); } },
-        { id: 'timer_open', title: 'Open Focus Timer Window', subtitle: 'Customize durations & slider', icon: PALETTE_ICONS.timer, category: 'Focus Timer', action: () => { window.FocusTimer?.openModal(); } },
+        { id: 'timer_open', title: 'Open Focus Timer', subtitle: 'Customize durations & slider', icon: PALETTE_ICONS.timer, category: 'Focus Timer', action: () => { (window.MainApp || window.AuraApp)?.switchWidgetPane('timer'); } },
 
         // Soundscapes
-        { id: 'sound_rain', title: 'Play Gentle Rain', subtitle: 'Ambient soundscape for focus', icon: PALETTE_ICONS.sound, category: 'Soundscapes', action: () => { window.Soundscapes?.selectSound('rain'); window.Soundscapes?.play(); } },
-        { id: 'sound_waves', title: 'Play Ocean Waves', subtitle: 'Calming shore rhythms', icon: PALETTE_ICONS.sound, category: 'Soundscapes', action: () => { window.Soundscapes?.selectSound('waves'); window.Soundscapes?.play(); } },
-        { id: 'sound_fire', title: 'Play Campfire Crackle', subtitle: 'Cozy hearth soundscape', icon: PALETTE_ICONS.sound, category: 'Soundscapes', action: () => { window.Soundscapes?.selectSound('campfire'); window.Soundscapes?.play(); } },
-        { id: 'sound_noise', title: 'Play White / Pink Focus Noise', subtitle: 'Blocks out office chatter', icon: PALETTE_ICONS.sound, category: 'Soundscapes', action: () => { window.Soundscapes?.selectSound('noise'); window.Soundscapes?.play(); } },
-        { id: 'sound_stop', title: 'Stop All Ambient Sounds', subtitle: 'Mute background audio', icon: PALETTE_ICONS.sound, category: 'Soundscapes', action: () => { window.Soundscapes?.stop(); } },
+        { id: 'sound_rain', title: 'Play Gentle Rain', subtitle: 'Ambient soundscape for focus', icon: PALETTE_ICONS.sound, category: 'Soundscapes', action: () => { window.SoundscapeEngine?.playRain(); (window.MainApp || window.AuraApp)?.switchWidgetPane('sounds'); } },
+        { id: 'sound_waves', title: 'Play Ocean Waves', subtitle: 'Calming shore rhythms', icon: PALETTE_ICONS.sound, category: 'Soundscapes', action: () => { window.SoundscapeEngine?.playWaves(); (window.MainApp || window.AuraApp)?.switchWidgetPane('sounds'); } },
+        { id: 'sound_fire', title: 'Play Campfire Crackle', subtitle: 'Cozy hearth soundscape', icon: PALETTE_ICONS.sound, category: 'Soundscapes', action: () => { window.SoundscapeEngine?.playCampfire(); (window.MainApp || window.AuraApp)?.switchWidgetPane('sounds'); } },
+        { id: 'sound_noise', title: 'Play Focus Noise', subtitle: 'Blocks out background chatter', icon: PALETTE_ICONS.sound, category: 'Soundscapes', action: () => { window.SoundscapeEngine?.playBrownNoise(); (window.MainApp || window.AuraApp)?.switchWidgetPane('sounds'); } },
+        { id: 'sound_stop', title: 'Stop All Ambient Sounds', subtitle: 'Mute background audio', icon: PALETTE_ICONS.sound, category: 'Soundscapes', action: () => { window.SoundscapeEngine?.stop(); } },
 
         // Scratchpad & Notes
-        { id: 'notes_open', title: 'Open Scratchpad Notes', subtitle: 'Multi-note workspace drawer', icon: PALETTE_ICONS.notes, category: 'Notes', action: () => { window.QuickNotes?.openDrawer(); } },
-        { id: 'notes_new', title: 'Create New Note', subtitle: 'Add a fresh untitled note page', icon: PALETTE_ICONS.notes, category: 'Notes', action: () => { window.QuickNotes?.createNewNote(); window.QuickNotes?.openDrawer(); } },
+        { id: 'notes_open', title: 'Open Scratchpad Notes', subtitle: 'Multi-note workspace (Hotkey: N)', icon: PALETTE_ICONS.notes, category: 'Notes', action: () => { (window.MainApp || window.AuraApp)?.switchWidgetPane('notes'); } },
+        { id: 'notes_new', title: 'Create New Note', subtitle: 'Add a fresh untitled note page', icon: PALETTE_ICONS.notes, category: 'Notes', action: () => { (window.MainApp || window.AuraApp)?.switchWidgetPane('notes'); window.QuickNotes?.createNote(); } },
 
         // Tasks / Todos
-        { id: 'todos_open', title: 'Open Tasks List', subtitle: 'Review active checklist (Hotkey: T)', icon: PALETTE_ICONS.tasks, category: 'Tasks', action: () => { const p = document.getElementById('todo-panel'); if (p) p.classList.add('open'); document.getElementById('modal-backdrop')?.classList.add('active'); } },
+        { id: 'todos_open', title: 'Open Tasks & Habits', subtitle: 'Review active checklist (Hotkey: T)', icon: PALETTE_ICONS.tasks, category: 'Tasks', action: () => { (window.MainApp || window.AuraApp)?.switchWidgetPane('todos'); } },
 
         // Pulse Mesh
-        { id: 'local_open', title: 'Open Pulse Network Hub', subtitle: 'Same-WiFi peer presence, chat & thought feed', icon: PALETTE_ICONS.localFriend, category: 'Pulse', action: () => { window.LocalFriendEngine?.openDrawer('peers'); } },
-        { id: 'local_chat', title: 'Pulse: Open Live Chat Room', subtitle: 'Real-time messages on your network', icon: PALETTE_ICONS.localFriend, category: 'Pulse', action: () => { window.LocalFriendEngine?.openDrawer('chat'); } },
-        { id: 'local_thought', title: 'Pulse: Share a Thought', subtitle: 'Post on local network micro-board', icon: PALETTE_ICONS.localFriend, category: 'Pulse', action: () => { window.LocalFriendEngine?.openDrawer('thoughts'); } },
-        { id: 'local_sync', title: 'Pulse: Synchronized Focus Block', subtitle: 'Sync Pomodoro timer with local peers', icon: PALETTE_ICONS.localFriend, category: 'Pulse', action: () => { window.LocalFriendEngine?.openDrawer('sync'); } },
+        { id: 'local_open', title: 'Open Pulse Network Hub', subtitle: 'Same-WiFi peer presence & direct chat', icon: PALETTE_ICONS.localFriend, category: 'Pulse', action: () => { window.LocalFriendEngine?.openDrawer('peers'); } },
+        { id: 'local_chat', title: 'Pulse: Open Room Chat', subtitle: 'Group chat with all local peers', icon: PALETTE_ICONS.localFriend, category: 'Pulse', action: () => { window.LocalFriendEngine?.switchToRoomChat(); window.LocalFriendEngine?.openDrawer('chat'); } },
 
-        // Zen & Health
-        { id: 'zen_breathing', title: '1-Minute Box Breathing Guide', subtitle: '4-4-4-4 resonant calming orb', icon: PALETTE_ICONS.zen, category: 'Wellness & Flow', action: () => { window.ZenManager?.openBreathingModal(); } },
+        // Notifications & Wellness
+        { id: 'notifications_open', title: 'Open Notification Center', subtitle: 'View recent alerts and pings', icon: PALETTE_ICONS.zen, category: 'Notifications & Wellness', action: () => { window.Notify?.openPopover(); } },
+        { id: 'notifications_dnd', title: 'Toggle Do Not Disturb', subtitle: 'Mute or unmute live toast popups', icon: PALETTE_ICONS.zen, category: 'Notifications & Wellness', action: () => { window.Notify?.toggleDnd(); } },
+        { id: 'eye_care_break', title: 'Trigger 20-20-20 Eye Break Reminder', subtitle: 'Rest your eyes for 20 seconds', icon: PALETTE_ICONS.zen, category: 'Notifications & Wellness', action: () => { window.ZenManager?.triggerEyeCareAlert(); } },
 
         // Settings & Customization
-        { id: 'settings_open', title: 'Open Control Center & Preferences', subtitle: 'Wallpapers, clock typography, and backups', icon: PALETTE_ICONS.settings, category: 'System', action: () => { window.SettingsManager?.openDrawer(); } },
-        { id: 'settings_wallpapers', title: 'Change Wallpaper', subtitle: 'Browse 22 curated 4K wallpapers', icon: PALETTE_ICONS.settings, category: 'System', action: () => { window.SettingsManager?.openDrawer('wallpapers'); } },
-        { id: 'settings_clock', title: 'Change Clock Typography Style', subtitle: 'Minimal, Capsule, Monospace, Serif, Bento', icon: PALETTE_ICONS.settings, category: 'System', action: () => { window.SettingsManager?.openDrawer('clock'); } },
+        { id: 'settings_open', title: 'Open Preferences & Control Center', subtitle: 'Wallpapers, clock typography, and backups', icon: PALETTE_ICONS.settings, category: 'System', action: () => { window.SettingsManager?.openTab('general'); } },
+        { id: 'settings_wallpapers', title: 'Change Wallpaper', subtitle: 'Browse curated 4K wallpapers', icon: PALETTE_ICONS.settings, category: 'System', action: () => { window.SettingsManager?.openTab('appearance'); } },
+        { id: 'settings_clock', title: 'Change Clock Typography Style', subtitle: 'Minimal, Capsule, Monospace, Serif, Bento', icon: PALETTE_ICONS.settings, category: 'System', action: () => { window.SettingsManager?.openTab('clock'); } },
         { id: 'settings_backup', title: 'Export Backup JSON', subtitle: 'Save all shortcuts & settings to disk', icon: PALETTE_ICONS.settings, category: 'System', action: () => { window.SettingsManager?.exportBackup(); } }
       ];
     }

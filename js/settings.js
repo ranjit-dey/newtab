@@ -285,23 +285,50 @@ class SettingsManager {
   }
 
   bindInputs() {
-    // Custom wallpaper file upload
+    // Custom wallpaper file upload with safe downscaling to protect storage quota
     const customBgInput = document.getElementById('custom-bg-input');
     if (customBgInput) {
       customBgInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = async (event) => {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          const img = new Image();
+          img.onload = async () => {
+            const maxW = 1920;
+            const maxH = 1080;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW || h > maxH) {
+              const ratio = Math.min(maxW / w, maxH / h);
+              w = Math.round(w * ratio);
+              h = Math.round(h * ratio);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const compressedUrl = canvas.toDataURL('image/jpeg', 0.85);
+
             this.settings.bgType = 'wallpaper';
             this.settings.theme = 'custom';
-            this.settings.customBgUrl = event.target.result;
+            this.settings.customBgUrl = compressedUrl;
             document.querySelectorAll('.wallpaper-card').forEach(t => t.classList.remove('selected'));
-            await this.save();
+            const savedOk = await this.save();
             this.applyBackground();
+            if (!savedOk) {
+              window.Notify?.show({
+                title: 'Storage Limit',
+                message: 'Wallpaper applied for this session, but image was too large to persist.',
+                type: 'warning',
+                recordHistory: false
+              });
+            }
           };
-          reader.readAsDataURL(file);
-        }
+          img.src = event.target.result;
+        };
+        reader.readAsDataURL(file);
       });
     }
 
@@ -565,16 +592,7 @@ class SettingsManager {
     // Backup & Export JSON
     const exportBtn = document.getElementById('backup-export-btn');
     if (exportBtn) {
-      exportBtn.addEventListener('click', () => {
-        const jsonStr = JSON.stringify(this.settings, null, 2);
-        const blob = new Blob([jsonStr], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `newtab-settings-${new Date().toISOString().slice(0, 10)}.json`;
-        a.click();
-        URL.revokeObjectURL(url);
-      });
+      exportBtn.addEventListener('click', () => this.exportBackup());
     }
 
     const importBtn = document.getElementById('backup-import-btn');
@@ -653,8 +671,39 @@ class SettingsManager {
     });
   }
 
+  openTab(tabId = 'general') {
+    const drawer = document.getElementById('settings-drawer');
+    if (drawer) {
+      document.querySelectorAll('.settings-tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      document.querySelectorAll('.settings-tab-pane').forEach(p => {
+        p.classList.toggle('active', p.id === `tab-pane-${tabId}`);
+      });
+      (window.MainApp || window.AuraApp)?.openModal(drawer);
+    }
+  }
+
+  exportBackup() {
+    const jsonStr = JSON.stringify(this.settings, null, 2);
+    const blob = new Blob([jsonStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `newtab-settings-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    window.Notify?.show({
+      title: 'Backup Exported',
+      message: 'Your settings JSON file has been downloaded.',
+      type: 'success',
+      recordHistory: false,
+      duration: 3000
+    });
+  }
+
   async save() {
-    await window.StorageService.set({ settings: this.settings });
+    return await window.StorageService.set({ settings: this.settings });
   }
 }
 

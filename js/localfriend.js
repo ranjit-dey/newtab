@@ -214,6 +214,18 @@
     }
 
     async saveConfig() {
+      // Keep latest 50 messages, and strip heavy image data from older ones beyond latest 10 photos to avoid storage quota issues
+      let imageCount = 0;
+      const safeMessages = this.messages.slice(-50).reverse().map(m => {
+        if (m.image) {
+          imageCount++;
+          if (imageCount > 10) {
+            return { ...m, image: null, text: m.text || '[Photo expired from local cache]' };
+          }
+        }
+        return m;
+      }).reverse();
+
       await window.StorageService.set({
         localFriend_name: this.myName,
         localFriend_room: this.roomName,
@@ -221,7 +233,7 @@
         localFriend_status: this.myStatus,
         localFriend_statusMsg: this.myStatusMsg,
         localFriend_enabled: this.enabled,
-        localFriend_messages: this.messages.slice(-50) // keep latest 50
+        localFriend_messages: safeMessages
       });
     }
 
@@ -285,7 +297,8 @@
           this.showToast({
             title: 'Pulse Broadcast',
             message: `Broadcasting presence to #${this.roomName}...`,
-            icon: ICONS.refresh
+            icon: ICONS.refresh,
+            recordHistory: false
           });
         });
       }
@@ -777,7 +790,8 @@
       this.showToast({
         title: 'Ping Sent',
         message: `Direct ping sent to ${peerName}.`,
-        icon: ICONS.check
+        icon: ICONS.check,
+        recordHistory: false
       });
     }
 
@@ -967,19 +981,27 @@
         img.src = src;
         if (cap) cap.textContent = caption || 'Photo Attachment';
         modal.style.display = 'flex';
-        modal.classList.add('active');
-        const overlay = document.getElementById('modal-overlay');
-        if (overlay) overlay.classList.add('active');
+        if (window.MainApp && typeof window.MainApp.openModal === 'function') {
+          window.MainApp.openModal(modal, true);
+        } else {
+          modal.classList.add('open');
+          document.getElementById('modal-backdrop')?.classList.add('active');
+        }
       }
     }
 
     closeLightbox() {
       const modal = document.getElementById('image-lightbox-modal');
       if (modal) {
-        modal.classList.remove('active');
-        modal.style.display = 'none';
-        const overlay = document.getElementById('modal-overlay');
-        if (overlay) overlay.classList.remove('active');
+        if (window.MainApp && typeof window.MainApp.closeModal === 'function') {
+          window.MainApp.closeModal(modal);
+        } else {
+          modal.classList.remove('open');
+          document.getElementById('modal-backdrop')?.classList.remove('active');
+        }
+        setTimeout(() => {
+          if (!modal.classList.contains('open')) modal.style.display = 'none';
+        }, 200);
       }
     }
 
@@ -1077,8 +1099,24 @@
       }
     }
 
-    // Floating Glass Toast Notifications
-    showToast({ title, message, senderName, senderColor, icon, actionLabel, onAction }) {
+    // Floating Glass Toast Notifications (delegates to unified NotificationManager)
+    showToast({ title, message, senderName, senderColor, icon, actionLabel, onAction, recordHistory = true }) {
+      if (window.Notify && typeof window.Notify.show === 'function') {
+        window.Notify.show({
+          title,
+          message,
+          type: 'pulse',
+          senderName,
+          senderColor,
+          icon,
+          actionLabel,
+          onAction,
+          recordHistory,
+          duration: 6000
+        });
+        return;
+      }
+
       if (!this.toastContainer) return;
 
       const toast = document.createElement('div');

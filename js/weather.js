@@ -215,7 +215,7 @@ class WeatherWidget {
     const pill = document.getElementById('weather-pill');
     if (pill) {
       pill.addEventListener('click', () => {
-        window.AuraApp?.openCityPicker();
+        (window.MainApp || window.AuraApp)?.openCityPicker();
       });
     }
   }

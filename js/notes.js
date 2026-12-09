@@ -258,12 +258,19 @@ class QuickNotes {
     const active = this.getActiveNote();
     if (!active) return;
     const fullText = `${active.title}\n\n${active.content}`;
-    navigator.clipboard.writeText(fullText).then(() => {
+    navigator.clipboard?.writeText(fullText).then(() => {
       if (this.copyBtn) {
         const orig = this.copyBtn.textContent;
         this.copyBtn.textContent = 'Copied!';
         setTimeout(() => { this.copyBtn.textContent = orig; }, 1400);
       }
+    }).catch(() => {
+      window.Notify?.show({
+        title: 'Clipboard Unavailable',
+        message: 'Could not copy note automatically. Please use Cmd+C / Ctrl+C.',
+        type: 'warning',
+        recordHistory: false
+      });
     });
   }
 

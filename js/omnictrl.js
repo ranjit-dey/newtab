@@ -128,9 +128,8 @@
       }
 
       try {
-        // Safe evaluation without access to window or document
-        const fn = new Function(`'use strict'; return (${sanitized})`);
-        const result = fn();
+        // MV3 CSP-safe recursive-descent math evaluator (zero eval / new Function)
+        const result = this.safeEvaluateMath(sanitized);
 
         if (typeof result === 'number' && !isNaN(result) && isFinite(result)) {
           return Number.isInteger(result) ? result.toLocaleString() : parseFloat(result.toFixed(6)).toString();
@@ -140,6 +139,126 @@
       }
 
       return null;
+    }
+
+    safeEvaluateMath(expr) {
+      const tokens = [];
+      let i = 0;
+      while (i < expr.length) {
+        const ch = expr[i];
+        if (/[0-9.]/.test(ch)) {
+          let numStr = '';
+          while (i < expr.length && /[0-9.]/.test(expr[i])) {
+            numStr += expr[i++];
+          }
+          const num = parseFloat(numStr);
+          if (isNaN(num)) return NaN;
+          tokens.push({ type: 'num', value: num });
+          continue;
+        }
+        if (expr.startsWith('Math.PI', i)) {
+          tokens.push({ type: 'num', value: Math.PI });
+          i += 7;
+          continue;
+        }
+        if (expr.startsWith('Math.E', i)) {
+          tokens.push({ type: 'num', value: Math.E });
+          i += 6;
+          continue;
+        }
+        const fnMatch = expr.slice(i).match(/^Math\.(sqrt|abs|sin|cos|tan)\(/);
+        if (fnMatch) {
+          tokens.push({ type: 'fn', value: fnMatch[1] });
+          tokens.push({ type: 'op', value: '(' });
+          i += fnMatch[0].length;
+          continue;
+        }
+        if (expr.startsWith('**', i)) {
+          tokens.push({ type: 'op', value: '**' });
+          i += 2;
+          continue;
+        }
+        if ('+-*/%()'.includes(ch)) {
+          tokens.push({ type: 'op', value: ch });
+          i++;
+          continue;
+        }
+        return NaN;
+      }
+
+      let pos = 0;
+      const peek = () => tokens[pos];
+      const consume = () => tokens[pos++];
+
+      const parseExpr = () => {
+        let left = parseTerm();
+        while (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+          const op = consume().value;
+          const right = parseTerm();
+          left = op === '+' ? left + right : left - right;
+        }
+        return left;
+      };
+
+      const parseTerm = () => {
+        let left = parsePower();
+        while (peek() && peek().type === 'op' && (peek().value === '*' || peek().value === '/' || peek().value === '%')) {
+          const op = consume().value;
+          const right = parsePower();
+          if (op === '*') left *= right;
+          else if (op === '/') left /= right;
+          else left %= right;
+        }
+        return left;
+      };
+
+      const parsePower = () => {
+        let base = parseUnary();
+        if (peek() && peek().type === 'op' && peek().value === '**') {
+          consume();
+          const exp = parsePower();
+          return Math.pow(base, exp);
+        }
+        return base;
+      };
+
+      const parseUnary = () => {
+        if (peek() && peek().type === 'op' && (peek().value === '+' || peek().value === '-')) {
+          const op = consume().value;
+          const val = parseUnary();
+          return op === '-' ? -val : val;
+        }
+        return parsePrimary();
+      };
+
+      const parsePrimary = () => {
+        const tok = peek();
+        if (!tok) return NaN;
+        if (tok.type === 'num') {
+          consume();
+          return tok.value;
+        }
+        if (tok.type === 'fn') {
+          const fnName = consume().value;
+          if (!peek() || peek().value !== '(') return NaN;
+          consume(); // '('
+          const arg = parseExpr();
+          if (!peek() || peek().value !== ')') return NaN;
+          consume(); // ')'
+          return Math[fnName](arg);
+        }
+        if (tok.type === 'op' && tok.value === '(') {
+          consume();
+          const val = parseExpr();
+          if (!peek() || peek().value !== ')') return NaN;
+          consume();
+          return val;
+        }
+        return NaN;
+      };
+
+      const res = parseExpr();
+      return pos === tokens.length ? res : NaN;
     }
 
     tryUnitConversion(query) {
@@ -245,7 +364,7 @@
     applyResult() {
       if (this.currentResult !== null && this.searchInput) {
         this.searchInput.value = this.currentResult;
-        navigator.clipboard.writeText(this.currentResult);
+        navigator.clipboard?.writeText(this.currentResult).catch(() => {});
 
         if (this.previewEl) {
           const hint = this.previewEl.querySelector('.omnictrl-hint');

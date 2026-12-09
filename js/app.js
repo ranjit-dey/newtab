@@ -187,25 +187,43 @@ class MainApp {
     window.MainApp = this;
   }
 
+  async safeInit(name, fn) {
+    try {
+      await fn();
+    } catch (err) {
+      console.error(`[NewTab] Module "${name}" failed to initialize:`, err);
+    }
+  }
+
   async init() {
-    // 1. Storage & Settings
-    await window.SettingsManager.init();
+    // Global daily-life error resilience
+    window.addEventListener('error', (event) => {
+      console.warn('[NewTab] Caught runtime error:', event.message || event.error);
+    });
+    window.addEventListener('unhandledrejection', (event) => {
+      console.warn('[NewTab] Caught unhandled promise rejection:', event.reason);
+      event.preventDefault();
+    });
+
+    // 1. Storage & Settings + Unified Notification Center
+    await this.safeInit('SettingsManager', () => window.SettingsManager?.init());
+    await this.safeInit('Notify', () => window.Notify?.init());
 
     // 2. Animated 5-style Clock
-    window.ClockWidget.init();
+    await this.safeInit('ClockWidget', () => window.ClockWidget?.init());
 
-    // 3. Productivity modules
-    await window.WeatherWidget.init();
-    await window.QuoteManager.init();
-    await window.ShortcutManager.init();
-    await window.TodoManager.init();
-    window.FocusTimer.init();
-    await window.QuickNotes.init();
-    await window.DailyFocusManager.init();
-    window.OmniController.init();
-    await window.ZenManager.init();
-    await window.LocalFriendEngine.init();
-    window.CommandPalette.init();
+    // 3. Productivity modules (isolated so one failure never blocks others)
+    await this.safeInit('WeatherWidget', () => window.WeatherWidget?.init());
+    await this.safeInit('QuoteManager', () => window.QuoteManager?.init());
+    await this.safeInit('ShortcutManager', () => window.ShortcutManager?.init());
+    await this.safeInit('TodoManager', () => window.TodoManager?.init());
+    await this.safeInit('FocusTimer', () => window.FocusTimer?.init());
+    await this.safeInit('QuickNotes', () => window.QuickNotes?.init());
+    await this.safeInit('DailyFocusManager', () => window.DailyFocusManager?.init());
+    await this.safeInit('OmniController', () => window.OmniController?.init());
+    await this.safeInit('ZenManager', () => window.ZenManager?.init());
+    await this.safeInit('LocalFriendEngine', () => window.LocalFriendEngine?.init());
+    await this.safeInit('CommandPalette', () => window.CommandPalette?.init());
 
     this.initGreeting();
     this.initSearchEngineDropdown();
@@ -559,7 +577,7 @@ class MainApp {
 
     // Universal close trigger delegator for all modals and drawers
     document.addEventListener('click', (e) => {
-      const closeTrigger = e.target.closest('.btn-close, [data-modal-close], #custom-dialog-close, #settings-close-btn, #add-shortcut-close, #city-modal-close, #add-shortcut-cancel');
+      const closeTrigger = e.target.closest('.btn-close, [data-modal-close], #custom-dialog-close, #settings-close-btn, #add-shortcut-close, #city-modal-close, #add-shortcut-cancel, #image-lightbox-close');
       if (closeTrigger) {
         const modal = closeTrigger.closest('.modal-window, .preferences-window, .custom-dialog-window, [role="dialog"], [role="alertdialog"]');
         if (modal) {

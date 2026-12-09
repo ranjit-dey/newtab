@@ -38,6 +38,16 @@ class ShortcutManager {
     }
   }
 
+  escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
   render() {
     if (!this.container) return;
     this.container.innerHTML = '';
@@ -55,14 +65,15 @@ class ShortcutManager {
       }
 
       const faviconUrl = this.getFaviconUrl(sc.url);
-      const initial = this.getDomainInitial(sc.url, sc.title);
+      const initial = this.escapeHtml(this.getDomainInitial(sc.url, sc.title));
+      const safeTitle = this.escapeHtml(sc.title);
 
       card.innerHTML = `
         <div class="shortcut-icon-wrapper">
-          <img src="${faviconUrl}" alt="${sc.title}" class="shortcut-favicon" />
+          <img src="${faviconUrl}" alt="${safeTitle}" class="shortcut-favicon" />
           <div class="shortcut-fallback" style="display:none;">${initial}</div>
         </div>
-        <span class="shortcut-label">${sc.title}</span>
+        <span class="shortcut-label">${safeTitle}</span>
         <button class="shortcut-remove-btn" title="Remove shortcut" data-id="${sc.id}">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
             <line x1="18" y1="6" x2="6" y2="18"></line>
@@ -106,25 +117,47 @@ class ShortcutManager {
     `;
 
     addBtn.addEventListener('click', () => {
-      window.AuraApp?.openAddShortcutModal();
+      (window.MainApp || window.AuraApp)?.openAddShortcutModal();
     });
 
     this.container.appendChild(addBtn);
   }
 
   async addShortcut(title, rawUrl) {
-    let url = rawUrl.trim();
+    let url = (rawUrl || '').trim();
+    if (!url) return;
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
       url = 'https://' + url;
     }
+    let parsedHostname = url;
+    try {
+      const parsed = new URL(url);
+      parsedHostname = parsed.hostname;
+    } catch (e) {
+      window.Notify?.show({
+        title: 'Invalid URL',
+        message: 'Please enter a valid web address such as notion.so or https://example.com.',
+        type: 'warning',
+        recordHistory: false
+      });
+      return;
+    }
+
     const newSc = {
       id: Date.now().toString(),
-      title: title.trim() || new URL(url).hostname,
+      title: (title || '').trim() || parsedHostname,
       url: url
     };
     this.shortcuts.push(newSc);
     await window.StorageService.set({ shortcuts: this.shortcuts });
     this.render();
+    window.Notify?.show({
+      title: 'Shortcut Added',
+      message: `${newSc.title} was added to your launchpad.`,
+      type: 'success',
+      recordHistory: false,
+      duration: 2800
+    });
   }
 
   async removeShortcut(id) {

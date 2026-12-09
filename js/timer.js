@@ -277,15 +277,28 @@ class FocusTimer {
       await window.StorageService.set({ [todayKey]: this.completedToday });
     }
 
-    if (Notification.permission === 'granted') {
-      new Notification('Focus Session Complete', {
-        body: this.currentMode === 'pomodoro' 
-          ? `Focus block done. You completed ${this.completedToday} session(s) today.` 
-          : 'Break finished. Ready to focus?',
-        icon: 'assets/icons/icon128.png'
+    const completeTitle = this.currentMode === 'pomodoro' ? 'Focus Session Complete' : 'Break Finished';
+    const completeMsg = this.currentMode === 'pomodoro'
+      ? `Focus block done. You completed ${this.completedToday} session(s) today.`
+      : 'Break finished. Ready to jump back into focus?';
+
+    if (window.Notify) {
+      window.Notify.show({
+        title: completeTitle,
+        message: completeMsg,
+        type: 'success',
+        actionLabel: 'Open Timer',
+        onAction: () => (window.MainApp || window.AuraApp)?.switchWidgetPane('timer'),
+        osNotify: true,
+        duration: 7000
       });
-    } else if (Notification.permission !== 'denied') {
-      Notification.requestPermission();
+    } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try {
+        new Notification(completeTitle, {
+          body: completeMsg,
+          icon: 'assets/icons/icon128.png'
+        });
+      } catch (e) {}
     }
 
     if (window.SettingsManager?.settings?.timerAutoStart) {
