@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Container } from '@mui/material';
 import { useApp } from './context/AppContext';
-import { useNotify } from './context/NotificationContext';
+import { NotificationToastHost, useNotify } from './context/NotificationContext';
 import { WALLPAPER_PRESETS } from './types/app';
+import { M3NavigationRail } from './components/M3NavigationRail';
 import { TopBar } from './components/TopBar';
 import { HeroStage } from './components/HeroStage';
+import { QuickShortcutsRow } from './components/QuickShortcutsRow';
 import { WorkspaceBoards } from './components/WorkspaceBoards';
 import { QuoteFooter } from './components/QuoteFooter';
 import { NexusPanel } from './components/nexus/NexusPanel';
@@ -15,7 +17,7 @@ import { AddLinkDialog, CityPickerDialog, PromptConfirmDialog } from './componen
 const FALLBACK_WALLPAPER = 'assets/wallpapers/md3-bloom.svg';
 
 export const App: React.FC = () => {
-  const { settings, resolvedMode, deckOpen, setPaletteOpen, setActiveNexusTab } = useApp();
+  const { settings, deckOpen, setPaletteOpen, setActiveNexusTab } = useApp();
   const { notify } = useNotify();
 
   const targetBgRaw =
@@ -33,7 +35,7 @@ export const App: React.FC = () => {
       setResolvedBgUrl(FALLBACK_WALLPAPER);
       return;
     }
-    if (targetBgRaw.startsWith('linear-gradient') || targetBgRaw.startsWith('data:')) {
+    if (targetBgRaw === 'dynamic' || targetBgRaw.startsWith('linear-gradient') || targetBgRaw.startsWith('data:')) {
       setResolvedBgUrl(targetBgRaw);
       return;
     }
@@ -94,6 +96,7 @@ export const App: React.FC = () => {
     return () => window.removeEventListener('keydown', handler);
   }, [setPaletteOpen, setActiveNexusTab, settings.showLocalFriend]);
 
+  const isDynamic = settings.bgType === 'wallpaper' && resolvedBgUrl === 'dynamic';
   const isGradient = settings.bgType === 'wallpaper' && resolvedBgUrl.startsWith('linear-gradient');
 
   return (
@@ -106,21 +109,23 @@ export const App: React.FC = () => {
         overflowX: 'hidden'
       }}
     >
-      {/* Background Layer */}
+      {/* Reactive Background Layer */}
       <Box
         id="bg-layer"
-        sx={{
+        sx={(theme) => ({
           position: 'fixed',
           inset: 0,
           zIndex: 0,
           pointerEvents: 'none',
-          backgroundColor: settings.bgType === 'solid' ? settings.customColor : 'background.default',
+          backgroundColor: settings.bgType === 'solid' ? settings.customColor : theme.palette.background.default,
           backgroundImage:
             settings.bgType === 'solid'
               ? 'none'
-              : isGradient
-                ? resolvedBgUrl
-                : `url("${resolvedBgUrl}")`,
+              : isDynamic
+                ? `radial-gradient(circle at 76% 24%, ${theme.palette.primary.main}44 0%, transparent 52%), radial-gradient(circle at 20% 78%, ${theme.md3.tertiaryContainer}88 0%, transparent 54%), radial-gradient(circle at 48% 50%, ${theme.md3.primaryContainer}55 0%, transparent 65%), linear-gradient(145deg, ${theme.palette.background.default} 0%, ${theme.md3.surfaceContainer} 100%)`
+                : isGradient
+                  ? resolvedBgUrl
+                  : `url("${resolvedBgUrl}")`,
           backgroundSize: 'cover',
           backgroundPosition: 'center',
           backgroundRepeat: 'no-repeat',
@@ -129,28 +134,24 @@ export const App: React.FC = () => {
               ? `blur(${settings.bgBlur}px) brightness(${settings.bgBrightness / 100})`
               : 'none',
           transform: settings.bgType === 'wallpaper' && settings.bgBlur > 0 ? 'scale(1.04)' : 'none',
-          transition: 'filter 0.25s ease, background-color 0.25s ease'
-        }}
+          transition: 'filter 0.25s ease, background 0.3s ease'
+        })}
       />
 
-      {/* Subtle Pixel Contrast Scrim */}
-      {settings.bgType === 'wallpaper' && (
-        <Box
-          sx={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 0,
-            pointerEvents: 'none',
-            background:
-              resolvedMode === 'dark'
-                ? 'radial-gradient(circle at 50% 28%, rgba(16,12,20,0.08), rgba(10,8,14,0.34))'
-                : 'radial-gradient(circle at 50% 28%, rgba(255,255,255,0.04), rgba(255,255,255,0.16))'
-          }}
-        />
-      )}
+      {/* Material 3 Navigation Rail */}
+      <M3NavigationRail />
 
-      {/* Main Chrome */}
-      <Box sx={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+      {/* Main Content Shell */}
+      <Box
+        sx={{
+          position: 'relative',
+          zIndex: 1,
+          display: 'flex',
+          flexDirection: 'column',
+          minHeight: '100vh',
+          pr: { xs: 0, md: '84px' }
+        }}
+      >
         <TopBar />
 
         <Container
@@ -174,20 +175,19 @@ export const App: React.FC = () => {
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 3.5
+              gap: 3
             }}
           >
             <HeroStage />
+            <QuickShortcutsRow />
             <WorkspaceBoards />
           </Box>
 
-          {/* Compact viewports render Nexus below boards */}
           <Box sx={{ display: { xs: 'block', md: 'none' }, mt: 3 }}>
             <NexusPanel />
           </Box>
         </Container>
 
-        {/* Desktop Pixel Side Sheet */}
         <Box sx={{ display: { xs: 'none', md: 'block' } }}>
           <NexusPanel />
         </Box>
@@ -195,7 +195,8 @@ export const App: React.FC = () => {
         <QuoteFooter />
       </Box>
 
-      {/* Modals */}
+      {/* Modals & MD3-themed Toast Stack */}
+      <NotificationToastHost />
       <SettingsDialog />
       <CommandPaletteDialog />
       <AddLinkDialog />

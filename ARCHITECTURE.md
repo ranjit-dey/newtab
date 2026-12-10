@@ -38,9 +38,14 @@
 │   │   ├── useWorkspaceState.ts          # Workspace pages, boards, bookmarks, drag-drop, trash, privacy & compact state
 │   │   └── AppContext.tsx                # Settings, weather, theme provider, modal & Nexus orchestrator
 │   └── components/
-│       ├── TopBar.tsx                    # Header weather pill, privacy/compact/trash, notifications & actions
-│       ├── HeroStage.tsx                 # 5-style Clock, Greeting, Search/AI Engine chip, Omnibar autocomplete
-│       ├── WorkspaceBoards.tsx           # Pages tabs, drag-and-drop Boards, multi-source Favicon fallback
+│       ├── M3NavigationRail.tsx          # Right-docked M3 Navigation Rail + mobile bar + FAB + pill indicators
+│       ├── GoogleAppsLauncher.tsx        # Chrome Gmail, Images, editable "Your favourites" Google Apps drawer & Avatar
+│       ├── PixelClockHero.tsx            # Centered 5-style expressive clock & At-a-Glance greeting pill
+│       ├── TopBar.tsx                    # Header weather capsule, M3 connected controls & Google Apps launcher
+│       ├── HeroStage.tsx                 # Pixel Clock Hero + M3 58px SearchBar & autocomplete view
+│       ├── QuickShortcutsRow.tsx         # Toggleable speed-dial shortcuts row directly below SearchBar
+│       ├── FaviconThumb.tsx              # Multi-source favicon resolver with expressive MD3 icon shapes
+│       ├── WorkspaceBoards.tsx           # M3 connected page switcher, 28px tonal boards & drag-drop
 │       ├── QuoteFooter.tsx               # Daily inspirational quotes footer
 │       ├── SettingsDialog.tsx            # Settings navigation shell (~115 lines)
 │       ├── settings/                     # Modular live-preview Settings sections

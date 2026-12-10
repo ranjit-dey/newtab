@@ -6,12 +6,8 @@ import {
   Chip,
   IconButton,
   InputBase,
-  MenuItem,
   Paper,
-  Select,
   Stack,
-  ToggleButton,
-  ToggleButtonGroup,
   Tooltip,
   Typography
 } from '@mui/material';
@@ -22,6 +18,12 @@ import TrackChangesRoundedIcon from '@mui/icons-material/TrackChangesRounded';
 import { StorageService } from '../../services/storage';
 import type { HabitItem, TodoItem } from '../../types/app';
 
+const PRIORITIES: { id: 'high' | 'medium' | 'low'; label: string }[] = [
+  { id: 'high', label: 'High' },
+  { id: 'medium', label: 'Med' },
+  { id: 'low', label: 'Low' }
+];
+
 export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> = ({ onActiveCountChange }) => {
   const [section, setSection] = useState<'tasks' | 'habits'>('tasks');
   const [filter, setFilter] = useState<'all' | 'today' | 'active' | 'completed'>('all');
@@ -30,7 +32,6 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
   const [input, setInput] = useState('');
   const [priority, setPriority] = useState<'high' | 'medium' | 'low'>('medium');
 
-  // Daily Focus ("The Big One")
   const [dailyFocus, setDailyFocus] = useState('');
   const [dailyDone, setDailyDone] = useState(false);
   const [dailyStreak, setDailyStreak] = useState(0);
@@ -64,16 +65,10 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
       if (Array.isArray(d.habits)) {
         const nextHabits =
           d.habits_last_date !== todayStr
-            ? d.habits.map((h) => ({
-                ...h,
-                streak: h.completedToday ? h.streak : 0,
-                completedToday: false
-              }))
+            ? d.habits.map((h) => ({ ...h, streak: h.completedToday ? h.streak : 0, completedToday: false }))
             : d.habits;
         setHabits(nextHabits);
-        if (d.habits_last_date !== todayStr) {
-          StorageService.set({ habits: nextHabits, habits_last_date: todayStr });
-        }
+        if (d.habits_last_date !== todayStr) StorageService.set({ habits: nextHabits, habits_last_date: todayStr });
       } else {
         const seed: HabitItem[] = [
           { id: 'h1', title: 'Deep Work (1 hour)', completedToday: false, streak: 3 },
@@ -128,12 +123,12 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
   });
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       {/* Daily Primary Focus */}
-      <Paper sx={{ p: 1.25, borderRadius: 2, bgcolor: 'action.hover' }}>
+      <Box sx={(theme) => ({ p: 1.5, borderRadius: '22px', bgcolor: theme.md3.primaryContainer, color: theme.md3.onPrimaryContainer })}>
         {!dailyFocus || dailyEditing ? (
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-            <TrackChangesRoundedIcon color="primary" fontSize="small" />
+            <TrackChangesRoundedIcon fontSize="small" />
             <InputBase
               autoFocus={dailyEditing}
               defaultValue={dailyFocus}
@@ -156,7 +151,7 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
                   setDailyEditing(false);
                 }
               }}
-              sx={{ flex: 1, fontSize: 13 }}
+              sx={{ flex: 1, fontSize: 13, color: 'inherit' }}
             />
           </Box>
         ) : (
@@ -177,17 +172,17 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
                     dailyFocus_streak: nextStreak
                   });
                 }}
-                sx={{ p: 0.25 }}
+                sx={{ p: 0.25, color: 'inherit' }}
               />
               <Box sx={{ minWidth: 0 }}>
-                <Typography sx={{ fontWeight: 700, display: "block", lineHeight: 1 }} variant="caption" color="primary.main">
+                <Typography sx={{ fontWeight: 700, display: 'block', lineHeight: 1.1, opacity: 0.8 }} variant="caption">
                   TODAY&apos;S FOCUS
                 </Typography>
                 <Typography
                   variant="body2"
                   noWrap
                   onClick={() => setDailyEditing(true)}
-                  sx={{ fontWeight: 600, textDecoration: dailyDone ? 'line-through' : 'none', cursor: 'pointer' }}
+                  sx={{ fontWeight: 700, textDecoration: dailyDone ? 'line-through' : 'none', cursor: 'pointer' }}
                 >
                   {dailyFocus}
                 </Typography>
@@ -197,6 +192,7 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
               {dailyStreak > 0 && <Chip label={`${dailyStreak}d`} size="small" color="warning" sx={{ height: 20, fontSize: 10 }} />}
               <IconButton
                 size="small"
+                color="inherit"
                 onClick={() => {
                   setDailyFocus('');
                   setDailyDone(false);
@@ -208,23 +204,49 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
             </Box>
           </Box>
         )}
-      </Paper>
+      </Box>
 
-      {/* Tasks vs Habits Switch */}
-      <ToggleButtonGroup
-        exclusive
-        size="small"
-        fullWidth
-        value={section}
-        onChange={(_, val) => val && setSection(val)}
-      >
-        <ToggleButton value="tasks">Tasks</ToggleButton>
-        <ToggleButton value="habits">Habits &amp; Streaks</ToggleButton>
-      </ToggleButtonGroup>
+      {/* M3 Connected Section Switcher */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '4px' }}>
+        {(
+          [
+            { id: 'tasks', label: 'Tasks' },
+            { id: 'habits', label: 'Habits & Streaks' }
+          ] as const
+        ).map((tab, idx) => {
+          const active = section === tab.id;
+          return (
+            <Box
+              key={tab.id}
+              onClick={() => setSection(tab.id)}
+              sx={(theme) => ({
+                py: 0.9,
+                textAlign: 'center',
+                borderRadius: active ? '999px' : idx === 0 ? '20px 8px 8px 20px' : '8px 20px 20px 8px',
+                fontSize: '0.78rem',
+                fontWeight: active ? 700 : 600,
+                cursor: 'pointer',
+                bgcolor: active ? theme.md3.secondaryContainer : theme.md3.surfaceContainer,
+                color: active ? theme.md3.onSecondaryContainer : 'text.secondary',
+                transition: 'all 0.16s ease'
+              })}
+            >
+              {tab.label}
+            </Box>
+          );
+        })}
+      </Box>
 
-      {/* Add Input */}
-      <Box sx={{ display: 'flex', gap: 0.75, alignItems: 'center' }}>
-        <Paper sx={{ flex: 1, px: 1.25, py: 0.4, borderRadius: 2 }}>
+      {/* Input Pill + Priority Pills */}
+      <Stack spacing={1}>
+        <Paper
+          sx={(theme) => ({
+            px: 1.75,
+            py: 0.55,
+            borderRadius: '999px',
+            bgcolor: theme.md3.surfaceContainerHigh
+          })}
+        >
           <InputBase
             fullWidth
             value={input}
@@ -236,38 +258,65 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
             sx={{ fontSize: 13 }}
           />
         </Paper>
-        {section === 'tasks' && (
-          <Select
-            size="small"
-            value={priority}
-            onChange={(e) => setPriority(e.target.value as 'high' | 'medium' | 'low')}
-            sx={{ fontSize: 12, height: 34, minWidth: 80 }}
-          >
-            <MenuItem value="high">High</MenuItem>
-            <MenuItem value="medium">Med</MenuItem>
-            <MenuItem value="low">Low</MenuItem>
-          </Select>
-        )}
-      </Box>
 
-      {/* Filter Chips */}
+        {section === 'tasks' && (
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1 }}>
+            <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
+              Priority:
+            </Typography>
+            <Box sx={{ display: 'flex', gap: '3px' }}>
+              {PRIORITIES.map((p, idx) => {
+                const active = priority === p.id;
+                return (
+                  <Box
+                    key={p.id}
+                    onClick={() => setPriority(p.id)}
+                    sx={(theme) => ({
+                      px: 1.5,
+                      py: 0.4,
+                      fontSize: '0.7rem',
+                      fontWeight: active ? 700 : 500,
+                      cursor: 'pointer',
+                      borderRadius: active ? '999px' : idx === 0 ? '14px 5px 5px 14px' : idx === 2 ? '5px 14px 14px 5px' : '5px',
+                      bgcolor: active ? theme.md3.tertiaryContainer : theme.md3.surfaceContainer,
+                      color: active ? theme.md3.onTertiaryContainer : 'text.secondary'
+                    })}
+                  >
+                    {p.label}
+                  </Box>
+                );
+              })}
+            </Box>
+          </Box>
+        )}
+      </Stack>
+
+      {/* Filter Pills */}
       {section === 'tasks' && (
         <Box sx={{ display: 'flex', gap: 0.5 }}>
-          {(['all', 'today', 'active', 'completed'] as const).map((f) => (
-            <Chip
-              key={f}
-              label={f === 'completed' ? 'Done' : f.charAt(0).toUpperCase() + f.slice(1)}
-              size="small"
-              color={filter === f ? 'primary' : 'default'}
-              onClick={() => setFilter(f)}
-              sx={{ flex: 1, fontSize: 11, fontWeight: 600 }}
-            />
-          ))}
+          {(['all', 'today', 'active', 'completed'] as const).map((f) => {
+            const active = filter === f;
+            return (
+              <Chip
+                key={f}
+                label={f === 'completed' ? 'Done' : f.charAt(0).toUpperCase() + f.slice(1)}
+                size="small"
+                onClick={() => setFilter(f)}
+                sx={(theme) => ({
+                  flex: 1,
+                  fontSize: 11,
+                  fontWeight: active ? 700 : 500,
+                  bgcolor: active ? theme.md3.secondaryContainer : theme.md3.surfaceContainer,
+                  color: active ? theme.md3.onSecondaryContainer : 'text.secondary'
+                })}
+              />
+            );
+          })}
         </Box>
       )}
 
       {/* List */}
-      <Stack spacing={0.75} sx={{ maxHeight: 240, overflowY: 'auto' }}>
+      <Stack spacing={0.85} sx={{ maxHeight: 230, overflowY: 'auto' }}>
         {section === 'tasks' ? (
           filteredTodos.length === 0 ? (
             <Typography variant="caption" color="text.secondary" sx={{ py: 3, textAlign: 'center' }}>
@@ -277,27 +326,32 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
             filteredTodos.map((todo) => (
               <Box
                 key={todo.id}
-                sx={{
+                sx={(theme) => ({
                   display: 'flex',
                   alignItems: 'center',
                   gap: 1,
-                  px: 1,
-                  py: 0.75,
-                  borderRadius: 2,
-                  bgcolor: 'action.hover',
-                  borderLeft: 3,
-                  borderColor:
-                    todo.priority === 'high' ? 'error.main' : todo.priority === 'low' ? 'text.disabled' : 'primary.main',
+                  px: 1.25,
+                  py: 0.85,
+                  borderRadius: '18px',
+                  bgcolor: theme.md3.surfaceContainer,
                   opacity: todo.done ? 0.6 : 1
-                }}
+                })}
               >
                 <Checkbox
                   size="small"
                   checked={todo.done}
-                  onChange={() =>
-                    saveTodos(todos.map((t) => (t.id === todo.id ? { ...t, done: !t.done } : t)))
-                  }
+                  onChange={() => saveTodos(todos.map((t) => (t.id === todo.id ? { ...t, done: !t.done } : t)))}
                   sx={{ p: 0.25 }}
+                />
+                <Box
+                  sx={{
+                    width: 6,
+                    height: 6,
+                    borderRadius: '50%',
+                    flexShrink: 0,
+                    bgcolor:
+                      todo.priority === 'high' ? 'error.main' : todo.priority === 'low' ? 'text.disabled' : 'primary.main'
+                  }}
                 />
                 <Box sx={{ flex: 1, minWidth: 0 }}>
                   <Typography
@@ -311,9 +365,7 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
                   <IconButton
                     size="small"
                     color={todo.isToday ? 'primary' : 'default'}
-                    onClick={() =>
-                      saveTodos(todos.map((t) => (t.id === todo.id ? { ...t, isToday: !t.isToday } : t)))
-                    }
+                    onClick={() => saveTodos(todos.map((t) => (t.id === todo.id ? { ...t, isToday: !t.isToday } : t)))}
                   >
                     <WbSunnyRoundedIcon sx={{ fontSize: 14 }} />
                   </IconButton>
@@ -328,16 +380,16 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
           habits.map((h) => (
             <Box
               key={h.id}
-              sx={{
+              sx={(theme) => ({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 1,
-                px: 1,
-                py: 0.75,
-                borderRadius: 2,
-                bgcolor: 'action.hover',
+                px: 1.25,
+                py: 0.85,
+                borderRadius: '18px',
+                bgcolor: theme.md3.surfaceContainer,
                 opacity: h.completedToday ? 0.65 : 1
-              }}
+              })}
             >
               <Checkbox
                 size="small"
@@ -365,7 +417,7 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
                 label={`${h.streak}d`}
                 size="small"
                 color="warning"
-                sx={{ height: 20, fontSize: 10.5 }}
+                sx={{ height: 22, fontSize: 10.5 }}
               />
               <IconButton size="small" onClick={() => saveHabits(habits.filter((item) => item.id !== h.id))}>
                 <CloseRoundedIcon sx={{ fontSize: 14 }} />

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Button, CardActionArea, Slider, Typography } from '@mui/material';
+import { Box, Button, Slider, Typography } from '@mui/material';
 import GrainRoundedIcon from '@mui/icons-material/GrainRounded';
 import WavesRoundedIcon from '@mui/icons-material/WavesRounded';
 import LocalFireDepartmentRoundedIcon from '@mui/icons-material/LocalFireDepartmentRounded';
@@ -29,43 +29,54 @@ export const SoundsPane: React.FC = () => {
   };
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-      <Typography sx={{ fontWeight: 700 }} variant="subtitle2">
-        Ambient Soundscapes
-      </Typography>
-
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.75 }}>
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.25 }}>
         {TRACKS.map((t) => {
           const isOn = activeTrack === t.id;
           return (
-            <CardActionArea
+            <Box
               key={t.id}
               onClick={() => toggleTrack(t.id)}
-              sx={{
-                p: 1.75,
-                borderRadius: 2.5,
-                bgcolor: isOn ? 'primary.main' : 'action.hover',
-                color: isOn ? 'primary.contrastText' : 'text.primary',
+              sx={(theme) => ({
+                p: 2,
+                borderRadius: '22px',
+                cursor: 'pointer',
+                bgcolor: isOn ? theme.md3.primaryContainer : theme.md3.surfaceContainer,
+                color: isOn ? theme.md3.onPrimaryContainer : 'text.primary',
+                outline: isOn ? '2px solid' : '2px solid transparent',
+                outlineColor: isOn ? 'primary.main' : 'transparent',
                 display: 'flex',
                 flexDirection: 'column',
                 alignItems: 'center',
-                gap: 0.75,
-                transition: 'all 0.15s ease'
-              }}
+                gap: 0.85,
+                transition: 'all 0.16s cubic-bezier(0.2, 0, 0, 1)',
+                '&:hover': {
+                  bgcolor: isOn ? theme.md3.primaryContainer : theme.md3.surfaceContainerHigh
+                }
+              })}
             >
               {t.icon}
               <Typography sx={{ fontWeight: 600 }} variant="caption">
                 {t.label}
               </Typography>
-            </CardActionArea>
+            </Box>
           );
         })}
       </Box>
 
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, px: 1.5, py: 1, borderRadius: 2, bgcolor: 'action.hover' }}>
-        <VolumeUpRoundedIcon fontSize="small" color="action" />
+      <Box
+        sx={(theme) => ({
+          display: 'flex',
+          alignItems: 'center',
+          gap: 1.5,
+          px: 2,
+          py: 1.25,
+          borderRadius: '22px',
+          bgcolor: theme.md3.surfaceContainer
+        })}
+      >
+        <VolumeUpRoundedIcon fontSize="small" color="primary" />
         <Slider
-          size="small"
           min={0}
           max={1}
           step={0.05}
@@ -78,7 +89,6 @@ export const SoundsPane: React.FC = () => {
         />
         <Button
           size="small"
-          variant="outlined"
           onClick={() => {
             if (activeTrack) {
               soundscapeEngine.stop();
@@ -88,6 +98,10 @@ export const SoundsPane: React.FC = () => {
               setActiveTrack('rain');
             }
           }}
+          sx={(theme) => ({
+            bgcolor: activeTrack ? theme.md3.secondaryContainer : theme.md3.primaryContainer,
+            color: activeTrack ? theme.md3.onSecondaryContainer : theme.md3.onPrimaryContainer
+          })}
         >
           {activeTrack ? 'Pause' : 'Play'}
         </Button>

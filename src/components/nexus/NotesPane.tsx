@@ -1,13 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import {
-  Box,
-  Button,
-  Chip,
-  InputBase,
-  Tab,
-  Tabs,
-  Typography
-} from '@mui/material';
+import { Box, Button, Chip, InputBase, Typography } from '@mui/material';
 import AddRoundedIcon from '@mui/icons-material/AddRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import { StorageService } from '../../services/storage';
@@ -89,50 +81,79 @@ export const NotesPane: React.FC = () => {
   const chars = active?.content.length || 0;
 
   return (
-    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.25 }}>
+    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5 }}>
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Chip label={`${notes.length} note${notes.length === 1 ? '' : 's'}`} size="small" />
-        <Button size="small" variant="outlined" startIcon={<AddRoundedIcon />} onClick={createNote}>
+        <Chip
+          label={`${notes.length} note${notes.length === 1 ? '' : 's'}`}
+          size="small"
+          sx={(theme) => ({ bgcolor: theme.md3.surfaceContainerHigh })}
+        />
+        <Button
+          size="small"
+          startIcon={<AddRoundedIcon />}
+          onClick={createNote}
+          sx={(theme) => ({
+            bgcolor: theme.md3.primaryContainer,
+            color: theme.md3.onPrimaryContainer
+          })}
+        >
           New Note
         </Button>
       </Box>
 
-      <Tabs
-        value={active?.id || false}
-        onChange={(_, val) => {
-          setActiveId(val);
-          StorageService.set({ activeNoteId: val });
-        }}
-        variant="scrollable"
-        scrollButtons="auto"
-        sx={{ minHeight: 34 }}
-      >
-        {notes.map((n) => (
-          <Tab
-            key={n.id}
-            value={n.id}
-            sx={{ minHeight: 34, py: 0.4, px: 1.25 }}
-            label={
-              <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: 0.5 }}>
-                <span>{n.title || 'Untitled'}</span>
-                {notes.length > 1 && (
-                  <CloseRoundedIcon
-                    sx={{ fontSize: 13, opacity: 0.6 }}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      deleteNote(n.id);
-                    }}
-                  />
-                )}
-              </Box>
-            }
-          />
-        ))}
-      </Tabs>
+      {/* M3 Scrollable Note Selector Pills */}
+      <Box sx={{ display: 'flex', gap: 0.75, overflowX: 'auto', pb: 0.25 }}>
+        {notes.map((n) => {
+          const selected = n.id === active?.id;
+          return (
+            <Box
+              key={n.id}
+              onClick={() => {
+                setActiveId(n.id);
+                StorageService.set({ activeNoteId: n.id });
+              }}
+              sx={(theme) => ({
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 0.75,
+                px: 1.5,
+                py: 0.6,
+                borderRadius: '999px',
+                flexShrink: 0,
+                cursor: 'pointer',
+                fontSize: '0.78rem',
+                fontWeight: selected ? 700 : 500,
+                bgcolor: selected ? theme.md3.secondaryContainer : theme.md3.surfaceContainer,
+                color: selected ? theme.md3.onSecondaryContainer : 'text.secondary'
+              })}
+            >
+              <span>{n.title || 'Untitled'}</span>
+              {notes.length > 1 && (
+                <CloseRoundedIcon
+                  sx={{ fontSize: 13, opacity: 0.6 }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    deleteNote(n.id);
+                  }}
+                />
+              )}
+            </Box>
+          );
+        })}
+      </Box>
 
       {active && (
-        <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1, p: 1.25, borderRadius: 2, bgcolor: 'action.hover' }}>
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, borderBottom: 1, borderColor: 'divider', pb: 0.5 }}>
+        <Box
+          sx={(theme) => ({
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 1.25,
+            p: 1.75,
+            borderRadius: '22px',
+            bgcolor: theme.md3.surfaceContainer
+          })}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
             <InputBase
               value={active.title}
               placeholder="Untitled Note"
@@ -141,9 +162,14 @@ export const NotesPane: React.FC = () => {
                 setNotes(next);
                 persist(next, active.id);
               }}
-              sx={{ flex: 1, fontWeight: 700, fontSize: 14 }}
+              sx={{ flex: 1, fontWeight: 700, fontSize: 15 }}
             />
-            <Chip label={saveState} size="small" color={saveState === 'Saved' ? 'success' : 'warning'} sx={{ height: 20, fontSize: 10 }} />
+            <Chip
+              label={saveState}
+              size="small"
+              color={saveState === 'Saved' ? 'success' : 'warning'}
+              sx={{ height: 22, fontSize: 10.5 }}
+            />
           </Box>
 
           <InputBase
@@ -157,7 +183,7 @@ export const NotesPane: React.FC = () => {
               setNotes(next);
               persist(next, active.id);
             }}
-            sx={{ fontSize: 13, alignItems: 'flex-start' }}
+            sx={{ fontSize: 13.5, alignItems: 'flex-start', lineHeight: 1.55 }}
           />
 
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pt: 0.5 }}>
@@ -173,6 +199,7 @@ export const NotesPane: React.FC = () => {
                     .then(() => notify({ title: 'Copied Note', type: 'success', recordHistory: false, duration: 1800 }))
                     .catch(() => {});
                 }}
+                sx={(theme) => ({ bgcolor: theme.md3.surfaceContainerHigh })}
               >
                 Copy
               </Button>

@@ -3,6 +3,14 @@ import type { BookmarkLink, TrashEntry, WorkspacePage } from '../types/app';
 import { StorageService } from '../services/storage';
 import { useNotify } from './NotificationContext';
 
+export const DEFAULT_QUICK_DOCK: BookmarkLink[] = [
+  { id: 'qd_1', title: 'YouTube', url: 'https://www.youtube.com' },
+  { id: 'qd_2', title: 'GitHub', url: 'https://www.github.com' },
+  { id: 'qd_3', title: 'ChatGPT', url: 'https://chatgpt.com' },
+  { id: 'qd_4', title: 'Notion', url: 'https://www.notion.so' },
+  { id: 'qd_5', title: 'Figma', url: 'https://www.figma.com' }
+];
+
 export const DEFAULT_BOOKMARKS: BookmarkLink[] = [
   { id: '1', title: 'YouTube', url: 'https://www.youtube.com' },
   { id: '2', title: 'GitHub', url: 'https://www.github.com' },
@@ -47,6 +55,7 @@ export function createDefaultPages(seedLinks: BookmarkLink[]): WorkspacePage[] {
 export function useWorkspaceState() {
   const { notify } = useNotify();
   const [pages, setPages] = useState<WorkspacePage[]>(() => createDefaultPages(DEFAULT_BOOKMARKS));
+  const [quickDockLinks, setQuickDockLinks] = useState<BookmarkLink[]>(DEFAULT_QUICK_DOCK);
   const [activePageId, setActivePageIdState] = useState('page_home');
   const [trash, setTrash] = useState<TrashEntry[]>([]);
   const [privacyBlur, setPrivacyBlur] = useState(false);
@@ -70,8 +79,12 @@ export function useWorkspaceState() {
       workspace_trash?: TrashEntry[];
       workspace_privacy_blur?: boolean;
       workspace_compact_mode?: boolean;
+      quick_dock_links?: BookmarkLink[];
       shortcuts?: BookmarkLink[];
     }) => {
+      if (Array.isArray(saved.quick_dock_links)) {
+        setQuickDockLinks(saved.quick_dock_links);
+      }
       if (
         Array.isArray(saved.workspace_pages) &&
         saved.workspace_pages.length > 0 &&
@@ -344,6 +357,36 @@ export function useWorkspaceState() {
     });
   }, []);
 
+  const addQuickDockLink = useCallback(
+    (title: string, rawUrl: string) => {
+      let url = rawUrl.trim();
+      if (!url) return;
+      if (!url.startsWith('http://') && !url.startsWith('https://')) url = 'https://' + url;
+      let host = url;
+      try {
+        host = new URL(url).hostname;
+      } catch {
+        notify({ title: 'Invalid URL', message: 'Enter a valid web address such as notion.so.', type: 'warning', recordHistory: false });
+        return;
+      }
+      const nextItem: BookmarkLink = { id: 'qd_' + Date.now(), title: title.trim() || host, url };
+      setQuickDockLinks((prev) => {
+        const next = [...prev, nextItem];
+        StorageService.set({ quick_dock_links: next });
+        return next;
+      });
+    },
+    [notify]
+  );
+
+  const removeQuickDockLink = useCallback((id: string) => {
+    setQuickDockLinks((prev) => {
+      const next = prev.filter((l) => l.id !== id);
+      StorageService.set({ quick_dock_links: next });
+      return next;
+    });
+  }, []);
+
   const toggleCompactMode = useCallback(() => {
     setCompactMode((prev) => {
       const next = !prev;
@@ -354,6 +397,9 @@ export function useWorkspaceState() {
 
   return {
     pages,
+    quickDockLinks,
+    addQuickDockLink,
+    removeQuickDockLink,
     activePageId,
     setActivePageId,
     addPage,

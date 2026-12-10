@@ -35,8 +35,10 @@ export function createAppTheme(
   const t = paletteGroup[resolvedMode];
 
   const paperBg = enableUiBlur ? t.surfaceGlass : t.surfaceContainer;
+  const cardBg = enableUiBlur ? t.surfaceGlass : t.surfaceContainerLow;
   const elevatedBg = enableUiBlur ? t.surfaceGlassHigh : t.surfaceContainerHigh;
-  const blurFilter = enableUiBlur ? 'blur(28px) saturate(150%)' : 'none';
+  const blurFilter = enableUiBlur ? 'blur(24px) saturate(140%)' : 'none';
+  const cardBorder = enableUiBlur ? `1px solid ${t.outlineVariant}` : 'none';
 
   return createTheme({
     palette: {
@@ -116,7 +118,7 @@ export function createAppTheme(
             backgroundColor: paperBg,
             backdropFilter: blurFilter,
             WebkitBackdropFilter: blurFilter,
-            border: `1px solid ${t.outlineVariant}`,
+            border: cardBorder,
             transition: 'background-color 0.22s cubic-bezier(0.2, 0, 0, 1), border-color 0.22s ease, transform 0.2s cubic-bezier(0.2, 0, 0, 1)'
           }
         }
@@ -126,11 +128,11 @@ export function createAppTheme(
         styleOverrides: {
           root: {
             backgroundImage: 'none',
-            backgroundColor: enableUiBlur ? t.surfaceGlass : t.surfaceContainerLow,
+            backgroundColor: cardBg,
             backdropFilter: blurFilter,
             WebkitBackdropFilter: blurFilter,
-            border: `1px solid ${t.outlineVariant}`,
-            borderRadius: 24
+            border: cardBorder,
+            borderRadius: 28
           }
         }
       },
@@ -157,6 +159,56 @@ export function createAppTheme(
             border: `1px solid ${t.outlineVariant}`,
             borderRadius: 24,
             boxShadow: '0 16px 40px rgba(0, 0, 0, 0.28)'
+          }
+        }
+      },
+      MuiMenu: {
+        styleOverrides: {
+          paper: {
+            backgroundImage: 'none',
+            backgroundColor: t.surfaceContainerHigh,
+            borderRadius: 20,
+            border: `1px solid ${t.outlineVariant}`,
+            boxShadow: '0 14px 36px rgba(0, 0, 0, 0.28)'
+          }
+        }
+      },
+      MuiOutlinedInput: {
+        styleOverrides: {
+          root: {
+            borderRadius: 18,
+            backgroundColor: t.surfaceContainer,
+            '& .MuiOutlinedInput-notchedOutline': {
+              borderColor: t.outlineVariant
+            },
+            '&:hover .MuiOutlinedInput-notchedOutline': {
+              borderColor: t.outline
+            },
+            '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderColor: t.primary,
+              borderWidth: 2
+            }
+          }
+        }
+      },
+      MuiTooltip: {
+        styleOverrides: {
+          tooltip: {
+            backgroundColor: t.surfaceContainerHighest,
+            color: t.textPrimary,
+            borderRadius: 10,
+            fontSize: '0.75rem',
+            fontWeight: 600
+          }
+        }
+      },
+      MuiCheckbox: {
+        styleOverrides: {
+          root: {
+            color: t.textSecondary,
+            '&.Mui-checked': {
+              color: t.primary
+            }
           }
         }
       },
@@ -191,9 +243,75 @@ export function createAppTheme(
       },
       MuiSwitch: {
         styleOverrides: {
-          root: { padding: 7 },
-          thumb: { boxShadow: 'none' },
-          track: { borderRadius: 999 }
+          root: {
+            width: 52,
+            height: 32,
+            padding: 0,
+            '& .MuiSwitch-switchBase': {
+              padding: 0,
+              margin: '8px',
+              transitionDuration: '200ms',
+              '&.Mui-checked': {
+                transform: 'translateX(20px)',
+                margin: '4px',
+                color: t.onPrimary,
+                '& .MuiSwitch-thumb': {
+                  width: 24,
+                  height: 24,
+                  backgroundColor: t.onPrimary
+                },
+                '& + .MuiSwitch-track': {
+                  backgroundColor: t.primary,
+                  opacity: 1,
+                  border: 0
+                }
+              }
+            },
+            '& .MuiSwitch-thumb': {
+              boxSizing: 'border-box',
+              width: 16,
+              height: 16,
+              backgroundColor: t.textSecondary,
+              boxShadow: 'none',
+              transition: 'width 180ms ease, height 180ms ease, background-color 180ms ease'
+            },
+            '& .MuiSwitch-track': {
+              borderRadius: 999,
+              backgroundColor: t.surfaceContainerHighest,
+              border: `2px solid ${t.outline}`,
+              opacity: 1
+            }
+          }
+        }
+      },
+      MuiSlider: {
+        styleOverrides: {
+          root: {
+            height: 10,
+            padding: '13px 0'
+          },
+          rail: {
+            height: 10,
+            borderRadius: 999,
+            backgroundColor: t.secondaryContainer,
+            opacity: 1
+          },
+          track: {
+            height: 10,
+            borderRadius: 999,
+            border: 'none',
+            backgroundColor: t.primary
+          },
+          thumb: {
+            width: 6,
+            height: 26,
+            borderRadius: 999,
+            backgroundColor: t.primary,
+            boxShadow: `0 0 0 3px ${t.surfaceContainer}`,
+            '&:hover, &.Mui-focusVisible': {
+              boxShadow: `0 0 0 4px ${t.surfaceContainer}, 0 0 0 8px ${t.primaryContainer}`
+            }
+          }
         }
       }
     }

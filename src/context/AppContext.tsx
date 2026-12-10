@@ -1,4 +1,4 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { ThemeProvider, CssBaseline } from '@mui/material';
 import {
   DEFAULT_SETTINGS,
@@ -33,6 +33,9 @@ interface AppContextValue {
   resetAllSettings: () => Promise<void>;
   resolvedMode: 'dark' | 'light';
   pages: WorkspacePage[];
+  quickDockLinks: BookmarkLink[];
+  addQuickDockLink: (title: string, rawUrl: string) => void;
+  removeQuickDockLink: (id: string) => void;
   activePageId: string;
   setActivePageId: (id: string) => void;
   addPage: (name: string) => void;
@@ -115,6 +118,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         workspace_trash?: TrashEntry[];
         workspace_privacy_blur?: boolean;
         workspace_compact_mode?: boolean;
+        quick_dock_links?: BookmarkLink[];
         shortcuts?: BookmarkLink[];
         cachedWeather?: WeatherData;
       }>([
@@ -124,11 +128,22 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         'workspace_trash',
         'workspace_privacy_blur',
         'workspace_compact_mode',
+        'quick_dock_links',
         'shortcuts',
         'cachedWeather'
       ]);
 
-      const mergedSettings: AppSettings = { ...DEFAULT_SETTINGS, ...(saved.settings || {}) };
+      const rawSaved = saved.settings || {};
+      const mergedSettings: AppSettings = { ...DEFAULT_SETTINGS, ...rawSaved };
+      if (!rawSaved.uiSchemaVersion || rawSaved.uiSchemaVersion < 4) {
+        mergedSettings.uiSchemaVersion = 4;
+        mergedSettings.enableUiBlur = false;
+        if (!rawSaved.theme || rawSaved.theme === 'aurora' || rawSaved.theme === 'md3_bloom') {
+          mergedSettings.theme = 'md3_dynamic';
+          mergedSettings.bgBrightness = 100;
+        }
+        await StorageService.set({ settings: mergedSettings });
+      }
       if (mergedSettings.autoRotateWallpaper && mergedSettings.bgType === 'wallpaper') {
         const todayStr = new Date().toISOString().slice(0, 10);
         if (mergedSettings.lastWallpaperRotateDate !== todayStr) {
@@ -221,7 +236,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const resolvedMode: 'dark' | 'light' =
     settings.themeMode === 'light' || (settings.themeMode === 'system' && !systemDark) ? 'light' : 'dark';
 
-  const muiTheme = createAppTheme(settings.md3Palette, resolvedMode, settings.enableUiBlur);
+  const muiTheme = useMemo(
+    () => createAppTheme(settings.md3Palette, resolvedMode, settings.enableUiBlur),
+    [settings.md3Palette, resolvedMode, settings.enableUiBlur]
+  );
 
   return (
     <AppContext.Provider

@@ -7,10 +7,9 @@ import {
   IconButton,
   Slider,
   TextField,
-  ToggleButton,
-  ToggleButtonGroup,
   Tooltip,
-  Typography
+  Typography,
+  useTheme
 } from '@mui/material';
 import PlayArrowRoundedIcon from '@mui/icons-material/PlayArrowRounded';
 import PauseRoundedIcon from '@mui/icons-material/PauseRounded';
@@ -26,7 +25,14 @@ import { soundscapeEngine, type SoundTrackType } from '../../services/soundscape
 
 type TimerMode = 'pomodoro' | 'short' | 'long' | 'custom';
 
+const MODES: { id: Exclude<TimerMode, 'custom'>; label: string }[] = [
+  { id: 'pomodoro', label: 'Focus' },
+  { id: 'short', label: 'Short' },
+  { id: 'long', label: 'Long' }
+];
+
 export const FocusPane: React.FC = () => {
+  const muiTheme = useTheme();
   const { settings, setActiveNexusTab } = useApp();
   const { notify } = useNotify();
 
@@ -147,10 +153,6 @@ export const FocusPane: React.FC = () => {
     }
   };
 
-  const handleReset = () => {
-    switchMode(mode === 'custom' ? 'pomodoro' : mode);
-  };
-
   const applyCustomHMS = () => {
     const h = parseInt(customH || '0', 10) || 0;
     const m = parseInt(customM || '0', 10) || 0;
@@ -179,41 +181,69 @@ export const FocusPane: React.FC = () => {
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-      {/* Mode Switcher + Custom Toggle */}
+      {/* M3 Connected Mode Selector + Custom Toggle */}
       <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, width: '100%' }}>
-        <ToggleButtonGroup
-          exclusive
-          size="small"
-          fullWidth
-          value={mode === 'custom' ? null : mode}
-          onChange={(_, val) => val && switchMode(val)}
-        >
-          <ToggleButton value="pomodoro">Focus</ToggleButton>
-          <ToggleButton value="short">Short</ToggleButton>
-          <ToggleButton value="long">Long</ToggleButton>
-        </ToggleButtonGroup>
+        <Box sx={{ flex: 1, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '3px' }}>
+          {MODES.map((mItem, idx) => {
+            const active = mode === mItem.id;
+            return (
+              <Box
+                key={mItem.id}
+                onClick={() => switchMode(mItem.id)}
+                sx={(theme) => ({
+                  py: 0.9,
+                  textAlign: 'center',
+                  borderRadius: active ? '999px' : idx === 0 ? '20px 8px 8px 20px' : idx === 2 ? '8px 20px 20px 8px' : '8px',
+                  fontSize: '0.78rem',
+                  fontWeight: active ? 700 : 600,
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                  bgcolor: active ? theme.md3.secondaryContainer : theme.md3.surfaceContainer,
+                  color: active ? theme.md3.onSecondaryContainer : 'text.secondary',
+                  transition: 'all 0.16s ease'
+                })}
+              >
+                {mItem.label}
+              </Box>
+            );
+          })}
+        </Box>
         <Tooltip title="Exact Custom Time (H:M:S)">
           <IconButton
             size="small"
-            color={showCustom ? 'primary' : 'default'}
             onClick={() => setShowCustom((v) => !v)}
+            sx={(theme) => ({
+              width: 38,
+              height: 38,
+              bgcolor: showCustom ? theme.md3.primaryContainer : theme.md3.surfaceContainer,
+              color: showCustom ? theme.md3.onPrimaryContainer : 'text.primary'
+            })}
           >
             <TuneRoundedIcon fontSize="small" />
           </IconButton>
         </Tooltip>
       </Box>
 
-      {/* Circular Ring */}
-      <Box sx={{ position: 'relative', width: 164, height: 164, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <svg width="164" height="164" viewBox="0 0 160 160" style={{ transform: 'rotate(-90deg)' }}>
-          <circle cx="80" cy="80" r="64" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
+      {/* Circular M3 Timer Gauge */}
+      <Box
+        sx={{
+          position: 'relative',
+          width: 168,
+          height: 168,
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center'
+        }}
+      >
+        <svg width="168" height="168" viewBox="0 0 160 160" style={{ transform: 'rotate(-90deg)' }}>
+          <circle cx="80" cy="80" r="64" fill="none" stroke={muiTheme.md3.surfaceContainerHighest} strokeWidth="8" />
           <circle
             cx="80"
             cy="80"
             r="64"
             fill="none"
-            stroke="currentColor"
-            strokeWidth="6"
+            stroke={muiTheme.palette.primary.main}
+            strokeWidth="8"
             strokeLinecap="round"
             strokeDasharray={circumference}
             strokeDashoffset={dashoffset}
@@ -235,15 +265,21 @@ export const FocusPane: React.FC = () => {
       </Box>
 
       {/* Quick Minute Adjusters (works live while running) */}
-      <Box sx={{ display: 'flex', gap: 0.75, width: '100%' }}>
-        {[-5, -1, 1, 5].map((d) => (
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '4px', width: '100%' }}>
+        {[-5, -1, 1, 5].map((d, idx) => (
           <Button
             key={d}
             size="small"
-            variant="outlined"
-            color="inherit"
             onClick={() => adjustTime(d)}
-            sx={{ flex: 1, minWidth: 0, py: 0.4, fontSize: 12 }}
+            sx={(theme) => ({
+              minWidth: 0,
+              py: 0.65,
+              fontSize: 12,
+              borderRadius: idx === 0 ? '20px 8px 8px 20px' : idx === 3 ? '8px 20px 20px 8px' : '8px',
+              bgcolor: theme.md3.surfaceContainer,
+              color: 'text.primary',
+              '&:hover': { bgcolor: theme.md3.surfaceContainerHigh }
+            })}
           >
             {d > 0 ? `+${d}m` : `${d}m`}
           </Button>
@@ -251,17 +287,16 @@ export const FocusPane: React.FC = () => {
       </Box>
 
       {/* Duration Slider */}
-      <Box sx={{ width: '100%', px: 1.5, py: 1, borderRadius: 2, bgcolor: 'action.hover' }}>
+      <Box sx={(theme) => ({ width: '100%', px: 2, py: 1.25, borderRadius: '22px', bgcolor: theme.md3.surfaceContainer })}>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.25 }}>
-          <Typography variant="caption" color="text.secondary">
+          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
             Duration
           </Typography>
-          <Typography sx={{ fontWeight: 700 }} variant="caption">
+          <Typography sx={{ fontWeight: 700 }} variant="caption" color="primary.main">
             {Math.round(remainingSeconds / 60)}m
           </Typography>
         </Box>
         <Slider
-          size="small"
           min={1}
           max={120}
           value={Math.min(120, Math.max(1, Math.round(remainingSeconds / 60)))}
@@ -278,10 +313,10 @@ export const FocusPane: React.FC = () => {
 
       {/* Collapsible H:M:S */}
       <Collapse in={showCustom} sx={{ width: '100%' }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75, p: 1, borderRadius: 2, bgcolor: 'action.hover' }}>
-          <TextField size="small" label="H" value={customH} onChange={(e) => setCustomH(e.target.value)} sx={{ flex: 1 }} />
-          <TextField size="small" label="M" value={customM} onChange={(e) => setCustomM(e.target.value)} sx={{ flex: 1 }} />
-          <TextField size="small" label="S" value={customS} onChange={(e) => setCustomS(e.target.value)} sx={{ flex: 1 }} />
+        <Box sx={(theme) => ({ display: 'flex', alignItems: 'center', gap: 0.75, p: 1.25, borderRadius: '20px', bgcolor: theme.md3.surfaceContainer })}>
+          <TextField size="small" label="H" value={customH} onChange={(e) => setCustomH(e.target.value)} sx={{ flex: 1, '& .MuiOutlinedInput-root': { borderRadius: '14px' } }} />
+          <TextField size="small" label="M" value={customM} onChange={(e) => setCustomM(e.target.value)} sx={{ flex: 1, '& .MuiOutlinedInput-root': { borderRadius: '14px' } }} />
+          <TextField size="small" label="S" value={customS} onChange={(e) => setCustomS(e.target.value)} sx={{ flex: 1, '& .MuiOutlinedInput-root': { borderRadius: '14px' } }} />
           <Button size="small" variant="contained" onClick={applyCustomHMS}>
             Set
           </Button>
@@ -296,24 +331,47 @@ export const FocusPane: React.FC = () => {
           fullWidth
           startIcon={isRunning ? <PauseRoundedIcon /> : <PlayArrowRoundedIcon />}
           onClick={toggleRun}
-          sx={{ height: 40 }}
+          sx={{ height: 44 }}
         >
           {isRunning ? 'Pause' : 'Start Focus'}
         </Button>
         <Tooltip title="Reset Timer">
-          <IconButton onClick={handleReset} sx={{ borderRadius: 2, bgcolor: 'action.hover', width: 40, height: 40 }}>
+          <IconButton
+            onClick={() => switchMode(mode === 'custom' ? 'pomodoro' : mode)}
+            sx={(theme) => ({ bgcolor: theme.md3.surfaceContainerHigh, width: 44, height: 44 })}
+          >
             <RestartAltRoundedIcon fontSize="small" />
           </IconButton>
         </Tooltip>
       </Box>
 
       {/* Daily Goal + Quick Ambient Sounds */}
-      <Box sx={{ width: '100%', p: 1.5, borderRadius: 2, bgcolor: 'action.hover', display: 'flex', flexDirection: 'column', gap: 1 }}>
+      <Box
+        sx={(theme) => ({
+          width: '100%',
+          p: 1.75,
+          borderRadius: '22px',
+          bgcolor: theme.md3.surfaceContainer,
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 1.15
+        })}
+      >
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Typography sx={{ fontWeight: 700 }} variant="caption">
             Daily Goal
           </Typography>
-          <Chip label={`${completedToday} / 4`} size="small" color="primary" sx={{ height: 20, fontSize: 11, fontWeight: 700 }} />
+          <Chip
+            label={`${completedToday} / 4`}
+            size="small"
+            sx={(theme) => ({
+              height: 22,
+              fontSize: 11,
+              fontWeight: 700,
+              bgcolor: theme.md3.primaryContainer,
+              color: theme.md3.onPrimaryContainer
+            })}
+          />
         </Box>
         <Box sx={{ display: 'flex', gap: 0.75 }}>
           {[0, 1, 2, 3].map((i) => {
@@ -321,18 +379,18 @@ export const FocusPane: React.FC = () => {
             return (
               <Box
                 key={i}
-                sx={{
+                sx={(theme) => ({
                   flex: 1,
-                  height: 7,
-                  borderRadius: 1,
-                  bgcolor: done ? 'success.main' : 'action.disabledBackground'
-                }}
+                  height: 8,
+                  borderRadius: '999px',
+                  bgcolor: done ? 'success.main' : theme.md3.surfaceContainerHighest
+                })}
               />
             );
           })}
         </Box>
-        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pt: 0.5 }}>
-          <Typography variant="caption" color="text.secondary">
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pt: 0.25 }}>
+          <Typography variant="caption" color="text.secondary" sx={{ fontWeight: 600 }}>
             Sound
           </Typography>
           <Box sx={{ display: 'flex', gap: 0.5 }}>
@@ -342,25 +400,32 @@ export const FocusPane: React.FC = () => {
                 { id: 'waves', label: 'Waves', icon: <WavesRoundedIcon sx={{ fontSize: 14 }} /> },
                 { id: 'noise', label: 'Noise', icon: <GraphicEqRoundedIcon sx={{ fontSize: 14 }} /> }
               ] as const
-            ).map((s) => (
-              <Chip
-                key={s.id}
-                size="small"
-                icon={s.icon}
-                label={s.label}
-                color={quickSound === s.id ? 'primary' : 'default'}
-                onClick={() => {
-                  if (quickSound === s.id) {
-                    soundscapeEngine.stop();
-                    setQuickSound(null);
-                  } else {
-                    soundscapeEngine.play(s.id);
-                    setQuickSound(s.id);
-                  }
-                }}
-                sx={{ cursor: 'pointer', fontSize: 11 }}
-              />
-            ))}
+            ).map((item) => {
+              const on = quickSound === item.id;
+              return (
+                <Chip
+                  key={item.id}
+                  size="small"
+                  icon={item.icon}
+                  label={item.label}
+                  onClick={() => {
+                    if (on) {
+                      soundscapeEngine.stop();
+                      setQuickSound(null);
+                    } else {
+                      soundscapeEngine.play(item.id);
+                      setQuickSound(item.id);
+                    }
+                  }}
+                  sx={(theme) => ({
+                    cursor: 'pointer',
+                    fontSize: 11,
+                    bgcolor: on ? theme.md3.secondaryContainer : theme.md3.surfaceContainerHigh,
+                    color: on ? theme.md3.onSecondaryContainer : 'text.primary'
+                  })}
+                />
+              );
+            })}
           </Box>
         </Box>
       </Box>

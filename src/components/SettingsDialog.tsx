@@ -11,11 +11,14 @@ import {
   Typography
 } from '@mui/material';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
+import PaletteOutlinedIcon from '@mui/icons-material/PaletteOutlined';
 import PaletteRoundedIcon from '@mui/icons-material/PaletteRounded';
 import WallpaperRoundedIcon from '@mui/icons-material/WallpaperRounded';
 import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
 import TimerRoundedIcon from '@mui/icons-material/TimerRounded';
+import WidgetsOutlinedIcon from '@mui/icons-material/WidgetsOutlined';
 import WidgetsRoundedIcon from '@mui/icons-material/WidgetsRounded';
 import StorageRoundedIcon from '@mui/icons-material/StorageRounded';
 import { useApp } from '../context/AppContext';
@@ -27,17 +30,18 @@ import { TimerSection } from './settings/TimerSection';
 import { DataBackupSection, ModulesSection } from './settings/ModulesDataSection';
 
 const NAV_TABS = [
-  { label: 'Appearance', icon: <PaletteRoundedIcon fontSize="small" /> },
-  { label: 'Wallpaper', icon: <WallpaperRoundedIcon fontSize="small" /> },
-  { label: 'Clock & Hero', icon: <ScheduleRoundedIcon fontSize="small" /> },
-  { label: 'Search & Weather', icon: <SearchRoundedIcon fontSize="small" /> },
-  { label: 'Focus Timer', icon: <TimerRoundedIcon fontSize="small" /> },
-  { label: 'Modules', icon: <WidgetsRoundedIcon fontSize="small" /> },
-  { label: 'Data & Reset', icon: <StorageRoundedIcon fontSize="small" /> }
+  { label: 'Appearance', desc: 'Theme, palettes, shapes & blur', icon: <PaletteOutlinedIcon fontSize="small" />, activeIcon: <PaletteRoundedIcon fontSize="small" /> },
+  { label: 'Wallpaper', desc: 'Material You backdrops & brightness', icon: <WallpaperRoundedIcon fontSize="small" />, activeIcon: <WallpaperRoundedIcon fontSize="small" /> },
+  { label: 'Clock & Hero', desc: 'Display styles, greeting & format', icon: <ScheduleRoundedIcon fontSize="small" />, activeIcon: <ScheduleRoundedIcon fontSize="small" /> },
+  { label: 'Search & Weather', desc: 'Search engines, links & location', icon: <SearchRoundedIcon fontSize="small" />, activeIcon: <SearchRoundedIcon fontSize="small" /> },
+  { label: 'Focus Timer', desc: 'Pomodoro intervals & completion chime', icon: <TimerOutlinedIcon fontSize="small" />, activeIcon: <TimerRoundedIcon fontSize="small" /> },
+  { label: 'Modules', desc: 'Show or hide dashboard widgets', icon: <WidgetsOutlinedIcon fontSize="small" />, activeIcon: <WidgetsRoundedIcon fontSize="small" /> },
+  { label: 'Data & Reset', desc: 'Export archive or restore defaults', icon: <StorageRoundedIcon fontSize="small" />, activeIcon: <StorageRoundedIcon fontSize="small" /> }
 ];
 
 export const SettingsDialog: React.FC = () => {
   const { settingsOpen, setSettingsOpen, settingsTab, openSettingsTab } = useApp();
+  const currentTab = NAV_TABS[settingsTab] || NAV_TABS[0];
 
   return (
     <Dialog
@@ -47,87 +51,159 @@ export const SettingsDialog: React.FC = () => {
       fullWidth
       slotProps={{
         paper: {
-          sx: {
-            height: { xs: '88vh', md: 640 },
-            borderRadius: 3,
+          sx: (theme) => ({
+            height: { xs: '88vh', md: 660 },
+            borderRadius: '28px',
             overflow: 'hidden',
             display: 'flex',
-            flexDirection: 'column'
-          }
+            flexDirection: 'column',
+            bgcolor: theme.md3.surfaceContainerLow,
+            border: 'none'
+          })
         }
       }}
     >
-      <Box
-        sx={{
-          px: 2.5,
-          py: 1.75,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          borderBottom: '1px solid',
-          borderColor: 'divider'
-        }}
-      >
-        <Box>
-          <Typography sx={{ fontWeight: 700 }} variant="h6">
-            Personalize Workspace
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            Material Design 3 settings with live visual previews
-          </Typography>
-        </Box>
-        <IconButton onClick={() => setSettingsOpen(false)} size="small">
-          <CloseRoundedIcon />
-        </IconButton>
-      </Box>
-
       <DialogContent sx={{ p: 0, display: 'flex', flex: 1, overflow: 'hidden', flexDirection: { xs: 'column', sm: 'row' } }}>
-        <List
-          sx={{
-            width: { xs: '100%', sm: 210 },
+        {/* Left: Official M3 Navigation Drawer Pane */}
+        <Box
+          sx={(theme) => ({
+            width: { xs: '100%', sm: 248 },
             flexShrink: 0,
-            borderRight: { sm: '1px solid' },
-            borderBottom: { xs: '1px solid', sm: 'none' },
-            borderColor: 'divider',
-            p: 1,
+            bgcolor: theme.md3.surfaceContainerLow,
+            p: { xs: 1.5, sm: 2 },
             display: 'flex',
-            flexDirection: { xs: 'row', sm: 'column' },
-            gap: 0.5,
-            overflowX: { xs: 'auto', sm: 'visible' }
+            flexDirection: 'column',
+            gap: 1.5
+          })}
+        >
+          <Box sx={{ px: 1.5, pt: 0.5, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Box>
+              <Typography sx={{ fontWeight: 700, letterSpacing: '-0.02em' }} variant="h6">
+                Settings
+              </Typography>
+              <Typography variant="caption" color="primary.main" sx={{ fontWeight: 600 }}>
+                Material Design 3
+              </Typography>
+            </Box>
+            <IconButton
+              onClick={() => setSettingsOpen(false)}
+              size="small"
+              sx={(theme) => ({
+                display: { xs: 'inline-flex', sm: 'none' },
+                bgcolor: theme.md3.surfaceContainerHigh
+              })}
+            >
+              <CloseRoundedIcon fontSize="small" />
+            </IconButton>
+          </Box>
+
+          <List
+            disablePadding
+            sx={{
+              display: 'flex',
+              flexDirection: { xs: 'row', sm: 'column' },
+              gap: 0.5,
+              overflowX: { xs: 'auto', sm: 'visible' }
+            }}
+          >
+            {NAV_TABS.map((tab, idx) => {
+              const selected = settingsTab === idx;
+              return (
+                <ListItemButton
+                  key={tab.label}
+                  selected={selected}
+                  onClick={() => openSettingsTab(idx)}
+                  sx={(theme) => ({
+                    borderRadius: '999px',
+                    minHeight: 46,
+                    px: 2,
+                    flexShrink: 0,
+                    color: selected ? theme.md3.onSecondaryContainer : 'text.secondary',
+                    bgcolor: selected ? `${theme.md3.secondaryContainer} !important` : 'transparent',
+                    '&:hover': {
+                      bgcolor: selected
+                        ? `${theme.md3.secondaryContainer} !important`
+                        : theme.md3.surfaceContainerHigh
+                    }
+                  })}
+                >
+                  <ListItemIcon
+                    sx={{
+                      minWidth: 34,
+                      color: 'inherit'
+                    }}
+                  >
+                    {selected ? tab.activeIcon : tab.icon}
+                  </ListItemIcon>
+                  <ListItemText
+                    primary={tab.label}
+                    slotProps={{
+                      primary: {
+                        sx: {
+                          fontSize: '0.86rem',
+                          fontWeight: selected ? 700 : 500
+                        }
+                      }
+                    }}
+                  />
+                </ListItemButton>
+              );
+            })}
+          </List>
+        </Box>
+
+        {/* Right: Elevated M3 Surface Content Area */}
+        <Box
+          sx={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            overflow: 'hidden',
+            bgcolor: 'background.default',
+            borderTopLeftRadius: { sm: '28px' },
+            borderBottomLeftRadius: { sm: '28px' }
           }}
         >
-          {NAV_TABS.map((tab, idx) => (
-            <ListItemButton
-              key={tab.label}
-              selected={settingsTab === idx}
-              onClick={() => openSettingsTab(idx)}
-              sx={{
-                borderRadius: 2,
-                minHeight: 40,
-                px: 1.5,
-                flexShrink: 0,
-                '&.Mui-selected': {
-                  bgcolor: 'primary.main',
-                  color: 'primary.contrastText',
-                  '& .MuiListItemIcon-root': { color: 'primary.contrastText' },
-                  '&:hover': { bgcolor: 'primary.main' }
-                }
-              }}
+          <Box
+            sx={{
+              px: { xs: 2.5, md: 3.5 },
+              pt: { xs: 2, md: 3 },
+              pb: 1.5,
+              display: 'flex',
+              alignItems: 'flex-start',
+              justifyContent: 'space-between',
+              gap: 2
+            }}
+          >
+            <Box>
+              <Typography sx={{ fontWeight: 700, letterSpacing: '-0.02em' }} variant="h5">
+                {currentTab.label}
+              </Typography>
+              <Typography variant="caption" color="text.secondary">
+                {currentTab.desc}
+              </Typography>
+            </Box>
+            <IconButton
+              onClick={() => setSettingsOpen(false)}
+              sx={(theme) => ({
+                display: { xs: 'none', sm: 'inline-flex' },
+                bgcolor: theme.md3.surfaceContainerHigh,
+                '&:hover': { bgcolor: theme.md3.secondaryContainer }
+              })}
             >
-              <ListItemIcon sx={{ minWidth: 32 }}>{tab.icon}</ListItemIcon>
-              <ListItemText primary={tab.label} slotProps={{ primary: { sx: { fontSize: '0.84rem', fontWeight: 600 } } }} />
-            </ListItemButton>
-          ))}
-        </List>
+              <CloseRoundedIcon fontSize="small" />
+            </IconButton>
+          </Box>
 
-        <Box sx={{ flex: 1, overflowY: 'auto', p: 2.5 }}>
-          {settingsTab === 0 && <AppearanceSection />}
-          {settingsTab === 1 && <WallpaperSection />}
-          {settingsTab === 2 && <ClockHeroSection />}
-          {settingsTab === 3 && <SearchWeatherSection />}
-          {settingsTab === 4 && <TimerSection />}
-          {settingsTab === 5 && <ModulesSection />}
-          {settingsTab === 6 && <DataBackupSection />}
+          <Box sx={{ flex: 1, overflowY: 'auto', px: { xs: 2.5, md: 3.5 }, pb: 3.5, pt: 1 }}>
+            {settingsTab === 0 && <AppearanceSection />}
+            {settingsTab === 1 && <WallpaperSection />}
+            {settingsTab === 2 && <ClockHeroSection />}
+            {settingsTab === 3 && <SearchWeatherSection />}
+            {settingsTab === 4 && <TimerSection />}
+            {settingsTab === 5 && <ModulesSection />}
+            {settingsTab === 6 && <DataBackupSection />}
+          </Box>
         </Box>
       </DialogContent>
     </Dialog>

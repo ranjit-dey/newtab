@@ -77,16 +77,16 @@ export const PulseChatView: React.FC<PulseChatViewProps> = ({
         }}
       >
         <Box
-          sx={{
+          sx={(theme) => ({
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
-            px: 1.25,
-            py: 0.75,
-            borderRadius: 2,
-            bgcolor: directPeer ? 'primary.main' : 'action.hover',
-            color: directPeer ? 'primary.contrastText' : 'text.primary'
-          }}
+            px: 1.75,
+            py: 0.85,
+            borderRadius: '999px',
+            bgcolor: directPeer ? theme.md3.primaryContainer : theme.md3.surfaceContainer,
+            color: directPeer ? theme.md3.onPrimaryContainer : 'text.primary'
+          })}
         >
           <Typography sx={{ fontWeight: 700 }} variant="caption">
             {directPeer ? `Direct 1-on-1 with ${directPeer.name}` : `Room Chat: #${roomName}`}
@@ -98,7 +98,16 @@ export const PulseChatView: React.FC<PulseChatViewProps> = ({
           )}
         </Box>
 
-        <Stack spacing={1} sx={{ height: 220, overflowY: 'auto', p: 1, borderRadius: 2, bgcolor: 'action.hover' }}>
+        <Stack
+          spacing={1}
+          sx={(theme) => ({
+            height: 220,
+            overflowY: 'auto',
+            p: 1.5,
+            borderRadius: '22px',
+            bgcolor: theme.md3.surfaceContainer
+          })}
+        >
           {messages.length === 0 ? (
             <Typography variant="caption" color="text.secondary" sx={{ m: 'auto', textAlign: 'center' }}>
               {directPeer ? `No direct messages with ${directPeer.name} yet.` : `Say hello to peers in #${roomName}!`}
@@ -118,24 +127,24 @@ export const PulseChatView: React.FC<PulseChatViewProps> = ({
                   }}
                 >
                   {!isMe && (
-                    <Typography sx={{ fontSize: 10 }} variant="caption" color="text.secondary">
+                    <Typography sx={{ fontSize: 10.5, px: 0.75 }} variant="caption" color="text.secondary">
                       {msg.senderName}
                     </Typography>
                   )}
                   {msg.text && (
-                    <Paper
-                      sx={{
-                        px: 1.25,
-                        py: 0.75,
-                        borderRadius: 2,
-                        bgcolor: isMe ? 'primary.main' : 'background.paper',
-                        color: isMe ? 'primary.contrastText' : 'text.primary'
-                      }}
+                    <Box
+                      sx={(theme) => ({
+                        px: 1.5,
+                        py: 0.85,
+                        borderRadius: '18px',
+                        bgcolor: isMe ? theme.md3.primaryContainer : theme.md3.surfaceContainerHigh,
+                        color: isMe ? theme.md3.onPrimaryContainer : 'text.primary'
+                      })}
                     >
                       <Typography sx={{ display: 'block' }} variant="caption">
                         {msg.text}
                       </Typography>
-                    </Paper>
+                    </Box>
                   )}
                   {msg.image && (
                     <Box
@@ -153,7 +162,7 @@ export const PulseChatView: React.FC<PulseChatViewProps> = ({
                         mt: 0.5,
                         maxWidth: 200,
                         maxHeight: 150,
-                        borderRadius: 2,
+                        borderRadius: '16px',
                         cursor: 'pointer',
                         objectFit: 'cover'
                       }}
@@ -168,23 +177,24 @@ export const PulseChatView: React.FC<PulseChatViewProps> = ({
 
         {pendingImg && (
           <Box
-            sx={{
+            sx={(theme) => ({
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'space-between',
-              px: 1,
-              py: 0.5,
-              borderRadius: 1.5,
-              bgcolor: 'action.selected'
-            }}
+              px: 1.5,
+              py: 0.65,
+              borderRadius: '16px',
+              bgcolor: theme.md3.secondaryContainer,
+              color: theme.md3.onSecondaryContainer
+            })}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-              <Box component="img" src={pendingImg.dataUrl} sx={{ width: 28, height: 28, borderRadius: 1, objectFit: 'cover' }} />
+              <Box component="img" src={pendingImg.dataUrl} sx={{ width: 28, height: 28, borderRadius: 1.5, objectFit: 'cover' }} />
               <Typography variant="caption" noWrap>
                 {pendingImg.name} ({pendingImg.sizeStr})
               </Typography>
             </Box>
-            <IconButton size="small" onClick={() => setPendingImg(null)}>
+            <IconButton size="small" color="inherit" onClick={() => setPendingImg(null)}>
               <CloseRoundedIcon fontSize="small" />
             </IconButton>
           </Box>
@@ -193,7 +203,15 @@ export const PulseChatView: React.FC<PulseChatViewProps> = ({
         <Paper
           component="form"
           onSubmit={handleSubmit}
-          sx={{ display: 'flex', alignItems: 'center', gap: 0.5, px: 0.75, py: 0.4, borderRadius: 2 }}
+          sx={(theme) => ({
+            display: 'flex',
+            alignItems: 'center',
+            gap: 0.5,
+            px: 1,
+            py: 0.5,
+            borderRadius: '999px',
+            bgcolor: theme.md3.surfaceContainerHigh
+          })}
         >
           <input
             ref={fileInputRef}
@@ -231,14 +249,22 @@ export const PulseChatView: React.FC<PulseChatViewProps> = ({
             placeholder={directPeer ? `Message ${directPeer.name}...` : 'Message room...'}
             sx={{ flex: 1, fontSize: 13 }}
           />
-          <IconButton type="submit" size="small" color="primary">
+          <IconButton
+            type="submit"
+            size="small"
+            sx={{
+              bgcolor: 'primary.main',
+              color: 'primary.contrastText',
+              '&:hover': { bgcolor: 'primary.main', opacity: 0.9 }
+            }}
+          >
             <SendRoundedIcon fontSize="small" />
           </IconButton>
         </Paper>
       </Box>
 
       <Dialog open={lightbox.open} onClose={() => setLightbox((l) => ({ ...l, open: false }))} maxWidth="md">
-        <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1.25 }}>
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', py: 1.5 }}>
           <Typography sx={{ fontWeight: 700 }} variant="subtitle2">
             {lightbox.caption}
           </Typography>
@@ -247,7 +273,7 @@ export const PulseChatView: React.FC<PulseChatViewProps> = ({
           </IconButton>
         </DialogTitle>
         <DialogContent>
-          <Box component="img" src={lightbox.src} alt="Enlarged" sx={{ maxWidth: '100%', maxHeight: '70vh', borderRadius: 2 }} />
+          <Box component="img" src={lightbox.src} alt="Enlarged" sx={{ maxWidth: '100%', maxHeight: '70vh', borderRadius: '20px' }} />
         </DialogContent>
       </Dialog>
     </>

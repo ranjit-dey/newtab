@@ -15,6 +15,7 @@ export type SearchEngineKey =
 export type TimerChimeType = 'haptic' | 'marimba' | 'bell' | 'zen' | 'silent';
 
 export interface AppSettings {
+  uiSchemaVersion?: number;
   theme: string;
   themeMode: ThemeMode;
   md3Palette: Md3PaletteKey;
@@ -44,6 +45,7 @@ export interface AppSettings {
   showClock: boolean;
   showGreeting: boolean;
   showSearch: boolean;
+  showQuickDock: boolean;
   showShortcuts: boolean;
   showQuotes: boolean;
   showLocalFriend: boolean;
@@ -51,10 +53,11 @@ export interface AppSettings {
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
-  theme: 'md3_bloom',
+  uiSchemaVersion: 4,
+  theme: 'md3_dynamic',
   themeMode: 'dark',
   md3Palette: 'plum',
-  enableUiBlur: true,
+  enableUiBlur: false,
   shortcutShape: 'squircle',
   autoRotateWallpaper: false,
   lastWallpaperRotateDate: '',
@@ -80,6 +83,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showClock: true,
   showGreeting: true,
   showSearch: true,
+  showQuickDock: true,
   showShortcuts: true,
   showQuotes: true,
   showLocalFriend: true,
@@ -106,6 +110,7 @@ export interface WallpaperPreset {
 }
 
 export const WALLPAPER_PRESETS: Record<string, WallpaperPreset> = {
+  md3_dynamic: { name: 'Material You Live', category: 'material', url: 'dynamic' },
   md3_bloom: { name: 'Pixel Plum Bloom', category: 'material', url: 'assets/wallpapers/md3-bloom.svg' },
   md3_meadow: { name: 'Botanical Sage', category: 'material', url: 'assets/wallpapers/md3-meadow.svg' },
   md3_cobalt: { name: 'Pixel Cobalt', category: 'material', url: 'assets/wallpapers/md3-cobalt.svg' },

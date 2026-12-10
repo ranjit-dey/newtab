@@ -1,16 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Avatar,
-  Box,
-  Chip,
-  IconButton,
-  MenuItem,
-  Select,
-  Tab,
-  Tabs,
-  Tooltip,
-  Typography
-} from '@mui/material';
+import { Avatar, Box, Chip, IconButton, Tooltip, Typography } from '@mui/material';
 import WifiRoundedIcon from '@mui/icons-material/WifiRounded';
 import RefreshRoundedIcon from '@mui/icons-material/RefreshRounded';
 import EditRoundedIcon from '@mui/icons-material/EditRounded';
@@ -25,6 +14,13 @@ import type { ChatMessage, PeerInfo, PeerPresenceStatus } from '../../types/app'
 import { PulsePeersList } from './pulse/PulsePeersList';
 import { PulseChatView } from './pulse/PulseChatView';
 import { persistPulseMessages } from './pulse/pulseHelpers';
+
+const STATUS_CYCLE: { value: PeerPresenceStatus; label: string }[] = [
+  { value: 'online', label: 'Online' },
+  { value: 'focus', label: 'Focus' },
+  { value: 'break', label: 'Break' },
+  { value: 'away', label: 'Away' }
+];
 
 export const PulsePane: React.FC<{ onPeerCountChange?: (count: number) => void }> = ({ onPeerCountChange }) => {
   const { settings, openPrompt, setActiveNexusTab } = useApp();
@@ -184,15 +180,16 @@ export const PulsePane: React.FC<{ onPeerCountChange?: (count: number) => void }
 
   return (
     <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, minHeight: 0 }}>
+      {/* Network Pill Header */}
       <Box
-        sx={{
+        sx={(theme) => ({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           p: 1,
-          borderRadius: 2,
-          bgcolor: 'action.hover'
-        }}
+          borderRadius: '20px',
+          bgcolor: theme.md3.surfaceContainer
+        })}
       >
         <Chip
           icon={<WifiRoundedIcon sx={{ fontSize: 15 }} />}
@@ -212,7 +209,11 @@ export const PulsePane: React.FC<{ onPeerCountChange?: (count: number) => void }
               }
             })
           }
-          sx={{ fontWeight: 600, cursor: 'pointer' }}
+          sx={(theme) => ({
+            fontWeight: 600,
+            cursor: 'pointer',
+            bgcolor: theme.md3.surfaceContainerHigh
+          })}
         />
 
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.75 }}>
@@ -220,7 +221,7 @@ export const PulsePane: React.FC<{ onPeerCountChange?: (count: number) => void }
             label={statusChipLabel}
             size="small"
             color={wsState === 'connected' ? 'success' : wsState === 'connecting' ? 'warning' : 'default'}
-            sx={{ height: 22, fontSize: 11, fontWeight: 700 }}
+            sx={{ height: 24, fontSize: 11, fontWeight: 700 }}
           />
           <Tooltip title="Refresh peers">
             <IconButton
@@ -229,6 +230,7 @@ export const PulsePane: React.FC<{ onPeerCountChange?: (count: number) => void }
                 meshRef.current?.broadcast('join');
                 notify({ title: 'Pulse Broadcast', message: `Announced presence to #${roomName}`, type: 'info', recordHistory: false, duration: 2400 });
               }}
+              sx={(theme) => ({ bgcolor: theme.md3.surfaceContainerHigh })}
             >
               <RefreshRoundedIcon fontSize="small" />
             </IconButton>
@@ -236,22 +238,22 @@ export const PulsePane: React.FC<{ onPeerCountChange?: (count: number) => void }
         </Box>
       </Box>
 
+      {/* My Identity Tonal Card */}
       <Box
-        sx={{
+        sx={(theme) => ({
           display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          p: 1.25,
-          borderRadius: 2,
-          bgcolor: 'action.hover',
-          gap: 1
-        }}
+          flexDirection: 'column',
+          gap: 1.25,
+          p: 1.5,
+          borderRadius: '22px',
+          bgcolor: theme.md3.surfaceContainer
+        })}
       >
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.25, minWidth: 0 }}>
-          <Avatar sx={{ width: 34, height: 34, bgcolor: myColor, fontSize: 14, fontWeight: 700 }}>
+          <Avatar sx={{ width: 36, height: 36, bgcolor: myColor, fontSize: 14, fontWeight: 700 }}>
             {myName.charAt(0).toUpperCase()}
           </Avatar>
-          <Box sx={{ minWidth: 0 }}>
+          <Box sx={{ minWidth: 0, flex: 1 }}>
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
               <Typography sx={{ fontWeight: 700 }} variant="body2" noWrap>
                 {myName}
@@ -277,34 +279,85 @@ export const PulsePane: React.FC<{ onPeerCountChange?: (count: number) => void }
                 <EditRoundedIcon sx={{ fontSize: 13 }} />
               </IconButton>
             </Box>
-            <Typography sx={{ display: 'block', fontSize: 10.5 }} variant="caption" color="text.secondary" noWrap>
+            <Typography sx={{ display: 'block', fontSize: 11 }} variant="caption" color="text.secondary" noWrap>
               Broadcasting on {roomName}
             </Typography>
           </Box>
         </Box>
 
-        <Select
-          size="small"
-          value={myStatus}
-          onChange={(e) => {
-            const st = e.target.value as PeerPresenceStatus;
-            setMyStatus(st);
-            StorageService.set({ localFriend_status: st });
-            meshRef.current?.updateIdentity({ status: st });
-          }}
-          sx={{ fontSize: 12, height: 30, minWidth: 105 }}
-        >
-          <MenuItem value="online">Online</MenuItem>
-          <MenuItem value="focus">Deep Focus</MenuItem>
-          <MenuItem value="break">Break</MenuItem>
-          <MenuItem value="away">Away</MenuItem>
-        </Select>
+        {/* M3 Connected Status Pills (zero dropdowns) */}
+        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '3px' }}>
+          {STATUS_CYCLE.map((st, idx) => {
+            const active = myStatus === st.value;
+            const radius = active
+              ? '999px'
+              : idx === 0
+                ? '16px 6px 6px 16px'
+                : idx === STATUS_CYCLE.length - 1
+                  ? '6px 16px 16px 6px'
+                  : '6px';
+            return (
+              <Box
+                key={st.value}
+                onClick={() => {
+                  setMyStatus(st.value);
+                  StorageService.set({ localFriend_status: st.value });
+                  meshRef.current?.updateIdentity({ status: st.value });
+                }}
+                sx={(theme) => ({
+                  py: 0.55,
+                  textAlign: 'center',
+                  borderRadius: radius,
+                  fontSize: '0.7rem',
+                  fontWeight: active ? 700 : 500,
+                  cursor: 'pointer',
+                  userSelect: 'none',
+                  bgcolor: active ? theme.md3.secondaryContainer : theme.md3.surfaceContainerHigh,
+                  color: active ? theme.md3.onSecondaryContainer : 'text.secondary',
+                  transition: 'all 0.16s ease'
+                })}
+              >
+                {st.label}
+              </Box>
+            );
+          })}
+        </Box>
       </Box>
 
-      <Tabs value={subTab} onChange={(_, v) => setSubTab(v)} variant="fullWidth" sx={{ minHeight: 34 }}>
-        <Tab value="peers" icon={<PeopleOutlineRoundedIcon sx={{ fontSize: 16 }} />} iconPosition="start" label={`Peers (${peers.length})`} sx={{ minHeight: 34 }} />
-        <Tab value="chat" icon={<ChatBubbleOutlineRoundedIcon sx={{ fontSize: 16 }} />} iconPosition="start" label="Local Chat" sx={{ minHeight: 34 }} />
-      </Tabs>
+      {/* M3 Connected Peers / Local Chat Switcher */}
+      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '4px' }}>
+        {(
+          [
+            { key: 'peers', label: `Peers (${peers.length})`, icon: <PeopleOutlineRoundedIcon sx={{ fontSize: 16 }} /> },
+            { key: 'chat', label: 'Local Chat', icon: <ChatBubbleOutlineRoundedIcon sx={{ fontSize: 16 }} /> }
+          ] as const
+        ).map((tab, idx) => {
+          const active = subTab === tab.key;
+          return (
+            <Box
+              key={tab.key}
+              onClick={() => setSubTab(tab.key)}
+              sx={(theme) => ({
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: 0.75,
+                py: 1,
+                borderRadius: active ? '999px' : idx === 0 ? '20px 8px 8px 20px' : '8px 20px 20px 8px',
+                cursor: 'pointer',
+                bgcolor: active ? theme.md3.secondaryContainer : theme.md3.surfaceContainer,
+                color: active ? theme.md3.onSecondaryContainer : 'text.secondary',
+                fontWeight: active ? 700 : 600,
+                fontSize: '0.8rem',
+                transition: 'all 0.18s cubic-bezier(0.2, 0, 0, 1)'
+              })}
+            >
+              {tab.icon}
+              <span>{tab.label}</span>
+            </Box>
+          );
+        })}
+      </Box>
 
       {subTab === 'peers' ? (
         <PulsePeersList

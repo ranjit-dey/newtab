@@ -1,5 +1,5 @@
 import React, { useRef } from 'react';
-import { Box, Button, Divider, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import UploadFileRoundedIcon from '@mui/icons-material/UploadFileRounded';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
@@ -7,7 +7,7 @@ import { useApp } from '../../context/AppContext';
 import { useNotify } from '../../context/NotificationContext';
 import { DEFAULT_SETTINGS } from '../../types/app';
 import { StorageService } from '../../services/storage';
-import { ToggleSettingRow } from './SettingsShared';
+import { M3SectionTitle, ToggleSettingRow } from './SettingsShared';
 
 const BACKUP_KEYS = [
   'settings',
@@ -16,6 +16,7 @@ const BACKUP_KEYS = [
   'workspace_trash',
   'workspace_privacy_blur',
   'workspace_compact_mode',
+  'quick_dock_links',
   'todos',
   'habits',
   'habits_last_date',
@@ -34,27 +35,31 @@ export const ModulesSection: React.FC = () => {
   const { settings, updateSettings } = useApp();
 
   const modules: readonly [keyof typeof settings, string, string][] = [
-    ['showWeather', 'Weather Chip', 'Live local forecast in top-left corner'],
-    ['showClock', 'Hero Clock & Date', 'Main focal timepiece and date display'],
+    ['showWeather', 'Weather Capsule', 'At-a-Glance local weather in header'],
+    ['showClock', 'Hero Clock & Date', 'Main expressive timepiece and date pill'],
     ['showGreeting', 'Personalized Greeting', 'Time-of-day salutation with editable name'],
     ['showSearch', 'Search Omnibar', 'Web search, AI shortcuts, live math & unit converter'],
+    ['showQuickDock', 'Quick Shortcuts Row (Below Search)', 'Pinned speed-dial shortcuts directly below search bar'],
     ['showShortcuts', 'Workspace Pages & Boards', 'Drag-and-drop bookmark collections'],
-    ['showQuotes', 'Daily Quote Footer', 'Curated wisdom quote at bottom of canvas'],
-    ['showLocalFriend', 'Nexus Sidebar Dock', 'Pulse peers, Focus timer, Tasks, Notes & Sounds']
+    ['showQuotes', 'Daily Quote Footer', 'Curated wisdom pill at bottom of canvas'],
+    ['showLocalFriend', 'Nexus Productivity Sheet', 'Pulse peers, Focus timer, Tasks, Notes & Sounds']
   ];
 
   return (
-    <Stack spacing={1.25}>
-      {modules.map(([key, label, desc]) => (
-        <ToggleSettingRow
-          key={key}
-          title={label}
-          description={desc}
-          checked={Boolean(settings[key])}
-          onChange={(checked) => updateSettings({ [key]: checked })}
-        />
-      ))}
-    </Stack>
+    <Box>
+      <M3SectionTitle>Visible Workspace Modules</M3SectionTitle>
+      <Stack spacing={1.25}>
+        {modules.map(([key, label, desc]) => (
+          <ToggleSettingRow
+            key={key}
+            title={label}
+            description={desc}
+            checked={Boolean(settings[key])}
+            onChange={(checked) => updateSettings({ [key]: checked })}
+          />
+        ))}
+      </Stack>
+    </Box>
   );
 };
 
@@ -91,11 +96,9 @@ export const DataBackupSection: React.FC = () => {
 
   return (
     <Stack spacing={2.5}>
-      <Box sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'divider' }}>
-        <Typography sx={{ fontWeight: 700 }} variant="subtitle2" gutterBottom>
-          Backup & Restore
-        </Typography>
-        <Typography sx={{ display: 'block', mb: 2 }} variant="caption" color="text.secondary">
+      <Box sx={(theme) => ({ p: 2.5, borderRadius: '24px', bgcolor: theme.md3.surfaceContainer })}>
+        <M3SectionTitle>Backup &amp; Restore</M3SectionTitle>
+        <Typography sx={{ display: 'block', mb: 2.25 }} variant="body2" color="text.secondary">
           Export or restore all settings, Workspace pages, boards, tasks, habits, and notes as a single JSON archive. Zero cloud login required.
         </Typography>
         <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.25}>
@@ -114,26 +117,27 @@ export const DataBackupSection: React.FC = () => {
             }}
           />
           <Button
-            variant="outlined"
             startIcon={<UploadFileRoundedIcon />}
             onClick={() => backupFileInputRef.current?.click()}
+            sx={(theme) => ({
+              bgcolor: theme.md3.secondaryContainer,
+              color: theme.md3.onSecondaryContainer
+            })}
           >
             Import Backup
           </Button>
         </Stack>
       </Box>
 
-      <Divider />
-
-      <Box sx={{ p: 2, borderRadius: 2, border: '1px solid', borderColor: 'error.main' }}>
-        <Typography sx={{ fontWeight: 700 }} variant="subtitle2" color="error" gutterBottom>
-          Reset Settings
+      <Box sx={(theme) => ({ p: 2.5, borderRadius: '24px', bgcolor: theme.md3.surfaceContainer })}>
+        <Typography sx={{ fontWeight: 700, mb: 0.75 }} variant="subtitle2" color="error">
+          Factory Reset
         </Typography>
-        <Typography sx={{ display: 'block', mb: 2 }} variant="caption" color="text.secondary">
-          Restores appearance, clock, wallpaper, and timer preferences to defaults (preset {DEFAULT_SETTINGS.theme}). Your bookmarks and notes remain intact.
+        <Typography sx={{ display: 'block', mb: 2 }} variant="body2" color="text.secondary">
+          Restores appearance, clock, wallpaper, and timer preferences to defaults ({DEFAULT_SETTINGS.theme}). Your bookmarks and notes remain intact.
         </Typography>
         <Button
-          variant="outlined"
+          variant="contained"
           color="error"
           startIcon={<RestartAltRoundedIcon />}
           onClick={() =>

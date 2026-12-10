@@ -12,13 +12,7 @@ import {
   type ShortcutShape,
   type ThemeMode
 } from '../../theme/tokens';
-import { PreviewOptionCard, ToggleSettingRow } from './SettingsShared';
-
-const THEME_MODES: { key: ThemeMode; label: string; icon: React.ReactNode }[] = [
-  { key: 'dark', label: 'Dark', icon: <DarkModeRoundedIcon fontSize="small" /> },
-  { key: 'light', label: 'Light', icon: <LightModeRoundedIcon fontSize="small" /> },
-  { key: 'system', label: 'System', icon: <SettingsBrightnessRoundedIcon fontSize="small" /> }
-];
+import { ConnectedSegmentedRow, M3SectionTitle, PreviewOptionCard, ToggleSettingRow } from './SettingsShared';
 
 export const AppearanceSection: React.FC = () => {
   const { settings, updateSettings, resolvedMode } = useApp();
@@ -26,30 +20,20 @@ export const AppearanceSection: React.FC = () => {
   return (
     <Stack spacing={3}>
       <Box>
-        <Typography sx={{ fontWeight: 700 }} variant="subtitle2" gutterBottom>
-          Theme Mode
-        </Typography>
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.25 }}>
-          {THEME_MODES.map((m) => (
-            <PreviewOptionCard
-              key={m.key}
-              selected={settings.themeMode === m.key}
-              onClick={() => updateSettings({ themeMode: m.key })}
-              sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 1 }}
-            >
-              {m.icon}
-              <Typography sx={{ fontWeight: 600 }} variant="body2">
-                {m.label}
-              </Typography>
-            </PreviewOptionCard>
-          ))}
-        </Box>
+        <M3SectionTitle>Theme Mode</M3SectionTitle>
+        <ConnectedSegmentedRow<ThemeMode>
+          value={settings.themeMode}
+          onChange={(mode) => updateSettings({ themeMode: mode })}
+          options={[
+            { value: 'dark', label: 'Dark', icon: <DarkModeRoundedIcon fontSize="small" /> },
+            { value: 'light', label: 'Light', icon: <LightModeRoundedIcon fontSize="small" /> },
+            { value: 'system', label: 'System', icon: <SettingsBrightnessRoundedIcon fontSize="small" /> }
+          ]}
+        />
       </Box>
 
       <Box>
-        <Typography sx={{ fontWeight: 700 }} variant="subtitle2" gutterBottom>
-          Material You Color Palette
-        </Typography>
+        <M3SectionTitle>Material You Color Palette</M3SectionTitle>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 1.25 }}>
           {(Object.keys(MD3_PALETTES) as Md3PaletteKey[]).map((key) => {
             const palette = MD3_PALETTES[key];
@@ -68,8 +52,8 @@ export const AppearanceSection: React.FC = () => {
                       width: 28,
                       height: 28,
                       borderRadius: '50%',
-                      bgcolor: tone.surfaceContainer,
-                      border: `3px solid ${tone.primary}`,
+                      bgcolor: tone.surfaceContainerHighest,
+                      border: `4px solid ${tone.primary}`,
                       flexShrink: 0
                     }}
                   />
@@ -84,17 +68,26 @@ export const AppearanceSection: React.FC = () => {
         </Box>
       </Box>
 
-      <ToggleSettingRow
-        title="UI Backdrop Blur"
-        description="Enable frosted translucent cards over wallpaper, or switch to solid Material tonal surfaces"
-        checked={settings.enableUiBlur}
-        onChange={(checked) => updateSettings({ enableUiBlur: checked })}
-      />
+      <Box>
+        <M3SectionTitle>Surface &amp; Comfort</M3SectionTitle>
+        <Stack spacing={1.25}>
+          <ToggleSettingRow
+            title="UI Backdrop Blur"
+            description="Translucent frosted cards over wallpaper (disable for crisp solid Material tonal surfaces)"
+            checked={settings.enableUiBlur}
+            onChange={(checked) => updateSettings({ enableUiBlur: checked })}
+          />
+          <ToggleSettingRow
+            title="20-20-20 Eye-Care Reminder"
+            description="Subtle notification every 20 minutes to rest your eyes"
+            checked={settings.enableEyeCare}
+            onChange={(checked) => updateSettings({ enableEyeCare: checked })}
+          />
+        </Stack>
+      </Box>
 
       <Box>
-        <Typography sx={{ fontWeight: 700 }} variant="subtitle2" gutterBottom>
-          Shortcut Icon Shape
-        </Typography>
+        <M3SectionTitle>Expressive Icon Shapes</M3SectionTitle>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(3, 1fr)', md: 'repeat(6, 1fr)' }, gap: 1 }}>
           {(Object.keys(SHORTCUT_SHAPE_STYLES) as ShortcutShape[]).map((shapeKey) => {
             const shape = SHORTCUT_SHAPE_STYLES[shapeKey];
@@ -107,15 +100,15 @@ export const AppearanceSection: React.FC = () => {
               >
                 <Box
                   sx={{
-                    width: 34,
-                    height: 34,
+                    width: 36,
+                    height: 36,
                     bgcolor: 'primary.main',
                     color: 'primary.contrastText',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
                     fontWeight: 700,
-                    fontSize: '0.75rem',
+                    fontSize: '0.78rem',
                     borderRadius: shape.borderRadius,
                     clipPath: shape.clipPath
                   }}
@@ -130,13 +123,6 @@ export const AppearanceSection: React.FC = () => {
           })}
         </Box>
       </Box>
-
-      <ToggleSettingRow
-        title="20-20-20 Eye-Care Reminder"
-        description="Subtle notification every 20 minutes to rest your eyes"
-        checked={settings.enableEyeCare}
-        onChange={(checked) => updateSettings({ enableEyeCare: checked })}
-      />
     </Stack>
   );
 };

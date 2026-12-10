@@ -2,14 +2,14 @@ import React from 'react';
 import { Box, Stack, TextField, Typography } from '@mui/material';
 import { useApp } from '../../context/AppContext';
 import type { ClockStyle } from '../../theme/tokens';
-import { PreviewOptionCard, ToggleSettingRow } from './SettingsShared';
+import { ConnectedSegmentedRow, M3SectionTitle, PreviewOptionCard, ToggleSettingRow } from './SettingsShared';
 
 const CLOCK_STYLE_PREVIEWS: { key: ClockStyle; label: string; desc: string }[] = [
   { key: 'minimal', label: 'Minimal', desc: 'Clean balanced type' },
   { key: 'capsule', label: 'Capsule', desc: 'Tonal pill container' },
   { key: 'digital', label: 'Modern Sans', desc: 'Crisp geometric digits' },
   { key: 'editorial', label: 'Editorial', desc: 'Expressive serif italic' },
-  { key: 'bento', label: 'Heavy Bento', desc: 'High-impact bold weight' }
+  { key: 'bento', label: 'Two-Tile Bento', desc: 'Split Pixel widgets' }
 ];
 
 export const ClockHeroSection: React.FC = () => {
@@ -17,18 +17,20 @@ export const ClockHeroSection: React.FC = () => {
 
   return (
     <Stack spacing={3}>
-      <TextField
-        label="Display Name (Greeting & Local Presence)"
-        size="small"
-        fullWidth
-        value={settings.userName}
-        onChange={(e) => updateSettings({ userName: e.target.value })}
-      />
+      <Box>
+        <M3SectionTitle>Personalization</M3SectionTitle>
+        <TextField
+          label="Display Name (Greeting & Local Presence)"
+          size="small"
+          fullWidth
+          value={settings.userName}
+          onChange={(e) => updateSettings({ userName: e.target.value })}
+          sx={{ '& .MuiOutlinedInput-root': { borderRadius: '18px' } }}
+        />
+      </Box>
 
       <Box>
-        <Typography sx={{ fontWeight: 700 }} variant="subtitle2" gutterBottom>
-          Clock Style (Live Preview)
-        </Typography>
+        <M3SectionTitle>Clock Face Style</M3SectionTitle>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1.25 }}>
           {CLOCK_STYLE_PREVIEWS.map((c) => {
             const previewFont =
@@ -88,31 +90,16 @@ export const ClockHeroSection: React.FC = () => {
         </Box>
       </Box>
 
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.25 }}>
-        <PreviewOptionCard
-          selected={settings.timeFormat === '12'}
-          onClick={() => updateSettings({ timeFormat: '12' })}
-          sx={{ textAlign: 'center' }}
-        >
-          <Typography sx={{ fontWeight: 700 }} variant="body1">
-            9:41 AM
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            12-Hour Clock
-          </Typography>
-        </PreviewOptionCard>
-        <PreviewOptionCard
-          selected={settings.timeFormat === '24'}
-          onClick={() => updateSettings({ timeFormat: '24' })}
-          sx={{ textAlign: 'center' }}
-        >
-          <Typography sx={{ fontWeight: 700 }} variant="body1">
-            21:41
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            24-Hour Clock
-          </Typography>
-        </PreviewOptionCard>
+      <Box>
+        <M3SectionTitle>Time Format</M3SectionTitle>
+        <ConnectedSegmentedRow<'12' | '24'>
+          value={settings.timeFormat}
+          onChange={(timeFormat) => updateSettings({ timeFormat })}
+          options={[
+            { value: '12', label: '9:41 AM', sublabel: '12-Hour Clock' },
+            { value: '24', label: '21:41', sublabel: '24-Hour Clock' }
+          ]}
+        />
       </Box>
 
       <Stack spacing={1.25}>

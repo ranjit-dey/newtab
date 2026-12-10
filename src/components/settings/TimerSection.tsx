@@ -4,7 +4,7 @@ import VolumeUpRoundedIcon from '@mui/icons-material/VolumeUpRounded';
 import { useApp } from '../../context/AppContext';
 import type { TimerChimeType } from '../../types/app';
 import { soundscapeEngine } from '../../services/soundscapes';
-import { PreviewOptionCard, ToggleSettingRow } from './SettingsShared';
+import { M3SectionTitle, PreviewOptionCard, ToggleSettingRow } from './SettingsShared';
 
 const CHIME_OPTIONS: { key: TimerChimeType; label: string; desc: string }[] = [
   { key: 'haptic', label: 'Soft Haptic', desc: 'Clean dual tap' },
@@ -19,68 +19,68 @@ export const TimerSection: React.FC = () => {
 
   return (
     <Stack spacing={3}>
-      <Stack spacing={2}>
-        <Box>
-          <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-            <Typography sx={{ fontWeight: 700 }} variant="body2">
-              Focus Session Duration
-            </Typography>
-            <Typography sx={{ fontWeight: 700 }} variant="body2" color="primary.main">
-              {settings.timerFocusMins} min
-            </Typography>
-          </Stack>
-          <Slider
-            size="small"
-            min={5}
-            max={90}
-            step={5}
-            value={settings.timerFocusMins}
-            onChange={(_, v) => updateSettings({ timerFocusMins: Number(v) })}
-          />
-        </Box>
+      <Box>
+        <M3SectionTitle>Interval Durations</M3SectionTitle>
+        <Box sx={(theme) => ({ p: 2.25, borderRadius: '22px', bgcolor: theme.md3.surfaceContainer })}>
+          <Stack spacing={2}>
+            <Box>
+              <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
+                <Typography sx={{ fontWeight: 600 }} variant="body2">
+                  Focus Session
+                </Typography>
+                <Typography sx={{ fontWeight: 700 }} variant="body2" color="primary.main">
+                  {settings.timerFocusMins} min
+                </Typography>
+              </Stack>
+              <Slider
+                min={5}
+                max={90}
+                step={5}
+                value={settings.timerFocusMins}
+                onChange={(_, v) => updateSettings({ timerFocusMins: Number(v) })}
+              />
+            </Box>
 
-        <Box>
-          <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-            <Typography sx={{ fontWeight: 700 }} variant="body2">
-              Short Break Duration
-            </Typography>
-            <Typography sx={{ fontWeight: 700 }} variant="body2" color="primary.main">
-              {settings.timerShortBreakMins} min
-            </Typography>
-          </Stack>
-          <Slider
-            size="small"
-            min={1}
-            max={20}
-            value={settings.timerShortBreakMins}
-            onChange={(_, v) => updateSettings({ timerShortBreakMins: Number(v) })}
-          />
-        </Box>
+            <Box>
+              <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
+                <Typography sx={{ fontWeight: 600 }} variant="body2">
+                  Short Break
+                </Typography>
+                <Typography sx={{ fontWeight: 700 }} variant="body2" color="primary.main">
+                  {settings.timerShortBreakMins} min
+                </Typography>
+              </Stack>
+              <Slider
+                min={1}
+                max={20}
+                value={settings.timerShortBreakMins}
+                onChange={(_, v) => updateSettings({ timerShortBreakMins: Number(v) })}
+              />
+            </Box>
 
-        <Box>
-          <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-            <Typography sx={{ fontWeight: 700 }} variant="body2">
-              Long Break Duration
-            </Typography>
-            <Typography sx={{ fontWeight: 700 }} variant="body2" color="primary.main">
-              {settings.timerLongBreakMins} min
-            </Typography>
+            <Box>
+              <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
+                <Typography sx={{ fontWeight: 600 }} variant="body2">
+                  Long Break
+                </Typography>
+                <Typography sx={{ fontWeight: 700 }} variant="body2" color="primary.main">
+                  {settings.timerLongBreakMins} min
+                </Typography>
+              </Stack>
+              <Slider
+                min={5}
+                max={45}
+                step={5}
+                value={settings.timerLongBreakMins}
+                onChange={(_, v) => updateSettings({ timerLongBreakMins: Number(v) })}
+              />
+            </Box>
           </Stack>
-          <Slider
-            size="small"
-            min={5}
-            max={45}
-            step={5}
-            value={settings.timerLongBreakMins}
-            onChange={(_, v) => updateSettings({ timerLongBreakMins: Number(v) })}
-          />
         </Box>
-      </Stack>
+      </Box>
 
       <Box>
-        <Typography sx={{ fontWeight: 700 }} variant="subtitle2" gutterBottom>
-          Completion Sound (Click to Preview)
-        </Typography>
+        <M3SectionTitle>Completion Sound (Tap to Preview)</M3SectionTitle>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)' }, gap: 1 }}>
           {CHIME_OPTIONS.map((chime) => {
             const selected = settings.timerSound === chime.key;

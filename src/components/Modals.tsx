@@ -26,8 +26,16 @@ import { useNotify } from '../context/NotificationContext';
 import { searchCities, type CitySearchResult } from '../services/weather';
 import { StorageService } from '../services/storage';
 
+const m3DialogProps = {
+  paper: {
+    sx: { borderRadius: '28px', p: 0.5 }
+  }
+};
+
+const m3FieldSx = { '& .MuiOutlinedInput-root': { borderRadius: '18px' } };
+
 export const AddLinkDialog: React.FC = () => {
-  const { addLinkModal, closeAddLinkModal, addBookmark } = useApp();
+  const { addLinkModal, closeAddLinkModal, addBookmark, addQuickDockLink } = useApp();
   const { notify } = useNotify();
 
   const [title, setTitle] = useState('');
@@ -48,24 +56,33 @@ export const AddLinkDialog: React.FC = () => {
       return;
     }
     const label = title.trim() || cleanUrl.replace(/^https?:\/\//i, '').split('/')[0];
-    addBookmark(addLinkModal.boardId, label, cleanUrl);
-    notify({ title: 'Shortcut Added', message: `"${label}" added to board.`, type: 'success' });
+    if (addLinkModal.boardId === 'quick_dock') {
+      addQuickDockLink(label, cleanUrl);
+      notify({ title: 'Shortcut Added', message: `"${label}" pinned below search bar.`, type: 'success' });
+    } else {
+      addBookmark(addLinkModal.boardId, label, cleanUrl);
+      notify({ title: 'Shortcut Added', message: `"${label}" added to board.`, type: 'success' });
+    }
     closeAddLinkModal();
   };
 
   return (
-    <Dialog open={addLinkModal.open} onClose={closeAddLinkModal} maxWidth="xs" fullWidth slotProps={{ paper: { sx: { borderRadius: 3 } } }}>
+    <Dialog open={addLinkModal.open} onClose={closeAddLinkModal} maxWidth="xs" fullWidth slotProps={m3DialogProps}>
       <Box component="form" onSubmit={handleSubmit}>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
-          <Typography sx={{ fontWeight: 700 }} variant="subtitle1">
+          <Typography sx={{ fontWeight: 700 }} variant="h6">
             Add Quick Shortcut
           </Typography>
-          <IconButton size="small" onClick={closeAddLinkModal}>
+          <IconButton
+            size="small"
+            onClick={closeAddLinkModal}
+            sx={(theme) => ({ bgcolor: theme.md3.surfaceContainerHigh })}
+          >
             <CloseRoundedIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
         <DialogContent>
-          <Stack spacing={2} sx={{ mt: 0.5 }}>
+          <Stack spacing={2} sx={{ mt: 0.75 }}>
             <TextField
               autoFocus
               label="Title / Name"
@@ -74,6 +91,7 @@ export const AddLinkDialog: React.FC = () => {
               fullWidth
               value={title}
               onChange={(e) => setTitle(e.target.value)}
+              sx={m3FieldSx}
             />
             <TextField
               label="Website URL"
@@ -83,6 +101,7 @@ export const AddLinkDialog: React.FC = () => {
               required
               value={url}
               onChange={(e) => setUrl(e.target.value)}
+              sx={m3FieldSx}
             />
           </Stack>
         </DialogContent>
@@ -151,17 +170,21 @@ export const CityPickerDialog: React.FC = () => {
   };
 
   return (
-    <Dialog open={cityPickerOpen} onClose={() => setCityPickerOpen(false)} maxWidth="xs" fullWidth slotProps={{ paper: { sx: { borderRadius: 3 } } }}>
+    <Dialog open={cityPickerOpen} onClose={() => setCityPickerOpen(false)} maxWidth="xs" fullWidth slotProps={m3DialogProps}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
-        <Typography sx={{ fontWeight: 700 }} variant="subtitle1">
+        <Typography sx={{ fontWeight: 700 }} variant="h6">
           Weather Location
         </Typography>
-        <IconButton size="small" onClick={() => setCityPickerOpen(false)}>
+        <IconButton
+          size="small"
+          onClick={() => setCityPickerOpen(false)}
+          sx={(theme) => ({ bgcolor: theme.md3.surfaceContainerHigh })}
+        >
           <CloseRoundedIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
       <DialogContent>
-        <Stack spacing={1.5}>
+        <Stack spacing={1.5} sx={{ mt: 0.5 }}>
           <TextField
             autoFocus
             size="small"
@@ -169,13 +192,17 @@ export const CityPickerDialog: React.FC = () => {
             placeholder="Search any city (e.g. Tokyo, London, Mumbai)..."
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            sx={m3FieldSx}
           />
           <Button
             size="small"
-            variant="outlined"
             startIcon={<MyLocationRoundedIcon fontSize="small" />}
             onClick={resetToAuto}
-            sx={{ alignSelf: 'flex-start' }}
+            sx={(theme) => ({
+              alignSelf: 'flex-start',
+              bgcolor: theme.md3.secondaryContainer,
+              color: theme.md3.onSecondaryContainer
+            })}
           >
             Use Auto-Detected Location
           </Button>
@@ -186,7 +213,15 @@ export const CityPickerDialog: React.FC = () => {
           ) : (
             <List dense sx={{ maxHeight: 240, overflowY: 'auto' }}>
               {results.map((c, i) => (
-                <ListItemButton key={`${c.latitude}-${c.longitude}-${i}`} onClick={() => selectCity(c)} sx={{ borderRadius: 2 }}>
+                <ListItemButton
+                  key={`${c.latitude}-${c.longitude}-${i}`}
+                  onClick={() => selectCity(c)}
+                  sx={(theme) => ({
+                    borderRadius: '18px',
+                    mb: 0.5,
+                    '&:hover': { bgcolor: theme.md3.surfaceContainerHigh }
+                  })}
+                >
                   <ListItemIcon sx={{ minWidth: 32 }}>
                     <LocationOnRoundedIcon fontSize="small" color="primary" />
                   </ListItemIcon>
@@ -227,20 +262,24 @@ export const PromptConfirmDialog: React.FC = () => {
   };
 
   return (
-    <Dialog open={promptModal.open} onClose={closePrompt} maxWidth="xs" fullWidth slotProps={{ paper: { sx: { borderRadius: 3 } } }}>
+    <Dialog open={promptModal.open} onClose={closePrompt} maxWidth="xs" fullWidth slotProps={m3DialogProps}>
       <Box component="form" onSubmit={handleConfirm}>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
-          <Stack sx={{ alignItems: "center" }} direction="row" spacing={1}>
+          <Stack sx={{ alignItems: 'center' }} direction="row" spacing={1}>
             {promptModal.isDanger ? (
               <WarningAmberRoundedIcon color="error" fontSize="small" />
             ) : (
               <EditRoundedIcon color="primary" fontSize="small" />
             )}
-            <Typography sx={{ fontWeight: 700 }} variant="subtitle1">
+            <Typography sx={{ fontWeight: 700 }} variant="h6">
               {promptModal.title}
             </Typography>
           </Stack>
-          <IconButton size="small" onClick={closePrompt}>
+          <IconButton
+            size="small"
+            onClick={closePrompt}
+            sx={(theme) => ({ bgcolor: theme.md3.surfaceContainerHigh })}
+          >
             <CloseRoundedIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
@@ -255,6 +294,7 @@ export const PromptConfirmDialog: React.FC = () => {
               fullWidth
               value={value}
               onChange={(e) => setValue(e.target.value)}
+              sx={m3FieldSx}
             />
           )}
         </DialogContent>

@@ -5,7 +5,7 @@ import OpenInNewRoundedIcon from '@mui/icons-material/OpenInNewRounded';
 import TabRoundedIcon from '@mui/icons-material/TabRounded';
 import { useApp } from '../../context/AppContext';
 import { SEARCH_ENGINES, type SearchEngineKey } from '../../types/app';
-import { PreviewOptionCard } from './SettingsShared';
+import { ConnectedSegmentedRow, M3SectionTitle, PreviewOptionCard } from './SettingsShared';
 
 export const SearchWeatherSection: React.FC = () => {
   const { settings, updateSettings, setCityPickerOpen, weather } = useApp();
@@ -13,9 +13,7 @@ export const SearchWeatherSection: React.FC = () => {
   return (
     <Stack spacing={3}>
       <Box>
-        <Typography sx={{ fontWeight: 700 }} variant="subtitle2" gutterBottom>
-          Default Search & AI Engine
-        </Typography>
+        <M3SectionTitle>Default Search &amp; AI Engine</M3SectionTitle>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 1 }}>
           {(Object.keys(SEARCH_ENGINES) as SearchEngineKey[]).map((key) => {
             const engine = SEARCH_ENGINES[key];
@@ -43,74 +41,36 @@ export const SearchWeatherSection: React.FC = () => {
       </Box>
 
       <Box>
-        <Typography sx={{ fontWeight: 700 }} variant="subtitle2" gutterBottom>
-          Shortcut Link Opening Behavior
-        </Typography>
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.25 }}>
-          <PreviewOptionCard
-            selected={settings.openLinksNewTab}
-            onClick={() => updateSettings({ openLinksNewTab: true })}
-            sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}
-          >
-            <OpenInNewRoundedIcon fontSize="small" color="primary" />
-            <Box>
-              <Typography sx={{ fontWeight: 700 }} variant="body2">
-                Open in New Tab
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Keeps dashboard open
-              </Typography>
-            </Box>
-          </PreviewOptionCard>
-          <PreviewOptionCard
-            selected={!settings.openLinksNewTab}
-            onClick={() => updateSettings({ openLinksNewTab: false })}
-            sx={{ display: 'flex', alignItems: 'center', gap: 1.25 }}
-          >
-            <TabRoundedIcon fontSize="small" color="primary" />
-            <Box>
-              <Typography sx={{ fontWeight: 700 }} variant="body2">
-                Same Tab
-              </Typography>
-              <Typography variant="caption" color="text.secondary">
-                Navigate directly
-              </Typography>
-            </Box>
-          </PreviewOptionCard>
-        </Box>
+        <M3SectionTitle>Shortcut Link Opening Behavior</M3SectionTitle>
+        <ConnectedSegmentedRow<'new' | 'same'>
+          value={settings.openLinksNewTab ? 'new' : 'same'}
+          onChange={(val) => updateSettings({ openLinksNewTab: val === 'new' })}
+          options={[
+            { value: 'new', label: 'New Tab', sublabel: 'Keeps dashboard open', icon: <OpenInNewRoundedIcon fontSize="small" /> },
+            { value: 'same', label: 'Same Tab', sublabel: 'Navigate directly', icon: <TabRoundedIcon fontSize="small" /> }
+          ]}
+        />
       </Box>
 
       <Box>
-        <Typography sx={{ fontWeight: 700 }} variant="subtitle2" gutterBottom>
-          Weather Unit & Location
-        </Typography>
-        <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.25, mb: 1.5 }}>
-          <PreviewOptionCard
-            selected={settings.weatherUnit === 'c'}
-            onClick={() => updateSettings({ weatherUnit: 'c' })}
-            sx={{ textAlign: 'center' }}
-          >
-            <Typography sx={{ fontWeight: 700 }} variant="h6">
-              24°C
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              Celsius (Metric)
-            </Typography>
-          </PreviewOptionCard>
-          <PreviewOptionCard
-            selected={settings.weatherUnit === 'f'}
-            onClick={() => updateSettings({ weatherUnit: 'f' })}
-            sx={{ textAlign: 'center' }}
-          >
-            <Typography sx={{ fontWeight: 700 }} variant="h6">
-              75°F
-            </Typography>
-            <Typography variant="caption" color="text.secondary">
-              Fahrenheit (Imperial)
-            </Typography>
-          </PreviewOptionCard>
-        </Box>
-        <Button variant="outlined" startIcon={<LocationOnRoundedIcon />} onClick={() => setCityPickerOpen(true)}>
+        <M3SectionTitle>Weather Unit &amp; Location</M3SectionTitle>
+        <ConnectedSegmentedRow<'c' | 'f'>
+          value={settings.weatherUnit}
+          onChange={(weatherUnit) => updateSettings({ weatherUnit })}
+          options={[
+            { value: 'c', label: '24°C', sublabel: 'Celsius (Metric)' },
+            { value: 'f', label: '75°F', sublabel: 'Fahrenheit (Imperial)' }
+          ]}
+        />
+        <Button
+          startIcon={<LocationOnRoundedIcon />}
+          onClick={() => setCityPickerOpen(true)}
+          sx={(theme) => ({
+            mt: 1.5,
+            bgcolor: theme.md3.primaryContainer,
+            color: theme.md3.onPrimaryContainer
+          })}
+        >
           Change City ({weather?.city || 'Auto-detect'})
         </Button>
       </Box>

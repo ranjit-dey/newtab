@@ -5,7 +5,7 @@ import UploadFileRoundedIcon from '@mui/icons-material/UploadFileRounded';
 import { useApp } from '../../context/AppContext';
 import { useNotify } from '../../context/NotificationContext';
 import { SOLID_COLOR_PRESETS, WALLPAPER_PRESETS } from '../../types/app';
-import { PreviewOptionCard, ToggleSettingRow } from './SettingsShared';
+import { ConnectedSegmentedRow, M3SectionTitle, PreviewOptionCard, ToggleSettingRow } from './SettingsShared';
 
 const WALLPAPER_CATEGORIES = ['all', 'material', 'nature', 'space', 'urban', 'minimal', 'abstract'] as const;
 
@@ -69,32 +69,17 @@ export const WallpaperSection: React.FC = () => {
   };
 
   return (
-    <Stack spacing={2.5}>
-      <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 1.25 }}>
-        <PreviewOptionCard
-          selected={settings.bgType === 'wallpaper'}
-          onClick={() => updateSettings({ bgType: 'wallpaper' })}
-          sx={{ textAlign: 'center' }}
-        >
-          <Typography sx={{ fontWeight: 700 }} variant="body2">
-            Wallpaper Image
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            Presets or custom photo
-          </Typography>
-        </PreviewOptionCard>
-        <PreviewOptionCard
-          selected={settings.bgType === 'solid'}
-          onClick={() => updateSettings({ bgType: 'solid' })}
-          sx={{ textAlign: 'center' }}
-        >
-          <Typography sx={{ fontWeight: 700 }} variant="body2">
-            Solid / Minimal Tone
-          </Typography>
-          <Typography variant="caption" color="text.secondary">
-            Zero-distraction backdrop
-          </Typography>
-        </PreviewOptionCard>
+    <Stack spacing={3}>
+      <Box>
+        <M3SectionTitle>Backdrop Style</M3SectionTitle>
+        <ConnectedSegmentedRow<'wallpaper' | 'solid'>
+          value={settings.bgType}
+          onChange={(bgType) => updateSettings({ bgType })}
+          options={[
+            { value: 'wallpaper', label: 'Wallpaper Image', sublabel: 'Material You or photo' },
+            { value: 'solid', label: 'Solid Color', sublabel: 'Minimal tonal surface' }
+          ]}
+        />
       </Box>
 
       {settings.bgType === 'wallpaper' ? (
@@ -106,145 +91,164 @@ export const WallpaperSection: React.FC = () => {
             onChange={(checked) => updateSettings({ autoRotateWallpaper: checked })}
           />
 
-          <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap' }}>
-            {WALLPAPER_CATEGORIES.map((cat) => (
-              <Chip
-                key={cat}
-                label={cat.charAt(0).toUpperCase() + cat.slice(1)}
-                size="small"
-                color={wpCategory === cat ? 'primary' : 'default'}
-                onClick={() => setWpCategory(cat)}
-              />
-            ))}
-          </Stack>
+          <Box>
+            <M3SectionTitle>Gallery</M3SectionTitle>
+            <Stack direction="row" spacing={0.75} useFlexGap sx={{ flexWrap: 'wrap', mb: 1.5 }}>
+              {WALLPAPER_CATEGORIES.map((cat) => {
+                const selected = wpCategory === cat;
+                return (
+                  <Chip
+                    key={cat}
+                    label={cat.charAt(0).toUpperCase() + cat.slice(1)}
+                    size="small"
+                    onClick={() => setWpCategory(cat)}
+                    sx={(theme) => ({
+                      bgcolor: selected ? theme.md3.secondaryContainer : theme.md3.surfaceContainer,
+                      color: selected ? theme.md3.onSecondaryContainer : 'text.secondary'
+                    })}
+                  />
+                );
+              })}
+            </Stack>
 
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(126px, 1fr))', gap: 1.25 }}>
-            {filteredWallpapers.map(([key, wp]) => {
-              const selected = settings.theme === key;
-              const isGradient = wp.url.startsWith('linear-gradient');
-              return (
-                <Box
-                  key={key}
-                  onClick={() => updateSettings({ theme: key, bgType: 'wallpaper', customBgUrl: '' })}
-                  sx={{
-                    borderRadius: 2,
-                    overflow: 'hidden',
-                    border: '2px solid',
-                    borderColor: selected ? 'primary.main' : 'divider',
-                    cursor: 'pointer',
-                    position: 'relative',
-                    height: 76,
-                    bgcolor: 'background.default',
-                    backgroundImage: isGradient ? wp.url : `url(${wp.url})`,
-                    backgroundSize: 'cover',
-                    backgroundPosition: 'center'
-                  }}
-                >
+            <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(128px, 1fr))', gap: 1.25 }}>
+              {filteredWallpapers.map(([key, wp]) => {
+                const selected = settings.theme === key;
+                const isGradient = wp.url.startsWith('linear-gradient');
+                const isDynamic = wp.url === 'dynamic';
+                return (
                   <Box
-                    sx={{
-                      position: 'absolute',
-                      inset: 0,
-                      background: 'linear-gradient(to top, rgba(0,0,0,0.72), transparent 60%)',
-                      display: 'flex',
-                      alignItems: 'flex-end',
-                      justifyContent: 'space-between',
-                      p: 0.75
-                    }}
+                    key={key}
+                    onClick={() => updateSettings({ theme: key, bgType: 'wallpaper', customBgUrl: '' })}
+                    sx={(theme) => ({
+                      borderRadius: '20px',
+                      overflow: 'hidden',
+                      outline: selected ? '3px solid' : 'none',
+                      outlineColor: 'primary.main',
+                      cursor: 'pointer',
+                      position: 'relative',
+                      height: 80,
+                      bgcolor: 'background.default',
+                      backgroundImage: isDynamic
+                        ? `radial-gradient(circle at 75% 25%, ${theme.palette.primary.main}66 0%, transparent 58%), radial-gradient(circle at 22% 78%, ${theme.md3.tertiaryContainer} 0%, transparent 55%), linear-gradient(135deg, ${theme.palette.background.default} 0%, ${theme.md3.surfaceContainerHigh} 100%)`
+                        : isGradient
+                          ? wp.url
+                          : `url(${wp.url})`,
+                      backgroundSize: 'cover',
+                      backgroundPosition: 'center'
+                    })}
                   >
-                    <Typography sx={{ fontWeight: 600, fontSize: '0.68rem', color: '#fff' }} variant="caption" noWrap>
-                      {wp.name}
-                    </Typography>
-                    {selected && <CheckCircleRoundedIcon sx={{ fontSize: 15, color: 'primary.light' }} />}
+                    <Box
+                      sx={{
+                        position: 'absolute',
+                        inset: 0,
+                        background: 'linear-gradient(to top, rgba(0,0,0,0.72), transparent 60%)',
+                        display: 'flex',
+                        alignItems: 'flex-end',
+                        justifyContent: 'space-between',
+                        p: 1
+                      }}
+                    >
+                      <Typography sx={{ fontWeight: 600, fontSize: '0.68rem', color: '#fff' }} variant="caption" noWrap>
+                        {wp.name}
+                      </Typography>
+                      {selected && <CheckCircleRoundedIcon sx={{ fontSize: 16, color: 'primary.light' }} />}
+                    </Box>
                   </Box>
-                </Box>
-              );
-            })}
+                );
+              })}
+            </Box>
           </Box>
 
-          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ alignItems: 'center' }}>
-            <TextField
-              size="small"
-              fullWidth
-              placeholder="Paste custom wallpaper image URL (https://...)"
-              value={customUrlInput}
-              onChange={(e) => setCustomUrlInput(e.target.value)}
-            />
-            <Button
-              variant="outlined"
-              sx={{ flexShrink: 0 }}
-              onClick={() => {
-                const clean = customUrlInput.trim();
-                if (!clean) return;
-                updateSettings({ theme: 'custom', bgType: 'wallpaper', customBgUrl: clean });
-                notify({ title: 'Wallpaper Updated', message: 'Custom image URL applied.', type: 'success' });
-              }}
-            >
-              Apply URL
-            </Button>
-            <input
-              ref={bgFileInputRef}
-              type="file"
-              accept="image/*"
-              hidden
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file) handleUpload(file);
-                e.target.value = '';
-              }}
-            />
-            <Button
-              variant="contained"
-              startIcon={<UploadFileRoundedIcon />}
-              sx={{ flexShrink: 0 }}
-              onClick={() => bgFileInputRef.current?.click()}
-            >
-              Upload Photo
-            </Button>
-          </Stack>
+          <Box>
+            <M3SectionTitle>Custom Wallpaper</M3SectionTitle>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1} sx={{ alignItems: 'center' }}>
+              <TextField
+                size="small"
+                fullWidth
+                placeholder="Paste custom wallpaper image URL (https://...)"
+                value={customUrlInput}
+                onChange={(e) => setCustomUrlInput(e.target.value)}
+                sx={{ '& .MuiOutlinedInput-root': { borderRadius: '18px' } }}
+              />
+              <Button
+                sx={(theme) => ({
+                  flexShrink: 0,
+                  bgcolor: theme.md3.secondaryContainer,
+                  color: theme.md3.onSecondaryContainer
+                })}
+                onClick={() => {
+                  const clean = customUrlInput.trim();
+                  if (!clean) return;
+                  updateSettings({ theme: 'custom', bgType: 'wallpaper', customBgUrl: clean });
+                  notify({ title: 'Wallpaper Updated', message: 'Custom image URL applied.', type: 'success' });
+                }}
+              >
+                Apply URL
+              </Button>
+              <input
+                ref={bgFileInputRef}
+                type="file"
+                accept="image/*"
+                hidden
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) handleUpload(file);
+                  e.target.value = '';
+                }}
+              />
+              <Button
+                variant="contained"
+                startIcon={<UploadFileRoundedIcon />}
+                sx={{ flexShrink: 0 }}
+                onClick={() => bgFileInputRef.current?.click()}
+              >
+                Upload
+              </Button>
+            </Stack>
+          </Box>
 
-          <Stack spacing={1.5}>
-            <Box>
-              <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                <Typography sx={{ fontWeight: 600 }} variant="caption">
-                  Wallpaper Blur
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {settings.bgBlur}px
-                </Typography>
-              </Stack>
-              <Slider
-                size="small"
-                min={0}
-                max={24}
-                value={settings.bgBlur}
-                onChange={(_, v) => updateSettings({ bgBlur: Number(v) })}
-              />
-            </Box>
-            <Box>
-              <Stack direction="row" sx={{ justifyContent: 'space-between' }}>
-                <Typography sx={{ fontWeight: 600 }} variant="caption">
-                  Wallpaper Brightness
-                </Typography>
-                <Typography variant="caption" color="text.secondary">
-                  {settings.bgBrightness}%
-                </Typography>
-              </Stack>
-              <Slider
-                size="small"
-                min={35}
-                max={120}
-                value={settings.bgBrightness}
-                onChange={(_, v) => updateSettings({ bgBrightness: Number(v) })}
-              />
-            </Box>
-          </Stack>
+          <Box sx={(theme) => ({ p: 2.25, borderRadius: '22px', bgcolor: theme.md3.surfaceContainer })}>
+            <Stack spacing={2}>
+              <Box>
+                <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
+                  <Typography sx={{ fontWeight: 600 }} variant="body2">
+                    Wallpaper Blur
+                  </Typography>
+                  <Typography variant="body2" color="primary.main" sx={{ fontWeight: 700 }}>
+                    {settings.bgBlur}px
+                  </Typography>
+                </Stack>
+                <Slider
+                  min={0}
+                  max={24}
+                  value={settings.bgBlur}
+                  onChange={(_, v) => updateSettings({ bgBlur: Number(v) })}
+                />
+              </Box>
+              <Box>
+                <Stack direction="row" sx={{ justifyContent: 'space-between', mb: 0.5 }}>
+                  <Typography sx={{ fontWeight: 600 }} variant="body2">
+                    Wallpaper Brightness
+                  </Typography>
+                  <Typography variant="body2" color="primary.main" sx={{ fontWeight: 700 }}>
+                    {settings.bgBrightness}%
+                  </Typography>
+                </Stack>
+                <Slider
+                  min={35}
+                  max={120}
+                  value={settings.bgBrightness}
+                  onChange={(_, v) => updateSettings({ bgBrightness: Number(v) })}
+                />
+              </Box>
+            </Stack>
+          </Box>
         </>
       ) : (
         <Stack spacing={2}>
-          <Typography sx={{ fontWeight: 700 }} variant="subtitle2">
-            Solid Background Presets
-          </Typography>
-          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(120px, 1fr))', gap: 1 }}>
+          <M3SectionTitle>Solid Color Presets</M3SectionTitle>
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(128px, 1fr))', gap: 1 }}>
             {SOLID_COLOR_PRESETS.map((preset) => (
               <PreviewOptionCard
                 key={preset.hex}
@@ -270,7 +274,7 @@ export const WallpaperSection: React.FC = () => {
           </Box>
           <Stack direction="row" spacing={1.5} sx={{ alignItems: 'center' }}>
             <Typography sx={{ fontWeight: 600 }} variant="body2">
-              Custom Color:
+              Custom Hex:
             </Typography>
             <input
               type="color"

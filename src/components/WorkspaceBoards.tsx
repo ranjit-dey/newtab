@@ -1,12 +1,10 @@
 import React, { useState } from 'react';
 import {
-  Avatar,
   Box,
   Button,
   Card,
   Chip,
   IconButton,
-  Paper,
   Tooltip,
   Typography
 } from '@mui/material';
@@ -16,23 +14,7 @@ import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import CheckRoundedIcon from '@mui/icons-material/CheckRounded';
 import { useApp } from '../context/AppContext';
-import { SHORTCUT_SHAPE_STYLES, type ShortcutShape } from '../theme/tokens';
-
-function getFaviconCandidates(url: string): string[] {
-  const candidates: string[] = [];
-  try {
-    const parsed = new URL(url);
-    if (typeof chrome !== 'undefined' && chrome.runtime?.getURL) {
-      candidates.push(chrome.runtime.getURL(`_favicon/?pageUrl=${encodeURIComponent(url)}&size=64`));
-    }
-    candidates.push(`${parsed.origin}/favicon.ico`);
-    candidates.push(`https://www.google.com/s2/favicons?domain=${parsed.hostname}&sz=128`);
-    candidates.push(`https://icons.duckduckgo.com/ip3/${parsed.hostname}.ico`);
-  } catch {
-    // ignore
-  }
-  return candidates;
-}
+import { FaviconThumb } from './FaviconThumb';
 
 function getDomainLabel(url: string): string {
   try {
@@ -41,52 +23,6 @@ function getDomainLabel(url: string): string {
     return url;
   }
 }
-
-const FaviconThumb: React.FC<{ url: string; title: string; shape: ShortcutShape; compact: boolean }> = ({
-  url,
-  title,
-  shape,
-  compact
-}) => {
-  const [attempt, setAttempt] = useState(0);
-  const candidates = React.useMemo(() => getFaviconCandidates(url), [url]);
-  const shapeCfg = SHORTCUT_SHAPE_STYLES[shape] || SHORTCUT_SHAPE_STYLES.squircle;
-  const size = compact ? 30 : 38;
-
-  return (
-    <Box
-      sx={(theme) => ({
-        width: size,
-        height: size,
-        borderRadius: shapeCfg.borderRadius,
-        clipPath: shapeCfg.clipPath,
-        bgcolor: theme.md3.surfaceContainerHighest,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        flexShrink: 0,
-        overflow: 'hidden'
-      })}
-    >
-      {attempt < candidates.length ? (
-        <Box
-          component="img"
-          src={candidates[attempt]}
-          alt={title}
-          onError={() => setAttempt((a) => a + 1)}
-          onLoad={(e: React.SyntheticEvent<HTMLImageElement>) => {
-            if (e.currentTarget.naturalWidth <= 1) setAttempt((a) => a + 1);
-          }}
-          sx={{ width: compact ? 16 : 22, height: compact ? 16 : 22, objectFit: 'contain' }}
-        />
-      ) : (
-        <Avatar sx={{ width: size, height: size, fontSize: 13, fontWeight: 700, bgcolor: 'primary.main', color: 'primary.contrastText' }}>
-          {(title || '?')[0].toUpperCase()}
-        </Avatar>
-      )}
-    </Box>
-  );
-};
 
 export const WorkspaceBoards: React.FC = () => {
   const {
@@ -117,24 +53,25 @@ export const WorkspaceBoards: React.FC = () => {
   if (!activePage) return null;
 
   return (
-    <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2 }}>
-      {/* Material 3 Segmented Page Bar + Action Pills */}
+    <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2.25 }}>
+      {/* M3 Expressive Connected Page Selector + Action Pill */}
       <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.25 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
-          <Paper
-            sx={(theme) => ({
-              display: 'inline-flex',
-              alignItems: 'center',
-              p: 0.5,
-              gap: 0.4,
-              borderRadius: '999px',
-              bgcolor: theme.md3.surfaceContainerLow,
-              maxWidth: '100%',
-              overflowX: 'auto'
-            })}
-          >
-            {pages.map((p) => {
+          <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: '3px', maxWidth: '100%', overflowX: 'auto' }}>
+            {pages.map((p, idx) => {
               const selected = p.id === activePage.id;
+              const isFirst = idx === 0;
+              const isLast = idx === pages.length - 1;
+              const radius = selected
+                ? '999px'
+                : isFirst && isLast
+                  ? '999px'
+                  : isFirst
+                    ? '24px 8px 8px 24px'
+                    : isLast
+                      ? '8px 24px 24px 8px'
+                      : '8px';
+
               return (
                 <Box
                   key={p.id}
@@ -151,15 +88,15 @@ export const WorkspaceBoards: React.FC = () => {
                     display: 'inline-flex',
                     alignItems: 'center',
                     gap: 0.75,
-                    px: 1.75,
-                    py: 0.65,
-                    borderRadius: '999px',
+                    height: 40,
+                    px: 2,
+                    borderRadius: radius,
                     cursor: 'pointer',
                     userSelect: 'none',
-                    bgcolor: selected ? theme.md3.secondaryContainer : 'transparent',
+                    bgcolor: selected ? theme.md3.secondaryContainer : theme.md3.surfaceContainerLow,
                     color: selected ? theme.md3.onSecondaryContainer : 'text.secondary',
-                    fontWeight: selected ? 700 : 500,
-                    fontSize: '0.82rem',
+                    fontWeight: selected ? 700 : 600,
+                    fontSize: '0.84rem',
                     transition: 'all 0.18s cubic-bezier(0.2, 0, 0, 1)',
                     '&:hover': {
                       bgcolor: selected ? theme.md3.secondaryContainer : theme.md3.surfaceContainerHigh,
@@ -167,7 +104,7 @@ export const WorkspaceBoards: React.FC = () => {
                     }
                   })}
                 >
-                  {selected && <CheckRoundedIcon sx={{ fontSize: 14 }} />}
+                  {selected && <CheckRoundedIcon sx={{ fontSize: 15 }} />}
                   <span>{p.name}</span>
                   {pages.length > 1 && (
                     <CloseRoundedIcon
@@ -188,7 +125,7 @@ export const WorkspaceBoards: React.FC = () => {
                 </Box>
               );
             })}
-          </Paper>
+          </Box>
 
           <Button
             size="small"
@@ -202,10 +139,9 @@ export const WorkspaceBoards: React.FC = () => {
               })
             }
             sx={(theme) => ({
-              height: 36,
+              height: 40,
               bgcolor: theme.md3.surfaceContainerLow,
               color: 'text.primary',
-              border: `1px solid ${theme.md3.outlineVariant}`,
               '&:hover': { bgcolor: theme.md3.surfaceContainerHigh }
             })}
           >
@@ -225,22 +161,23 @@ export const WorkspaceBoards: React.FC = () => {
             })
           }
           sx={(theme) => ({
-            height: 36,
+            height: 40,
+            px: 2.25,
             bgcolor: theme.md3.primaryContainer,
             color: theme.md3.onPrimaryContainer,
-            '&:hover': { opacity: 0.9 }
+            '&:hover': { opacity: 0.92 }
           })}
         >
           New Board
         </Button>
       </Box>
 
-      {/* Expressive Pixel Bento Boards Grid */}
+      {/* M3 Tonal Cards Grid */}
       <Box
         sx={{
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))',
-          gap: 2,
+          gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))',
+          gap: 2.25,
           width: '100%'
         }}
       >
@@ -261,17 +198,18 @@ export const WorkspaceBoards: React.FC = () => {
               }
             }}
             sx={{
-              p: 2,
+              p: 2.25,
               borderRadius: '28px',
               display: 'flex',
               flexDirection: 'column',
               gap: 1.5,
-              borderColor: dragOverBoardId === board.id ? 'primary.main' : undefined
+              outline: dragOverBoardId === board.id ? '2px solid' : 'none',
+              outlineColor: 'primary.main'
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 1, px: 0.5 }}>
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, minWidth: 0 }}>
-                <Typography sx={{ fontWeight: 700 }} variant="subtitle2" noWrap>
+                <Typography sx={{ fontWeight: 700, fontSize: '0.95rem' }} variant="subtitle2" noWrap>
                   {board.title}
                 </Typography>
                 <Chip
@@ -355,8 +293,8 @@ export const WorkspaceBoards: React.FC = () => {
                     display: 'flex',
                     alignItems: 'center',
                     gap: 1.5,
-                    px: compactMode ? 1.15 : 1.5,
-                    py: compactMode ? 0.65 : 1,
+                    px: compactMode ? 1.25 : 1.5,
+                    py: compactMode ? 0.65 : 1.05,
                     borderRadius: '18px',
                     textDecoration: 'none',
                     color: 'text.primary',
@@ -376,7 +314,7 @@ export const WorkspaceBoards: React.FC = () => {
                     compact={compactMode}
                   />
                   <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography sx={{ fontWeight: 600, display: 'block', fontSize: '0.84rem' }} variant="caption" noWrap>
+                    <Typography sx={{ fontWeight: 600, display: 'block', fontSize: '0.85rem' }} variant="caption" noWrap>
                       {link.title}
                     </Typography>
                     {!compactMode && (

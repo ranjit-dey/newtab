@@ -3,6 +3,7 @@ import {
   Box,
   Chip,
   Dialog,
+  IconButton,
   InputBase,
   List,
   ListItemButton,
@@ -11,6 +12,7 @@ import {
   Typography
 } from '@mui/material';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import TimerRoundedIcon from '@mui/icons-material/TimerRounded';
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
@@ -34,7 +36,6 @@ interface PaletteActionItem {
   label: string;
   category: string;
   icon: React.ReactNode;
-  shortcut?: string;
   run: () => void;
 }
 
@@ -119,36 +120,36 @@ export const CommandPaletteDialog: React.FC = () => {
       },
       {
         id: 'nexus-pulse',
-        label: 'Open Nexus: Pulse (Local Peers & Chat)',
-        category: 'Nexus',
+        label: 'Open Pulse (Local Peers & Chat)',
+        category: 'Sidebar',
         icon: <PeopleAltRoundedIcon fontSize="small" />,
         run: closeAnd(() => setActiveNexusTab('pulse'))
       },
       {
         id: 'nexus-focus',
-        label: 'Open Nexus: Focus Timer',
-        category: 'Nexus',
+        label: 'Open Focus Timer',
+        category: 'Sidebar',
         icon: <TimerRoundedIcon fontSize="small" />,
         run: closeAnd(() => setActiveNexusTab('focus'))
       },
       {
         id: 'nexus-todos',
-        label: 'Open Nexus: Tasks & Habits',
-        category: 'Nexus',
+        label: 'Open Tasks & Habits',
+        category: 'Sidebar',
         icon: <CheckCircleOutlineRoundedIcon fontSize="small" />,
         run: closeAnd(() => setActiveNexusTab('todos'))
       },
       {
         id: 'nexus-notes',
-        label: 'Open Nexus: Quick Notes',
-        category: 'Nexus',
+        label: 'Open Quick Notes',
+        category: 'Sidebar',
         icon: <EditNoteRoundedIcon fontSize="small" />,
         run: closeAnd(() => setActiveNexusTab('notes'))
       },
       {
         id: 'nexus-sounds',
-        label: 'Open Nexus: Ambient Soundscapes',
-        category: 'Nexus',
+        label: 'Open Ambient Soundscapes',
+        category: 'Sidebar',
         icon: <MusicNoteRoundedIcon fontSize="small" />,
         run: closeAnd(() => setActiveNexusTab('sounds'))
       }
@@ -262,31 +263,37 @@ export const CommandPaletteDialog: React.FC = () => {
       onClose={() => setPaletteOpen(false)}
       maxWidth="sm"
       fullWidth
-      slotProps={{ paper: {
-        sx: {
-          borderRadius: 3,
-          overflow: 'hidden',
-          mt: '10vh',
-          verticalAlign: 'top'
+      slotProps={{
+        paper: {
+          sx: (theme) => ({
+            borderRadius: '28px',
+            overflow: 'hidden',
+            mt: '8vh',
+            verticalAlign: 'top',
+            bgcolor: theme.md3.surfaceContainerLow,
+            border: 'none',
+            p: 1.5
+          })
         }
-      } }}
+      }}
     >
+      {/* M3 SearchBar Header inside SearchView */}
       <Box
-        sx={{
+        sx={(theme) => ({
           display: 'flex',
           alignItems: 'center',
+          height: 54,
           px: 2,
-          py: 1.25,
           gap: 1.5,
-          borderBottom: '1px solid',
-          borderColor: 'divider'
-        }}
+          borderRadius: '999px',
+          bgcolor: theme.md3.surfaceContainerHigh
+        })}
       >
-        <SearchRoundedIcon color="action" />
+        <SearchRoundedIcon color="primary" fontSize="small" />
         <InputBase
           inputRef={inputRef}
           fullWidth
-          placeholder="Type a command, switch pages, play audio, or jump to bookmark..."
+          placeholder="Search commands, pages, bookmarks, or actions..."
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
@@ -303,10 +310,17 @@ export const CommandPaletteDialog: React.FC = () => {
           }}
           sx={{ fontSize: '0.95rem' }}
         />
-        <Chip label="ESC" size="small" sx={{ height: 22, fontSize: '0.68rem', fontWeight: 700 }} />
+        <IconButton
+          size="small"
+          onClick={() => (query ? setQuery('') : setPaletteOpen(false))}
+          sx={(theme) => ({ bgcolor: theme.md3.surfaceContainerHighest })}
+        >
+          <CloseRoundedIcon fontSize="small" />
+        </IconButton>
       </Box>
 
-      <List sx={{ maxHeight: 360, overflowY: 'auto', p: 1 }}>
+      {/* M3 SearchView Results List */}
+      <List sx={{ maxHeight: 370, overflowY: 'auto', pt: 1.25, px: 0.25, pb: 0.25 }}>
         {filtered.length === 0 ? (
           <Box sx={{ py: 4, textAlign: 'center' }}>
             <Typography variant="body2" color="text.secondary">
@@ -314,31 +328,51 @@ export const CommandPaletteDialog: React.FC = () => {
             </Typography>
           </Box>
         ) : (
-          filtered.map((item, idx) => (
-            <ListItemButton
-              key={item.id}
-              selected={idx === selectedIdx}
-              onClick={item.run}
-              onMouseEnter={() => setSelectedIdx(idx)}
-              sx={{
-                borderRadius: 2,
-                py: 0.9,
-                mb: 0.25
-              }}
-            >
-              <ListItemIcon sx={{ minWidth: 34 }}>{item.icon}</ListItemIcon>
-              <ListItemText
-                primary={item.label}
-                slotProps={{ primary: { sx: { fontSize: '0.88rem', fontWeight: 500 } } }}
-              />
-              <Chip
-                label={item.category}
-                size="small"
-                variant="outlined"
-                sx={{ height: 20, fontSize: '0.68rem', ml: 1 }}
-              />
-            </ListItemButton>
-          ))
+          filtered.map((item, idx) => {
+            const selected = idx === selectedIdx;
+            return (
+              <ListItemButton
+                key={item.id}
+                selected={selected}
+                onClick={item.run}
+                onMouseEnter={() => setSelectedIdx(idx)}
+                sx={(theme) => ({
+                  borderRadius: '999px',
+                  py: 1,
+                  px: 2,
+                  mb: 0.5,
+                  color: selected ? theme.md3.onSecondaryContainer : 'text.primary',
+                  bgcolor: selected ? `${theme.md3.secondaryContainer} !important` : 'transparent',
+                  '&:hover': {
+                    bgcolor: selected
+                      ? `${theme.md3.secondaryContainer} !important`
+                      : theme.md3.surfaceContainerHigh
+                  }
+                })}
+              >
+                <ListItemIcon sx={{ minWidth: 36, color: 'inherit' }}>{item.icon}</ListItemIcon>
+                <ListItemText
+                  primary={item.label}
+                  slotProps={{
+                    primary: {
+                      sx: { fontSize: '0.88rem', fontWeight: selected ? 700 : 500 }
+                    }
+                  }}
+                />
+                <Chip
+                  label={item.category}
+                  size="small"
+                  sx={(theme) => ({
+                    height: 22,
+                    fontSize: '0.68rem',
+                    ml: 1,
+                    bgcolor: selected ? theme.md3.primaryContainer : theme.md3.surfaceContainerHigh,
+                    color: selected ? theme.md3.onPrimaryContainer : 'text.secondary'
+                  })}
+                />
+              </ListItemButton>
+            );
+          })
         )}
       </List>
     </Dialog>
