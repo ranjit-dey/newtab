@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="m1" cx="76%" cy="22%" r="68%"><stop offset="0%" stop-color="#9ad4b0" stop-opacity="0.42"/><stop offset="55%" stop-color="#175135" stop-opacity="0.28"/><stop offset="100%" stop-color="#0d1610" stop-opacity="0"/></radialGradient>
+     <radialGradient id="m2" cx="25%" cy="80%" r="55%"><stop offset="0%" stop-color="#a4cddb" stop-opacity="0.30"/><stop offset="100%" stop-color="#0d1610" stop-opacity="0"/></radialGradient>
+     <linearGradient id="mwave" x1="0%" y1="100%" x2="100%" y2="0%"><stop offset="0%" stop-color="#2f6a4b" stop-opacity="0.26"/><stop offset="100%" stop-color="#b5f1cb" stop-opacity="0.22"/></linearGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="#0d1610"/>
+  <rect width="3840" height="2160" fill="url(#m1)"/>
+     <rect width="3840" height="2160" fill="url(#m2)"/>
+     <path d="M0,1740 C860,1320 1420,1880 2320,1340 C3060,895 3440,1220 3840,860 L3840,2160 L0,2160 Z" fill="url(#mwave)"/>
+     <path d="M2350,520 C2720,180 3320,320 3420,760 C3520,1200 2960,1480 2560,1240 C2160,1000 1980,860 2350,520 Z" fill="#b5f1cb" fill-opacity="0.13"/>
+     <circle cx="880" cy="640" r="420" fill="#a4cddb" fill-opacity="0.09"/>
+</svg>

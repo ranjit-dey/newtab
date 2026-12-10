@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="t1" cx="72%" cy="24%" r="65%"><stop offset="0%" stop-color="#ffb87d" stop-opacity="0.45"/><stop offset="56%" stop-color="#6d3902" stop-opacity="0.28"/><stop offset="100%" stop-color="#18100c" stop-opacity="0"/></radialGradient>
+     <linearGradient id="td1" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffdcbe" stop-opacity="0.24"/><stop offset="100%" stop-color="#8e4f17" stop-opacity="0.12"/></linearGradient>
+     <linearGradient id="td2" x1="100%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#c4cb97" stop-opacity="0.22"/><stop offset="100%" stop-color="#5a422f" stop-opacity="0.08"/></linearGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="#18100c"/>
+  <rect width="3840" height="2160" fill="url(#t1)"/>
+     <path d="M0,1260 C960,840 1980,1640 3840,980 L3840,2160 L0,2160 Z" fill="url(#td1)"/>
+     <path d="M0,1640 C1240,1180 2420,1940 3840,1420 L3840,2160 L0,2160 Z" fill="url(#td2)"/>
+     <circle cx="2820" cy="640" r="420" fill="#ffdcbe" fill-opacity="0.14"/>
+</svg>

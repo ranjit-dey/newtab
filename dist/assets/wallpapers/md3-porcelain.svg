@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="p1" cx="75%" cy="20%" r="65%"><stop offset="0%" stop-color="#9ec5ff" stop-opacity="0.62"/><stop offset="58%" stop-color="#d9e2ff" stop-opacity="0.35"/><stop offset="100%" stop-color="#edf2fb" stop-opacity="0"/></radialGradient>
+     <radialGradient id="p2" cx="20%" cy="80%" r="62%"><stop offset="0%" stop-color="#f1dbf5" stop-opacity="0.72"/><stop offset="100%" stop-color="#edf2fb" stop-opacity="0"/></radialGradient>
+     <linearGradient id="pw" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#ffffff" stop-opacity="0.68"/><stop offset="100%" stop-color="#b2f1c9" stop-opacity="0.34"/></linearGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="#edf2fb"/>
+  <rect width="3840" height="2160" fill="url(#p1)"/>
+     <rect width="3840" height="2160" fill="url(#p2)"/>
+     <path d="M-200,1480 C940,980 1840,1860 4040,1040 L4040,2240 L-200,2240 Z" fill="url(#pw)"/>
+     <circle cx="2980" cy="640" r="520" fill="#ffffff" fill-opacity="0.45"/>
+     <circle cx="960" cy="520" r="380" fill="#d9e2ff" fill-opacity="0.48"/>
+</svg>

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="l1" cx="30%" cy="28%" r="62%"><stop offset="0%" stop-color="#d0bcff" stop-opacity="0.44"/><stop offset="58%" stop-color="#4f378b" stop-opacity="0.25"/><stop offset="100%" stop-color="#141021" stop-opacity="0"/></radialGradient>
+     <radialGradient id="l2" cx="78%" cy="74%" r="60%"><stop offset="0%" stop-color="#efb8c8" stop-opacity="0.34"/><stop offset="100%" stop-color="#141021" stop-opacity="0"/></radialGradient>
+     <linearGradient id="lf" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#eaddff" stop-opacity="0.28"/><stop offset="100%" stop-color="#6750a4" stop-opacity="0.06"/></linearGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="#141021"/>
+  <rect width="3840" height="2160" fill="url(#l1)"/>
+     <rect width="3840" height="2160" fill="url(#l2)"/>
+     <ellipse cx="1920" cy="1120" rx="1380" ry="620" transform="rotate(-18 1920 1120)" fill="url(#lf)"/>
+     <ellipse cx="2160" cy="1280" rx="1120" ry="480" transform="rotate(14 2160 1280)" fill="#d0bcff" fill-opacity="0.11"/>
+</svg>

@@ -1,0 +1,206 @@
+import React, { useEffect, useState } from 'react';
+import { Box, Container } from '@mui/material';
+import { useApp } from './context/AppContext';
+import { useNotify } from './context/NotificationContext';
+import { WALLPAPER_PRESETS } from './types/app';
+import { TopBar } from './components/TopBar';
+import { HeroStage } from './components/HeroStage';
+import { WorkspaceBoards } from './components/WorkspaceBoards';
+import { QuoteFooter } from './components/QuoteFooter';
+import { NexusPanel } from './components/nexus/NexusPanel';
+import { SettingsDialog } from './components/SettingsDialog';
+import { CommandPaletteDialog } from './components/CommandPaletteDialog';
+import { AddLinkDialog, CityPickerDialog, PromptConfirmDialog } from './components/Modals';
+
+const FALLBACK_WALLPAPER = 'assets/wallpapers/md3-bloom.svg';
+
+export const App: React.FC = () => {
+  const { settings, resolvedMode, deckOpen, setPaletteOpen, setActiveNexusTab } = useApp();
+  const { notify } = useNotify();
+
+  const targetBgRaw =
+    settings.bgType === 'wallpaper'
+      ? settings.theme === 'custom' && settings.customBgUrl
+        ? settings.customBgUrl
+        : WALLPAPER_PRESETS[settings.theme]?.url || FALLBACK_WALLPAPER
+      : '';
+
+  const [resolvedBgUrl, setResolvedBgUrl] = useState<string>(targetBgRaw || FALLBACK_WALLPAPER);
+
+  useEffect(() => {
+    if (settings.bgType !== 'wallpaper') return;
+    if (!targetBgRaw) {
+      setResolvedBgUrl(FALLBACK_WALLPAPER);
+      return;
+    }
+    if (targetBgRaw.startsWith('linear-gradient') || targetBgRaw.startsWith('data:')) {
+      setResolvedBgUrl(targetBgRaw);
+      return;
+    }
+    let cancelled = false;
+    const probe = new Image();
+    probe.onload = () => {
+      if (!cancelled) setResolvedBgUrl(targetBgRaw);
+    };
+    probe.onerror = () => {
+      if (!cancelled) setResolvedBgUrl(FALLBACK_WALLPAPER);
+    };
+    probe.src = targetBgRaw;
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.bgType, targetBgRaw]);
+
+  // 20-20-20 Eye-Care Reminder
+  useEffect(() => {
+    if (!settings.enableEyeCare) return;
+    const intervalMs = 20 * 60 * 1000;
+    const id = window.setInterval(() => {
+      notify({
+        title: 'Eye-Care Rest (20-20-20)',
+        message: 'Look at something 20 feet away for 20 seconds to relax eye strain.',
+        type: 'info'
+      });
+    }, intervalMs);
+    return () => window.clearInterval(id);
+  }, [settings.enableEyeCare, notify]);
+
+  // Global Keyboard Shortcuts
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setPaletteOpen(true);
+        return;
+      }
+
+      const activeEl = document.activeElement;
+      const isEditing =
+        activeEl &&
+        (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeEl.tagName) ||
+          (activeEl as HTMLElement).isContentEditable);
+      if (isEditing || e.metaKey || e.ctrlKey || e.altKey) return;
+
+      const key = e.key.toLowerCase();
+      if (key === 't' && settings.showLocalFriend) {
+        e.preventDefault();
+        setActiveNexusTab('focus');
+      } else if (key === 'n' && settings.showLocalFriend) {
+        e.preventDefault();
+        setActiveNexusTab('notes');
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [setPaletteOpen, setActiveNexusTab, settings.showLocalFriend]);
+
+  const isGradient = settings.bgType === 'wallpaper' && resolvedBgUrl.startsWith('linear-gradient');
+
+  return (
+    <Box
+      sx={{
+        minHeight: '100vh',
+        position: 'relative',
+        display: 'flex',
+        flexDirection: 'column',
+        overflowX: 'hidden'
+      }}
+    >
+      {/* Background Layer */}
+      <Box
+        id="bg-layer"
+        sx={{
+          position: 'fixed',
+          inset: 0,
+          zIndex: 0,
+          pointerEvents: 'none',
+          backgroundColor: settings.bgType === 'solid' ? settings.customColor : 'background.default',
+          backgroundImage:
+            settings.bgType === 'solid'
+              ? 'none'
+              : isGradient
+                ? resolvedBgUrl
+                : `url("${resolvedBgUrl}")`,
+          backgroundSize: 'cover',
+          backgroundPosition: 'center',
+          backgroundRepeat: 'no-repeat',
+          filter:
+            settings.bgType === 'wallpaper'
+              ? `blur(${settings.bgBlur}px) brightness(${settings.bgBrightness / 100})`
+              : 'none',
+          transform: settings.bgType === 'wallpaper' && settings.bgBlur > 0 ? 'scale(1.04)' : 'none',
+          transition: 'filter 0.25s ease, background-color 0.25s ease'
+        }}
+      />
+
+      {/* Subtle Pixel Contrast Scrim */}
+      {settings.bgType === 'wallpaper' && (
+        <Box
+          sx={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: 'none',
+            background:
+              resolvedMode === 'dark'
+                ? 'radial-gradient(circle at 50% 28%, rgba(16,12,20,0.08), rgba(10,8,14,0.34))'
+                : 'radial-gradient(circle at 50% 28%, rgba(255,255,255,0.04), rgba(255,255,255,0.16))'
+          }}
+        />
+      )}
+
+      {/* Main Chrome */}
+      <Box sx={{ position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', minHeight: '100vh' }}>
+        <TopBar />
+
+        <Container
+          maxWidth={false}
+          sx={{
+            flex: 1,
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            px: { xs: 2, sm: 3, md: 4 },
+            py: { xs: 2, md: 3 },
+            pr: { md: settings.showLocalFriend && deckOpen ? '428px' : 4 },
+            transition: 'padding-right 0.28s cubic-bezier(0.2, 0, 0, 1)'
+          }}
+        >
+          <Box
+            sx={{
+              width: '100%',
+              maxWidth: 920,
+              mx: 'auto',
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'center',
+              gap: 3.5
+            }}
+          >
+            <HeroStage />
+            <WorkspaceBoards />
+          </Box>
+
+          {/* Compact viewports render Nexus below boards */}
+          <Box sx={{ display: { xs: 'block', md: 'none' }, mt: 3 }}>
+            <NexusPanel />
+          </Box>
+        </Container>
+
+        {/* Desktop Pixel Side Sheet */}
+        <Box sx={{ display: { xs: 'none', md: 'block' } }}>
+          <NexusPanel />
+        </Box>
+
+        <QuoteFooter />
+      </Box>
+
+      {/* Modals */}
+      <SettingsDialog />
+      <CommandPaletteDialog />
+      <AddLinkDialog />
+      <CityPickerDialog />
+      <PromptConfirmDialog />
+    </Box>
+  );
+};

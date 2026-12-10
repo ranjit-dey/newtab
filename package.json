@@ -1,0 +1,40 @@
+{
+  "name": "newtab",
+  "version": "1.0.0",
+  "description": "A clean, modern, and human-crafted new tab extension built with authentic frosted glassmorphism, responsive design, native Web APIs (Manifest V3 compatible with Chrome, Brave, Edge, Arc, and Opera), and a built-in **Pulse** peer collaboration network.",
+  "main": "index.js",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "typecheck": "tsc --noEmit",
+    "preview": "vite preview"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ranjit-dey/newtab.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ranjit-dey/newtab/issues"
+  },
+  "homepage": "https://github.com/ranjit-dey/newtab#readme",
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.1",
+    "@mui/icons-material": "^9.6.0",
+    "@mui/material": "^9.6.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.3.10",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

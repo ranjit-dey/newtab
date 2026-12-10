@@ -2,9 +2,9 @@
   "manifest_version": 3,
   "name": "New Tab",
   "version": "2.1.0",
-  "description": "Minimal, serene, and productive new tab with macOS liquid glass aesthetic and Pulse peer collaboration.",
+  "description": "Minimal, serene, and productive Material You new tab with LumiList boards and Pulse peer collaboration.",
   "chrome_url_overrides": {
-    "newtab": "newtab.html"
+    "newtab": "dist/index.html"
   },
   "permissions": [
     "storage",

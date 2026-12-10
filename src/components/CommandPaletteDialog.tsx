@@ -1,0 +1,346 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Box,
+  Chip,
+  Dialog,
+  InputBase,
+  List,
+  ListItemButton,
+  ListItemIcon,
+  ListItemText,
+  Typography
+} from '@mui/material';
+import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
+import TimerRoundedIcon from '@mui/icons-material/TimerRounded';
+import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
+import EditNoteRoundedIcon from '@mui/icons-material/EditNoteRounded';
+import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded';
+import MusicNoteRoundedIcon from '@mui/icons-material/MusicNoteRounded';
+import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
+import ViewAgendaRoundedIcon from '@mui/icons-material/ViewAgendaRounded';
+import AddLinkRoundedIcon from '@mui/icons-material/AddLinkRounded';
+import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
+import LayersRoundedIcon from '@mui/icons-material/LayersRounded';
+import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
+import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
+import { useApp } from '../context/AppContext';
+import { useNotify } from '../context/NotificationContext';
+import { SEARCH_ENGINES } from '../types/app';
+import { soundscapeEngine, type SoundTrackType } from '../services/soundscapes';
+
+interface PaletteActionItem {
+  id: string;
+  label: string;
+  category: string;
+  icon: React.ReactNode;
+  shortcut?: string;
+  run: () => void;
+}
+
+export const CommandPaletteDialog: React.FC = () => {
+  const {
+    paletteOpen,
+    setPaletteOpen,
+    settings,
+    updateSettings,
+    resolvedMode,
+    pages,
+    setActivePageId,
+    setActiveNexusTab,
+    openSettingsTab,
+    openAddLinkModal,
+    setCityPickerOpen,
+    togglePrivacyBlur,
+    toggleCompactMode
+  } = useApp();
+  const { notify } = useNotify();
+
+  const [query, setQuery] = useState('');
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (paletteOpen) {
+      setQuery('');
+      setSelectedIdx(0);
+      window.setTimeout(() => inputRef.current?.focus(), 40);
+    }
+  }, [paletteOpen]);
+
+  const actions = useMemo<PaletteActionItem[]>(() => {
+    const closeAnd = (fn: () => void) => () => {
+      setPaletteOpen(false);
+      fn();
+    };
+
+    const base: PaletteActionItem[] = [
+      {
+        id: 'add-link',
+        label: 'Add Quick Shortcut Link',
+        category: 'Workspace',
+        icon: <AddLinkRoundedIcon fontSize="small" />,
+        run: closeAnd(() => openAddLinkModal())
+      },
+      {
+        id: 'toggle-privacy',
+        label: 'Toggle Privacy Mask Blur',
+        category: 'Workspace',
+        icon: <VisibilityOffRoundedIcon fontSize="small" />,
+        run: closeAnd(togglePrivacyBlur)
+      },
+      {
+        id: 'toggle-compact',
+        label: 'Toggle Compact Board Density',
+        category: 'Workspace',
+        icon: <ViewAgendaRoundedIcon fontSize="small" />,
+        run: closeAnd(toggleCompactMode)
+      },
+      {
+        id: 'toggle-theme-mode',
+        label: `Switch to ${resolvedMode === 'dark' ? 'Light' : 'Dark'} Mode`,
+        category: 'Appearance',
+        icon: <DarkModeRoundedIcon fontSize="small" />,
+        run: closeAnd(() => updateSettings({ themeMode: resolvedMode === 'dark' ? 'light' : 'dark' }))
+      },
+      {
+        id: 'open-settings',
+        label: 'Open Workspace Settings',
+        category: 'Settings',
+        icon: <SettingsRoundedIcon fontSize="small" />,
+        run: closeAnd(() => openSettingsTab(0))
+      },
+      {
+        id: 'city-picker',
+        label: 'Change Weather Location',
+        category: 'Weather',
+        icon: <LocationOnRoundedIcon fontSize="small" />,
+        run: closeAnd(() => setCityPickerOpen(true))
+      },
+      {
+        id: 'nexus-pulse',
+        label: 'Open Nexus: Pulse (Local Peers & Chat)',
+        category: 'Nexus',
+        icon: <PeopleAltRoundedIcon fontSize="small" />,
+        run: closeAnd(() => setActiveNexusTab('pulse'))
+      },
+      {
+        id: 'nexus-focus',
+        label: 'Open Nexus: Focus Timer',
+        category: 'Nexus',
+        icon: <TimerRoundedIcon fontSize="small" />,
+        run: closeAnd(() => setActiveNexusTab('focus'))
+      },
+      {
+        id: 'nexus-todos',
+        label: 'Open Nexus: Tasks & Habits',
+        category: 'Nexus',
+        icon: <CheckCircleOutlineRoundedIcon fontSize="small" />,
+        run: closeAnd(() => setActiveNexusTab('todos'))
+      },
+      {
+        id: 'nexus-notes',
+        label: 'Open Nexus: Quick Notes',
+        category: 'Nexus',
+        icon: <EditNoteRoundedIcon fontSize="small" />,
+        run: closeAnd(() => setActiveNexusTab('notes'))
+      },
+      {
+        id: 'nexus-sounds',
+        label: 'Open Nexus: Ambient Soundscapes',
+        category: 'Nexus',
+        icon: <MusicNoteRoundedIcon fontSize="small" />,
+        run: closeAnd(() => setActiveNexusTab('sounds'))
+      }
+    ];
+
+    const sounds: { track: SoundTrackType; label: string }[] = [
+      { track: 'rain', label: 'Play Ambient: Gentle Rain' },
+      { track: 'waves', label: 'Play Ambient: Ocean Waves' },
+      { track: 'campfire', label: 'Play Ambient: Campfire' },
+      { track: 'noise', label: 'Play Ambient: Deep Focus Brown Noise' }
+    ];
+    sounds.forEach((s) => {
+      base.push({
+        id: `sound-${s.track}`,
+        label: s.label,
+        category: 'Audio',
+        icon: <MusicNoteRoundedIcon fontSize="small" />,
+        run: closeAnd(() => {
+          soundscapeEngine.play(s.track);
+          notify({ title: 'Soundscape Active', message: s.label.replace('Play Ambient: ', ''), type: 'info' });
+        })
+      });
+    });
+
+    base.push({
+      id: 'sound-stop',
+      label: 'Mute / Stop Ambient Sound',
+      category: 'Audio',
+      icon: <MusicNoteRoundedIcon fontSize="small" />,
+      run: closeAnd(() => {
+        soundscapeEngine.stop();
+        notify({ title: 'Audio Stopped', message: 'Ambient soundscape paused.', type: 'info' });
+      })
+    });
+
+    pages.forEach((page) => {
+      base.push({
+        id: `page-${page.id}`,
+        label: `Switch Page: ${page.name}`,
+        category: 'Pages',
+        icon: <LayersRoundedIcon fontSize="small" />,
+        run: closeAnd(() => setActivePageId(page.id))
+      });
+      page.boards.forEach((board) => {
+        board.links.forEach((link) => {
+          base.push({
+            id: `link-${link.id}`,
+            label: `${link.title} (${board.title})`,
+            category: 'Bookmarks',
+            icon: <LinkRoundedIcon fontSize="small" />,
+            run: closeAnd(() => {
+              if (settings.openLinksNewTab) {
+                window.open(link.url, '_blank', 'noopener,noreferrer');
+              } else {
+                window.location.href = link.url;
+              }
+            })
+          });
+        });
+      });
+    });
+
+    return base;
+  }, [
+    notify,
+    openAddLinkModal,
+    openSettingsTab,
+    pages,
+    resolvedMode,
+    setActiveNexusTab,
+    setActivePageId,
+    setCityPickerOpen,
+    setPaletteOpen,
+    settings.openLinksNewTab,
+    toggleCompactMode,
+    togglePrivacyBlur,
+    updateSettings
+  ]);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const list = q
+      ? actions.filter(
+          (a) => a.label.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)
+        )
+      : actions.slice(0, 14);
+
+    if (q) {
+      const engine = SEARCH_ENGINES[settings.searchEngine] || SEARCH_ENGINES.google;
+      list.push({
+        id: 'web-search',
+        label: `Search ${engine.name} for "${query.trim()}"`,
+        category: 'Web',
+        icon: <SearchRoundedIcon fontSize="small" />,
+        run: () => {
+          setPaletteOpen(false);
+          window.location.href = engine.url + encodeURIComponent(query.trim());
+        }
+      });
+    }
+    return list.slice(0, 16);
+  }, [actions, query, setPaletteOpen, settings.searchEngine]);
+
+  useEffect(() => {
+    setSelectedIdx(0);
+  }, [query]);
+
+  return (
+    <Dialog
+      open={paletteOpen}
+      onClose={() => setPaletteOpen(false)}
+      maxWidth="sm"
+      fullWidth
+      slotProps={{ paper: {
+        sx: {
+          borderRadius: 3,
+          overflow: 'hidden',
+          mt: '10vh',
+          verticalAlign: 'top'
+        }
+      } }}
+    >
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          px: 2,
+          py: 1.25,
+          gap: 1.5,
+          borderBottom: '1px solid',
+          borderColor: 'divider'
+        }}
+      >
+        <SearchRoundedIcon color="action" />
+        <InputBase
+          inputRef={inputRef}
+          fullWidth
+          placeholder="Type a command, switch pages, play audio, or jump to bookmark..."
+          value={query}
+          onChange={(e) => setQuery(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'ArrowDown' && filtered.length > 0) {
+              e.preventDefault();
+              setSelectedIdx((i) => (i + 1) % filtered.length);
+            } else if (e.key === 'ArrowUp' && filtered.length > 0) {
+              e.preventDefault();
+              setSelectedIdx((i) => (i - 1 + filtered.length) % filtered.length);
+            } else if (e.key === 'Enter' && filtered[selectedIdx]) {
+              e.preventDefault();
+              filtered[selectedIdx].run();
+            }
+          }}
+          sx={{ fontSize: '0.95rem' }}
+        />
+        <Chip label="ESC" size="small" sx={{ height: 22, fontSize: '0.68rem', fontWeight: 700 }} />
+      </Box>
+
+      <List sx={{ maxHeight: 360, overflowY: 'auto', p: 1 }}>
+        {filtered.length === 0 ? (
+          <Box sx={{ py: 4, textAlign: 'center' }}>
+            <Typography variant="body2" color="text.secondary">
+              No matching commands found.
+            </Typography>
+          </Box>
+        ) : (
+          filtered.map((item, idx) => (
+            <ListItemButton
+              key={item.id}
+              selected={idx === selectedIdx}
+              onClick={item.run}
+              onMouseEnter={() => setSelectedIdx(idx)}
+              sx={{
+                borderRadius: 2,
+                py: 0.9,
+                mb: 0.25
+              }}
+            >
+              <ListItemIcon sx={{ minWidth: 34 }}>{item.icon}</ListItemIcon>
+              <ListItemText
+                primary={item.label}
+                slotProps={{ primary: { sx: { fontSize: '0.88rem', fontWeight: 500 } } }}
+              />
+              <Chip
+                label={item.category}
+                size="small"
+                variant="outlined"
+                sx={{ height: 20, fontSize: '0.68rem', ml: 1 }}
+              />
+            </ListItemButton>
+          ))
+        )}
+      </List>
+    </Dialog>
+  );
+};

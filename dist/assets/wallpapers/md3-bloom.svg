@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 3840 2160" width="3840" height="2160" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <radialGradient id="g1" cx="72%" cy="28%" r="65%"><stop offset="0%" stop-color="#e9b9ff" stop-opacity="0.48"/><stop offset="50%" stop-color="#7d4495" stop-opacity="0.32"/><stop offset="100%" stop-color="#150e19" stop-opacity="0"/></radialGradient>
+     <radialGradient id="g2" cx="22%" cy="76%" r="58%"><stop offset="0%" stop-color="#f6b7bc" stop-opacity="0.36"/><stop offset="60%" stop-color="#642f7b" stop-opacity="0.18"/><stop offset="100%" stop-color="#150e19" stop-opacity="0"/></radialGradient>
+     <linearGradient id="ribbon" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#f8d8ff" stop-opacity="0.34"/><stop offset="100%" stop-color="#642f7b" stop-opacity="0.06"/></linearGradient>
+  </defs>
+  <rect width="3840" height="2160" fill="#150e19"/>
+  <rect width="3840" height="2160" fill="url(#g1)"/>
+     <rect width="3840" height="2160" fill="url(#g2)"/>
+     <path d="M-200,1520 C760,920 1580,1920 2560,1180 C3180,710 3560,340 4040,560 L4040,2300 L-200,2300 Z" fill="url(#ribbon)"/>
+     <circle cx="2920" cy="780" r="640" fill="#e9b9ff" fill-opacity="0.12"/>
+     <circle cx="2680" cy="940" r="460" fill="#f6b7bc" fill-opacity="0.13"/>
+     <rect x="640" y="340" width="940" height="940" rx="280" transform="rotate(24 1110 810)" fill="#7d4495" fill-opacity="0.14"/>
+</svg>
