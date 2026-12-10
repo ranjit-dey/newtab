@@ -75,7 +75,7 @@ export const NexusPanel: React.FC = () => {
         sx={(theme) => ({
           position: { xs: 'static', md: 'fixed' },
           top: 72,
-          right: { xs: 0, md: settings.showSidebar ? 84 : 20 },
+          right: { xs: 0, md: settings.showSidebar ? 78 : 20 },
           width: { xs: '100%', md: 380 },
           maxHeight: { xs: 'none', md: 'calc(100vh - 96px)' },
           display: 'flex',

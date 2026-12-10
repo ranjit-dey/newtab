@@ -3,10 +3,10 @@ import {
   Badge,
   Box,
   Button,
-  Fade,
-  IconButton,
   Popover,
   Stack,
+  SvgIcon,
+  type SvgIconProps,
   Tooltip,
   Typography
 } from '@mui/material';
@@ -17,8 +17,19 @@ import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import RestoreFromTrashRoundedIcon from '@mui/icons-material/RestoreFromTrashRounded';
 import NotificationsRoundedIcon from '@mui/icons-material/NotificationsRounded';
 import NotificationsOffRoundedIcon from '@mui/icons-material/NotificationsOffRounded';
-import ViewSidebarRoundedIcon from '@mui/icons-material/ViewSidebarRounded';
 import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
+
+const RightPanelOpenIcon: React.FC<SvgIconProps> = (props) => (
+  <SvgIcon {...props} viewBox="0 0 24 24">
+    <path d="M11.5 16V8l-4 4zM5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h14q.825 0 1.413.588T21 5v14q0 .825-.587 1.413T19 21zm9-2V5H5v14z" />
+  </SvgIcon>
+);
+
+const RightPanelCloseIcon: React.FC<SvgIconProps> = (props) => (
+  <SvgIcon {...props} viewBox="0 0 24 24">
+    <path d="M7.5 14.8q0 .35.3.475t.55-.125l2.45-2.45q.3-.3.3-.7t-.3-.7L8.35 8.85q-.25-.25-.55-.125t-.3.475zM5 21q-.825 0-1.412-.587T3 19V5q0-.825.588-1.412T5 3h14q.825 0 1.413.588T21 5v14q0 .825-.587 1.413T19 21zm9-2V5H5v14z" />
+  </SvgIcon>
+);
 import { useApp } from '../context/AppContext';
 import { useNotify } from '../context/NotificationContext';
 import { describeWmoCode } from '../services/weather';
@@ -38,7 +49,9 @@ export const TopBar: React.FC = () => {
     trash,
     restoreTrash,
     emptyTrash,
-    openSettingsTab
+    openSettingsTab,
+    settingsOpen,
+    setDeckOpen
   } = useApp();
 
   const { history, unreadCount, dnd, toggleDnd, markAllRead, clearHistory } = useNotify();
@@ -52,7 +65,7 @@ export const TopBar: React.FC = () => {
       sx={{
         width: '100%',
         pl: { xs: 2, md: 3.5 },
-        pr: { xs: 2, md: '96px' },
+        pr: { xs: 2, md: '12px' },
         pt: 2,
         pb: 0.75,
         display: 'flex',
@@ -229,51 +242,64 @@ export const TopBar: React.FC = () => {
 
         <GoogleAppsLauncher />
 
-        <Tooltip title="Settings">
-          <IconButton
-            onClick={() => openSettingsTab(0)}
-            sx={(theme) => ({
-              display: { xs: 'inline-flex', md: settings.showSidebar ? 'none' : 'inline-flex' },
-              width: 36,
-              height: 36,
-              bgcolor: theme.md3.primaryContainer,
-              color: theme.md3.onPrimaryContainer,
-              '&:hover': { opacity: 0.9 }
-            })}
-          >
-            <SettingsRoundedIcon sx={{ fontSize: 17 }} />
-          </IconButton>
-        </Tooltip>
-      </Box>
-
-      {/* Separated Fixed Right Open-Sidebar Trigger (Zero Header Layout Shift) */}
-      <Fade in={!settings.showSidebar} unmountOnExit>
-        <Box
-          sx={{
-            display: { xs: 'none', md: 'flex' },
-            position: 'fixed',
-            top: 20,
-            right: 16,
-            zIndex: 34
-          }}
-        >
-          <Tooltip title="Open Sidebar" placement="left">
-            <IconButton
-              onClick={() => updateSettings({ showSidebar: true })}
+        {/* Grouped Settings + Sidebar Toggle (stationary position on sidebar toggle) */}
+        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+          <Tooltip title="Settings">
+            <Box
+              component="button"
+              type="button"
+              onClick={() => openSettingsTab(0)}
               sx={(theme) => ({
-                width: 38,
-                height: 38,
-                bgcolor: theme.md3.primaryContainer,
-                color: theme.md3.onPrimaryContainer,
-                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.16)',
-                '&:hover': { opacity: 0.9 }
+                height: 36,
+                px: 1.1,
+                border: 'none',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: settingsOpen ? '999px' : '18px 6px 6px 18px',
+                bgcolor: settingsOpen ? theme.md3.primaryContainer : theme.md3.surfaceContainerLow,
+                color: settingsOpen ? theme.md3.onPrimaryContainer : 'text.primary',
+                transition: 'all 0.18s cubic-bezier(0.2, 0, 0, 1)',
+                '&:hover': { bgcolor: settingsOpen ? theme.md3.primaryContainer : theme.md3.surfaceContainerHigh }
               })}
             >
-              <ViewSidebarRoundedIcon sx={{ fontSize: 18 }} />
-            </IconButton>
+              <SettingsRoundedIcon sx={{ fontSize: 17 }} />
+            </Box>
+          </Tooltip>
+
+          <Tooltip title={settings.showSidebar ? 'Hide Sidebar' : 'Open Sidebar'}>
+            <Box
+              component="button"
+              type="button"
+              onClick={() => {
+                if (settings.showSidebar) setDeckOpen(false);
+                updateSettings({ showSidebar: !settings.showSidebar });
+              }}
+              sx={(theme) => ({
+                height: 36,
+                px: 1.1,
+                border: 'none',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: settings.showSidebar ? '999px' : '6px 18px 18px 6px',
+                bgcolor: settings.showSidebar ? theme.md3.primaryContainer : theme.md3.surfaceContainerLow,
+                color: settings.showSidebar ? theme.md3.onPrimaryContainer : 'text.primary',
+                transition: 'all 0.18s cubic-bezier(0.2, 0, 0, 1)',
+                '&:hover': { bgcolor: settings.showSidebar ? theme.md3.primaryContainer : theme.md3.surfaceContainerHigh }
+              })}
+            >
+              {settings.showSidebar ? (
+                <RightPanelCloseIcon sx={{ fontSize: 18 }} />
+              ) : (
+                <RightPanelOpenIcon sx={{ fontSize: 18 }} />
+              )}
+            </Box>
           </Tooltip>
         </Box>
-      </Fade>
+      </Box>
 
       {/* Hourly + 5-Day Forecast Popover */}
       <WeatherPopover

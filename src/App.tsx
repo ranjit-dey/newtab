@@ -186,7 +186,7 @@ export const App: React.FC = () => {
           display: 'flex',
           flexDirection: 'column',
           minHeight: '100vh',
-          pr: { xs: 0, md: '68px' }
+          pr: { xs: 0, md: '64px' }
         }}
       >
         <TopBar />

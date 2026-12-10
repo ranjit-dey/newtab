@@ -17,7 +17,6 @@ import NewspaperOutlinedIcon from '@mui/icons-material/NewspaperOutlined';
 import NewspaperRoundedIcon from '@mui/icons-material/NewspaperRounded';
 import BookmarkRoundedIcon from '@mui/icons-material/BookmarkRounded';
 import BookmarkBorderRoundedIcon from '@mui/icons-material/BookmarkBorderRounded';
-import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
@@ -62,7 +61,7 @@ export const M3NavigationRail: React.FC = () => {
   };
 
   const handleNavClick = (id: RailNavItem['id']) => {
-    if (id === 'home') {
+    if (id === 'home' || (deckOpen && activeNexusTab === id)) {
       setDeckOpen(false);
     } else {
       setActiveNexusTab(id);
@@ -89,7 +88,7 @@ export const M3NavigationRail: React.FC = () => {
           top: 0,
           right: 0,
           bottom: 0,
-          width: 68,
+          width: 64,
           py: 2,
           px: 0.75,
           borderRadius: 0,
@@ -105,27 +104,8 @@ export const M3NavigationRail: React.FC = () => {
           transition: 'transform 280ms cubic-bezier(0.2, 0, 0, 1), opacity 220ms ease'
         })}
       >
-        {/* Top: Close Sidebar button + Squircle FAB + Destinations */}
+        {/* Top: Squircle FAB + Destinations */}
         <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
-          <Tooltip title="Hide Sidebar" placement="left">
-            <IconButton
-              size="small"
-              onClick={() => {
-                setDeckOpen(false);
-                updateSettings({ showSidebar: false });
-              }}
-              sx={(theme) => ({
-                width: 34,
-                height: 34,
-                bgcolor: theme.md3.surfaceContainerHigh,
-                color: 'text.secondary',
-                '&:hover': { bgcolor: theme.md3.secondaryContainer, color: theme.md3.onSecondaryContainer }
-              })}
-            >
-              <CloseRoundedIcon sx={{ fontSize: 16 }} />
-            </IconButton>
-          </Tooltip>
-
           <Tooltip title="Add Quick Shortcut" placement="left">
             <Box
               component="button"
