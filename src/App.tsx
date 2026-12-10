@@ -15,11 +15,14 @@ import { SettingsDialog } from './components/SettingsDialog';
 import { CommandPaletteDialog } from './components/CommandPaletteDialog';
 import { AddLinkDialog, CityPickerDialog, PromptConfirmDialog } from './components/Modals';
 import { CustomContextMenu, type ContextMenuState } from './components/ContextMenu';
+import { OnboardingTourDialog } from './components/OnboardingTourDialog';
+import { hasExtensionRuntime, type PulseIncomingEvent } from './services/pulseBridge';
+import { soundscapeEngine } from './services/soundscapes';
 
 const FALLBACK_WALLPAPER = 'assets/wallpapers/md3-bloom.svg';
 
 export const App: React.FC = () => {
-  const { settings, quickDockLinks, setPaletteOpen, setActiveNexusTab } = useApp();
+  const { settings, quickDockLinks, deckOpen, activeNexusTab, setPaletteOpen, setActiveNexusTab } = useApp();
   const { notify } = useNotify();
   const [ctxMenu, setCtxMenu] = useState<ContextMenuState | null>(null);
 
@@ -69,6 +72,38 @@ export const App: React.FC = () => {
     }, intervalMs);
     return () => window.clearInterval(id);
   }, [settings.enableEyeCare, notify]);
+
+  // Listen to background persistent Pulse alerts when Pulse pane isn't currently focused
+  useEffect(() => {
+    if (!settings.showLocalFriend || !hasExtensionRuntime()) return;
+    let port: chrome.runtime.Port | null = null;
+    try {
+      port = chrome.runtime.connect({ name: 'pulse_port' });
+      port.onMessage.addListener((packet) => {
+        if (packet?.type !== 'PULSE_INCOMING' || !packet.event) return;
+        if (deckOpen && activeNexusTab === 'pulse') return;
+        const evt = packet.event as PulseIncomingEvent;
+        soundscapeEngine.playChime(evt.kind === 'ping' ? 'haptic' : 'marimba');
+        notify({
+          title:
+            evt.kind === 'ping'
+              ? `Ping from ${evt.senderName}`
+              : evt.fromOfflineReplay
+                ? `Missed message from ${evt.senderName}`
+                : `Message from ${evt.senderName}`,
+          message: evt.text,
+          type: 'pulse',
+          actionLabel: 'Open',
+          onAction: () => setActiveNexusTab('pulse')
+        });
+      });
+    } catch {
+      // ignore
+    }
+    return () => {
+      try { port?.disconnect(); } catch { /* ignore */ }
+    };
+  }, [settings.showLocalFriend, deckOpen, activeNexusTab, notify, setActiveNexusTab]);
 
   // Global Keyboard Shortcuts (Cmd/Ctrl+K, T, N, Alt+1..9)
   useEffect(() => {
@@ -239,6 +274,7 @@ export const App: React.FC = () => {
       <CityPickerDialog />
       <PromptConfirmDialog />
       <CustomContextMenu state={ctxMenu} onClose={() => setCtxMenu(null)} />
+      <OnboardingTourDialog />
     </Box>
   );
 };

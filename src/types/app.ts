@@ -56,6 +56,8 @@ export interface AppSettings {
   showSidebar: boolean;
   showQuotes: boolean;
   showLocalFriend: boolean;
+  showFloatingDock: boolean;
+  onboardingCompleted: boolean;
   enableEyeCare: boolean;
   monetSeedHex: string;
 }
@@ -102,6 +104,8 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showSidebar: true,
   showQuotes: true,
   showLocalFriend: true,
+  showFloatingDock: true,
+  onboardingCompleted: false,
   enableEyeCare: true,
   monetSeedHex: '#7d4495'
 };

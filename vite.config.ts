@@ -1,16 +1,16 @@
-import { defineConfig } from 'vite';
+import { build, defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'node:fs';
 import path from 'node:path';
 
 /**
- * Copies manifest.json and assets/ into dist/ so both the repo root
- * (manifest -> dist/index.html) and dist/ alone are valid unpacked Chrome extensions.
+ * Bundles background service worker + floating content dock as standalone MV3 scripts,
+ * and copies manifest.json & assets/ into dist/.
  */
-function copyExtensionAssets() {
+function buildExtensionExtras() {
   return {
-    name: 'copy-extension-assets',
-    closeBundle() {
+    name: 'build-extension-extras',
+    async closeBundle() {
       const distDir = path.resolve(__dirname, 'dist');
       const copyRecursive = (src: string, dest: string) => {
         if (!fs.existsSync(src)) return;
@@ -26,15 +26,59 @@ function copyExtensionAssets() {
         }
       };
 
+      // Build MV3 Service Worker (dist/background.js)
+      await build({
+        configFile: false,
+        logLevel: 'silent',
+        plugins: [],
+        build: {
+          outDir: distDir,
+          emptyOutDir: false,
+          sourcemap: false,
+          lib: {
+            entry: path.resolve(__dirname, 'src/background/serviceWorker.ts'),
+            name: 'NewTabBackground',
+            formats: ['iife'],
+            fileName: () => 'background.js'
+          }
+        }
+      });
+
+      // Build MV3 Content Script Floating Dock (dist/content-dock.js)
+      await build({
+        configFile: false,
+        logLevel: 'silent',
+        plugins: [],
+        build: {
+          outDir: distDir,
+          emptyOutDir: false,
+          sourcemap: false,
+          lib: {
+            entry: path.resolve(__dirname, 'src/content/floatingDock.ts'),
+            name: 'NewTabFloatingDock',
+            formats: ['iife'],
+            fileName: () => 'content-dock.js'
+          }
+        }
+      });
+
       copyRecursive(path.resolve(__dirname, 'assets'), path.join(distDir, 'assets'));
 
-      // Write standalone manifest.json inside dist/ pointing directly to index.html
+      // Write standalone manifest.json inside dist/ pointing directly to local files
       const rootManifest = JSON.parse(
         fs.readFileSync(path.resolve(__dirname, 'manifest.json'), 'utf8')
       );
       const distManifest = {
         ...rootManifest,
-        chrome_url_overrides: { newtab: 'index.html' }
+        chrome_url_overrides: { newtab: 'index.html' },
+        background: { service_worker: 'background.js' },
+        content_scripts: [
+          {
+            matches: ['<all_urls>'],
+            js: ['content-dock.js'],
+            run_at: 'document_idle'
+          }
+        ]
       };
       fs.writeFileSync(
         path.join(distDir, 'manifest.json'),
@@ -45,7 +89,7 @@ function copyExtensionAssets() {
 }
 
 export default defineConfig({
-  plugins: [react(), copyExtensionAssets()],
+  plugins: [react(), buildExtensionExtras()],
   base: './',
   build: {
     outDir: 'dist',

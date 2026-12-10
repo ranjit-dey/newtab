@@ -77,6 +77,8 @@ interface AppContextValue {
   promptModal: PromptModalState;
   openPrompt: (opts: Omit<PromptModalState, 'open'>) => void;
   closePrompt: () => void;
+  onboardingOpen: boolean;
+  setOnboardingOpen: (open: boolean) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -95,6 +97,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [settingsTab, setSettingsTab] = useState(0);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [cityPickerOpen, setCityPickerOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [addLinkModal, setAddLinkModal] = useState<{ open: boolean; boardId: string | null }>({ open: false, boardId: null });
   const [promptModal, setPromptModal] = useState<PromptModalState>({
     open: false,
@@ -103,6 +106,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     defaultValue: '',
     onConfirm: () => {}
   });
+
+  useEffect(() => {
+    if (typeof chrome === 'undefined' || !chrome.storage?.onChanged) return;
+    const listener = (changes: Record<string, chrome.storage.StorageChange>, area: string) => {
+      if (area !== 'local' || !changes.pulse_open_requested?.newValue) return;
+      const ts = Number(changes.pulse_open_requested.newValue || 0);
+      if (ts > 0 && Date.now() - ts < 10000) {
+        setActiveNexusTabState('pulse');
+        setDeckOpenState(true);
+        chrome.storage.local.remove('pulse_open_requested').catch(() => {});
+      }
+    };
+    chrome.storage.onChanged.addListener(listener);
+    return () => chrome.storage.onChanged.removeListener(listener);
+  }, []);
 
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
@@ -170,7 +188,20 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         // ignore
       }
 
+      if (typeof chrome !== 'undefined' && chrome.storage?.local) {
+        const reqData = await chrome.storage.local.get('pulse_open_requested');
+        const ts = Number(reqData?.pulse_open_requested || 0);
+        if (ts > 0 && Date.now() - ts < 5000) {
+          setActiveNexusTabState('pulse');
+          setDeckOpenState(true);
+          chrome.storage.local.remove('pulse_open_requested').catch(() => {});
+        }
+      }
+
       setLoaded(true);
+      if (!mergedSettings.onboardingCompleted) {
+        setOnboardingOpen(true);
+      }
       const w = await detectAndFetchWeather(mergedSettings.weatherUnit);
       if (w) setWeather(w);
     })();
@@ -301,7 +332,9 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         closeAddLinkModal,
         promptModal,
         openPrompt,
-        closePrompt
+        closePrompt,
+        onboardingOpen,
+        setOnboardingOpen
       }}
     >
       <ThemeProvider theme={muiTheme}>

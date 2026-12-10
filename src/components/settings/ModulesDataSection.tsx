@@ -3,6 +3,7 @@ import { Box, Button, Stack, Typography } from '@mui/material';
 import DownloadRoundedIcon from '@mui/icons-material/DownloadRounded';
 import UploadFileRoundedIcon from '@mui/icons-material/UploadFileRounded';
 import RestartAltRoundedIcon from '@mui/icons-material/RestartAltRounded';
+import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
 import { useApp } from '../../context/AppContext';
 import { useNotify } from '../../context/NotificationContext';
 import { DEFAULT_SETTINGS } from '../../types/app';
@@ -51,7 +52,8 @@ export const ModulesSection: React.FC = () => {
     ['showShortcuts', 'Visual Bookmark Boards', 'Drag-and-drop bookmark board collections'],
     ['showQuotes', 'Daily Quote Footer', 'Curated wisdom pill at bottom of canvas'],
     ['showNewsFeed', 'Tech & RSS Digest in Sidebar', 'Hacker News, Dev.to & custom RSS feed reader'],
-    ['showLocalFriend', 'Productivity Panes (Pulse, Focus, Tasks, Notes, Sounds)', 'Show collaborative & focus modules in sidebar']
+    ['showLocalFriend', 'Productivity Panes (Pulse, Focus, Tasks, Notes, Sounds)', 'Show collaborative & focus modules in sidebar'],
+    ['showFloatingDock', 'Bottom-Right New Tab & Pulse Dock on Other Tabs', 'Show floating New Tab shortcut & live Pulse chat bar on other websites']
   ];
 
   return (
@@ -73,7 +75,7 @@ export const ModulesSection: React.FC = () => {
 };
 
 export const DataBackupSection: React.FC = () => {
-  const { resetAllSettings, openPrompt } = useApp();
+  const { resetAllSettings, openPrompt, setSettingsOpen, setOnboardingOpen } = useApp();
   const { notify } = useNotify();
   const backupFileInputRef = useRef<HTMLInputElement>(null);
 
@@ -105,6 +107,23 @@ export const DataBackupSection: React.FC = () => {
 
   return (
     <Stack spacing={2.5}>
+      <Box sx={(theme) => ({ p: 2.5, borderRadius: '24px', bgcolor: theme.md3.surfaceContainer })}>
+        <M3SectionTitle>Welcome Guide</M3SectionTitle>
+        <Typography sx={{ display: 'block', mb: 2 }} variant="body2" color="text.secondary">
+          Replay the interactive walkthrough covering quick links, visual boards, focus tools, and Pulse chat.
+        </Typography>
+        <Button
+          variant="contained"
+          startIcon={<AutoAwesomeRoundedIcon />}
+          onClick={() => {
+            setSettingsOpen(false);
+            setOnboardingOpen(true);
+          }}
+        >
+          Open Welcome Tour
+        </Button>
+      </Box>
+
       <Box sx={(theme) => ({ p: 2.5, borderRadius: '24px', bgcolor: theme.md3.surfaceContainer })}>
         <M3SectionTitle>Backup &amp; Restore</M3SectionTitle>
         <Typography sx={{ display: 'block', mb: 2.25 }} variant="body2" color="text.secondary">

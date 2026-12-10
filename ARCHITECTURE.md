@@ -34,7 +34,13 @@
 │   │   ├── weather.ts                    # Open-Meteo hourly/5-day forecast + BigDataCloud & IP fallbacks
 │   │   ├── colorExtractor.ts             # Canvas Monet dominant-color extractor & dynamic M3 tonal generator
 │   │   ├── chromeBrowserData.ts          # Safe chrome.bookmarks, chrome.tabs & chrome.sessions search bridge
-│   │   └── pulseMesh.ts                  # BroadcastChannel + pure-JS MQTT-over-WSS peer mesh
+│   │   ├── mqttWire.ts                   # Pure-JS MQTT 3.1.1 multi-frame packet encoder & decoder
+│   │   ├── pulseBridge.ts                # Shared MV3 Pulse message types, MD3 dock theme & persistence helpers
+│   │   └── pulseMesh.ts                  # Persistent BroadcastChannel + MQTT-over-WSS mesh with offline mailbox sync
+│   ├── background/
+│   │   └── serviceWorker.ts              # Persistent MV3 background worker keeping Pulse connected across tabs
+│   ├── content/
+│   │   └── floatingDock.ts               # Shadow-DOM bottom-right New Tab & Pulse mini dock on other browser tabs
 │   ├── context/
 │   │   ├── NotificationContext.tsx       # Notification toast stack, DND mode & Notification Center state
 │   │   ├── useWorkspaceState.ts          # Workspace pages, boards, bookmarks, drag-drop, trash, privacy & compact state
@@ -63,6 +69,8 @@
 │       │   └── ModulesDataSection.tsx    # Modular visibility toggles, JSON backup export/import & reset
 │       ├── CommandPaletteDialog.tsx      # Cmd/Ctrl+K fuzzy command, page, bookmark & audio launcher
 │       ├── ContextMenu.tsx               # Position-aware custom right-click M3 context menu
+│       ├── OnboardingArtwork.tsx         # Animated Material 3 illustrations for the Welcome Tour
+│       ├── OnboardingTourDialog.tsx      # Interactive non-technical Get Started walkthrough dialog
 │       ├── Modals.tsx                    # AddLinkDialog, CityPickerDialog, PromptConfirmDialog
 │       └── nexus/
 │           ├── NexusPanel.tsx            # Collapsible Nexus dock shell & badge counters

@@ -1,5 +1,7 @@
 import { StorageService } from '../../../services/storage';
-import type { ChatMessage } from '../../../types/app';
+import { trimPersistableMessages, type PulseIdentity, type PulseIncomingEvent } from '../../../services/pulseBridge';
+import { AVATAR_COLORS, PulseMeshClient, type OutboxEntry, type WsConnectionState } from '../../../services/pulseMesh';
+import type { ChatMessage, PeerInfo, PeerPresenceStatus } from '../../../types/app';
 
 export interface PendingChatImage {
   dataUrl: string;
@@ -8,19 +10,102 @@ export interface PendingChatImage {
 }
 
 export function persistPulseMessages(list: ChatMessage[]): void {
-  let imgCount = 0;
-  const safe = list
-    .slice(-50)
-    .reverse()
-    .map((m) => {
-      if (m.image) {
-        imgCount++;
-        if (imgCount > 10) return { ...m, image: null, text: m.text || '[Photo expired from local cache]' };
-      }
-      return m;
-    })
-    .reverse();
-  StorageService.set({ localFriend_messages: safe });
+  StorageService.set({ localFriend_messages: trimPersistableMessages(list) });
+}
+
+export async function createStandalonePulseClient(
+  defaultUserName: string,
+  handlers: {
+    onIdentityLoaded: (id: PulseIdentity, msgs: ChatMessage[]) => void;
+    onPeersChange: (peers: PeerInfo[]) => void;
+    onWsStateChange: (st: WsConnectionState) => void;
+    onIncomingEvent: (evt: PulseIncomingEvent, chatMsg?: ChatMessage) => void;
+  }
+): Promise<PulseMeshClient> {
+  const data = await StorageService.get<{
+    localFriend_id?: string;
+    localFriend_name?: string;
+    localFriend_room?: string;
+    localFriend_color?: string;
+    localFriend_status?: PeerPresenceStatus;
+    localFriend_messages?: ChatMessage[];
+    pulse_outbox?: OutboxEntry[];
+  }>([
+    'localFriend_id',
+    'localFriend_name',
+    'localFriend_room',
+    'localFriend_color',
+    'localFriend_status',
+    'localFriend_messages',
+    'pulse_outbox'
+  ]);
+
+  const resolvedId =
+    data.localFriend_id || 'peer_' + Math.random().toString(36).slice(2, 9) + '_' + Date.now().toString(36);
+  if (!data.localFriend_id) await StorageService.set({ localFriend_id: resolvedId });
+
+  const resolvedName = data.localFriend_name || defaultUserName || 'Friend';
+  const resolvedRoom =
+    data.localFriend_room && data.localFriend_room !== 'Local WiFi' && data.localFriend_room !== 'Home Wi-Fi'
+      ? data.localFriend_room
+      : 'Local Network';
+  const resolvedColor = data.localFriend_color || AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
+  const resolvedStatus = data.localFriend_status || 'online';
+  const initialMsgs = Array.isArray(data.localFriend_messages) ? data.localFriend_messages : [];
+
+  handlers.onIdentityLoaded(
+    { id: resolvedId, name: resolvedName, color: resolvedColor, roomName: resolvedRoom, status: resolvedStatus },
+    initialMsgs
+  );
+
+  const client = new PulseMeshClient(
+    {
+      id: resolvedId,
+      name: resolvedName,
+      color: resolvedColor,
+      roomName: resolvedRoom,
+      status: resolvedStatus,
+      statusMsg: 'Ready to collaborate'
+    },
+    {
+      onPeersChange: handlers.onPeersChange,
+      onWsStateChange: handlers.onWsStateChange,
+      onOutboxChange: (nextOutbox) => StorageService.set({ pulse_outbox: nextOutbox }),
+      onIncomingPing: (packet) =>
+        handlers.onIncomingEvent({
+          id: `ping_${packet.timestamp}`,
+          kind: 'ping',
+          senderId: packet.senderId,
+          senderName: packet.senderName,
+          senderColor: packet.senderColor,
+          text: packet.message || `${packet.senderName} sent you a direct ping.`,
+          isDirect: true,
+          time: packet.timestamp || Date.now()
+        }),
+      onIncomingChat: (msg, meta) =>
+        handlers.onIncomingEvent(
+          {
+            id: msg.id,
+            kind: 'chat',
+            senderId: msg.senderId,
+            senderName: msg.senderName,
+            senderColor: msg.senderColor,
+            text: msg.text || (msg.image ? '[Photo Attachment]' : 'New message'),
+            hasImage: Boolean(msg.image),
+            isDirect: Boolean(msg.isDirect),
+            fromOfflineReplay: Boolean(meta?.fromOfflineReplay),
+            time: msg.time
+          },
+          msg
+        )
+    },
+    {
+      knownMessageIds: initialMsgs.map((m) => m.id),
+      outbox: Array.isArray(data.pulse_outbox) ? data.pulse_outbox : []
+    }
+  );
+  client.start();
+  return client;
 }
 
 export async function compressChatImage(file: File): Promise<PendingChatImage | null> {
