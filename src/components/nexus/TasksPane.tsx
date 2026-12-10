@@ -278,8 +278,8 @@ export const TasksPane: React.FC<{ onActiveCountChange?: (n: number) => void }> 
                       fontWeight: active ? 700 : 500,
                       cursor: 'pointer',
                       borderRadius: active ? '999px' : idx === 0 ? '14px 5px 5px 14px' : idx === 2 ? '5px 14px 14px 5px' : '5px',
-                      bgcolor: active ? theme.md3.tertiaryContainer : theme.md3.surfaceContainer,
-                      color: active ? theme.md3.onTertiaryContainer : 'text.secondary'
+                      bgcolor: active ? theme.md3.primaryContainer : theme.md3.surfaceContainer,
+                      color: active ? theme.md3.onPrimaryContainer : 'text.secondary'
                     })}
                   >
                     {p.label}

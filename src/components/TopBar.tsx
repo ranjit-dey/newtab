@@ -3,17 +3,13 @@ import {
   Badge,
   Box,
   Button,
+  Fade,
   IconButton,
   Popover,
   Stack,
   Tooltip,
   Typography
 } from '@mui/material';
-import WbSunnyRoundedIcon from '@mui/icons-material/WbSunnyRounded';
-import CloudRoundedIcon from '@mui/icons-material/CloudRounded';
-import GrainRoundedIcon from '@mui/icons-material/GrainRounded';
-import AcUnitRoundedIcon from '@mui/icons-material/AcUnitRounded';
-import ThunderstormRoundedIcon from '@mui/icons-material/ThunderstormRounded';
 import VisibilityRoundedIcon from '@mui/icons-material/VisibilityRounded';
 import VisibilityOffRoundedIcon from '@mui/icons-material/VisibilityOffRounded';
 import ViewAgendaRoundedIcon from '@mui/icons-material/ViewAgendaRounded';
@@ -21,23 +17,18 @@ import DeleteOutlineRoundedIcon from '@mui/icons-material/DeleteOutlineRounded';
 import RestoreFromTrashRoundedIcon from '@mui/icons-material/RestoreFromTrashRounded';
 import NotificationsRoundedIcon from '@mui/icons-material/NotificationsRounded';
 import NotificationsOffRoundedIcon from '@mui/icons-material/NotificationsOffRounded';
-import PaletteOutlinedIcon from '@mui/icons-material/PaletteOutlined';
+import ViewSidebarRoundedIcon from '@mui/icons-material/ViewSidebarRounded';
+import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import { useApp } from '../context/AppContext';
 import { useNotify } from '../context/NotificationContext';
 import { describeWmoCode } from '../services/weather';
 import { GoogleAppsLauncher } from './GoogleAppsLauncher';
-
-function renderWeatherIcon(code = 1) {
-  if (code === 0) return <WbSunnyRoundedIcon sx={{ fontSize: 18 }} />;
-  if (code >= 95) return <ThunderstormRoundedIcon sx={{ fontSize: 18 }} />;
-  if (code >= 71 && code <= 77) return <AcUnitRoundedIcon sx={{ fontSize: 18 }} />;
-  if (code >= 51) return <GrainRoundedIcon sx={{ fontSize: 18 }} />;
-  return <CloudRoundedIcon sx={{ fontSize: 18 }} />;
-}
+import { WeatherPopover, renderWeatherGlyph } from './WeatherPopover';
 
 export const TopBar: React.FC = () => {
   const {
     settings,
+    updateSettings,
     weather,
     setCityPickerOpen,
     privacyBlur,
@@ -51,6 +42,7 @@ export const TopBar: React.FC = () => {
   } = useApp();
 
   const { history, unreadCount, dnd, toggleDnd, markAllRead, clearHistory } = useNotify();
+  const [weatherAnchor, setWeatherAnchor] = useState<HTMLElement | null>(null);
   const [trashAnchor, setTrashAnchor] = useState<HTMLElement | null>(null);
   const [notifAnchor, setNotifAnchor] = useState<HTMLElement | null>(null);
 
@@ -59,8 +51,9 @@ export const TopBar: React.FC = () => {
       component="header"
       sx={{
         width: '100%',
-        px: { xs: 2, md: 3.5 },
-        pt: 2.25,
+        pl: { xs: 2, md: 3.5 },
+        pr: { xs: 2, md: '96px' },
+        pt: 2,
         pb: 0.75,
         display: 'flex',
         alignItems: 'center',
@@ -69,25 +62,25 @@ export const TopBar: React.FC = () => {
         zIndex: 30
       }}
     >
-      {/* Left: M3 Expressive Weather Capsule */}
+      {/* Left: Weather Forecast Pill */}
       <Box>
         {settings.showWeather && (
           <Tooltip
             title={
               weather
-                ? `${describeWmoCode(weather.code)} • Feels like ${weather.feelsLike}${weather.unit} • Humidity ${weather.humidity}%`
-                : 'Click to set location'
+                ? `${describeWmoCode(weather.code)} • Click for hourly & 5-day forecast`
+                : 'Click for forecast & location'
             }
           >
             <Box
-              onClick={() => setCityPickerOpen(true)}
+              onClick={(e) => setWeatherAnchor(e.currentTarget)}
               sx={(theme) => ({
                 display: 'inline-flex',
                 alignItems: 'center',
-                gap: 1.25,
-                pl: 0.75,
-                pr: 2,
-                height: 44,
+                gap: 1,
+                pl: 0.65,
+                pr: 1.75,
+                height: 38,
                 borderRadius: '999px',
                 cursor: 'pointer',
                 bgcolor: theme.md3.surfaceContainerLow,
@@ -102,8 +95,8 @@ export const TopBar: React.FC = () => {
             >
               <Box
                 sx={(theme) => ({
-                  width: 32,
-                  height: 32,
+                  width: 28,
+                  height: 28,
                   borderRadius: '50%',
                   bgcolor: theme.md3.primaryContainer,
                   color: theme.md3.onPrimaryContainer,
@@ -112,9 +105,9 @@ export const TopBar: React.FC = () => {
                   justifyContent: 'center'
                 })}
               >
-                {renderWeatherIcon(weather?.code)}
+                {renderWeatherGlyph(weather?.code, 16)}
               </Box>
-              <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.85 }}>
+              <Box sx={{ display: 'flex', alignItems: 'baseline', gap: 0.75 }}>
                 <Typography sx={{ fontWeight: 700, fontVariantNumeric: 'tabular-nums' }} variant="body2">
                   {weather ? `${weather.temp}${weather.unit}` : '--°'}
                 </Typography>
@@ -127,54 +120,54 @@ export const TopBar: React.FC = () => {
         )}
       </Box>
 
-      {/* Right: M3 Connected Controls + Chrome Gmail/Images/Apps + Avatar */}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
-        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-          <Tooltip title={privacyBlur ? 'Disable Privacy Blur' : 'Privacy Mode (Blur Bookmarks)'}>
+      {/* Right: Slimmer Connected Toggle Bar + Sidebar Toggle + Google Strip */}
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap', justifyContent: 'flex-end' }}>
+        <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: '2px' }}>
+          <Tooltip title={privacyBlur ? 'Disable Privacy Blur' : 'Privacy Mode'}>
             <Box
               component="button"
               type="button"
               onClick={togglePrivacyBlur}
               sx={(theme) => ({
-                height: 40,
-                px: 1.4,
+                height: 36,
+                px: 1.05,
                 border: 'none',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: privacyBlur ? '999px' : '20px 8px 8px 20px',
+                borderRadius: privacyBlur ? '999px' : '18px 6px 6px 18px',
                 bgcolor: privacyBlur ? theme.md3.secondaryContainer : theme.md3.surfaceContainerLow,
                 color: privacyBlur ? theme.md3.onSecondaryContainer : 'text.primary',
                 transition: 'all 0.18s cubic-bezier(0.2, 0, 0, 1)',
                 '&:hover': { bgcolor: privacyBlur ? theme.md3.secondaryContainer : theme.md3.surfaceContainerHigh }
               })}
             >
-              {privacyBlur ? <VisibilityOffRoundedIcon fontSize="small" /> : <VisibilityRoundedIcon fontSize="small" />}
+              {privacyBlur ? <VisibilityOffRoundedIcon sx={{ fontSize: 17 }} /> : <VisibilityRoundedIcon sx={{ fontSize: 17 }} />}
             </Box>
           </Tooltip>
 
-          <Tooltip title={compactMode ? 'Standard Card Density' : 'Compact Cards'}>
+          <Tooltip title={compactMode ? 'Standard Density' : 'Compact Cards'}>
             <Box
               component="button"
               type="button"
               onClick={toggleCompactMode}
               sx={(theme) => ({
-                height: 40,
-                px: 1.4,
+                height: 36,
+                px: 1.05,
                 border: 'none',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: compactMode ? '999px' : '8px',
+                borderRadius: compactMode ? '999px' : '6px',
                 bgcolor: compactMode ? theme.md3.secondaryContainer : theme.md3.surfaceContainerLow,
                 color: compactMode ? theme.md3.onSecondaryContainer : 'text.primary',
                 transition: 'all 0.18s cubic-bezier(0.2, 0, 0, 1)',
                 '&:hover': { bgcolor: compactMode ? theme.md3.secondaryContainer : theme.md3.surfaceContainerHigh }
               })}
             >
-              <ViewAgendaRoundedIcon fontSize="small" />
+              <ViewAgendaRoundedIcon sx={{ fontSize: 17 }} />
             </Box>
           </Tooltip>
 
@@ -184,14 +177,14 @@ export const TopBar: React.FC = () => {
               type="button"
               onClick={(e) => setTrashAnchor(e.currentTarget)}
               sx={(theme) => ({
-                height: 40,
-                px: 1.4,
+                height: 36,
+                px: 1.05,
                 border: 'none',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: '8px',
+                borderRadius: '6px',
                 bgcolor: theme.md3.surfaceContainerLow,
                 color: 'text.primary',
                 transition: 'all 0.18s cubic-bezier(0.2, 0, 0, 1)',
@@ -199,7 +192,7 @@ export const TopBar: React.FC = () => {
               })}
             >
               <Badge badgeContent={trash.length} color="primary" max={9}>
-                <DeleteOutlineRoundedIcon fontSize="small" />
+                <DeleteOutlineRoundedIcon sx={{ fontSize: 17 }} />
               </Badge>
             </Box>
           </Tooltip>
@@ -213,41 +206,82 @@ export const TopBar: React.FC = () => {
                 markAllRead();
               }}
               sx={(theme) => ({
-                height: 40,
-                px: 1.4,
+                height: 36,
+                px: 1.05,
                 border: 'none',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                borderRadius: dnd ? '999px' : '8px 20px 20px 8px',
-                bgcolor: dnd ? theme.md3.tertiaryContainer : theme.md3.surfaceContainerLow,
-                color: dnd ? theme.md3.onTertiaryContainer : 'text.primary',
+                borderRadius: dnd ? '999px' : '6px 18px 18px 6px',
+                bgcolor: dnd ? theme.md3.primaryContainer : theme.md3.surfaceContainerLow,
+                color: dnd ? theme.md3.onPrimaryContainer : 'text.primary',
                 transition: 'all 0.18s cubic-bezier(0.2, 0, 0, 1)',
-                '&:hover': { bgcolor: dnd ? theme.md3.tertiaryContainer : theme.md3.surfaceContainerHigh }
+                '&:hover': { bgcolor: dnd ? theme.md3.primaryContainer : theme.md3.surfaceContainerHigh }
               })}
             >
               <Badge badgeContent={unreadCount} color="primary" max={9}>
-                {dnd ? <NotificationsOffRoundedIcon fontSize="small" /> : <NotificationsRoundedIcon fontSize="small" />}
+                {dnd ? <NotificationsOffRoundedIcon sx={{ fontSize: 17 }} /> : <NotificationsRoundedIcon sx={{ fontSize: 17 }} />}
               </Badge>
             </Box>
           </Tooltip>
         </Box>
 
-        <IconButton
-          onClick={() => openSettingsTab(0)}
-          sx={(theme) => ({
-            display: { xs: 'inline-flex', md: 'none' },
-            width: 40,
-            height: 40,
-            bgcolor: theme.md3.surfaceContainerLow
-          })}
-        >
-          <PaletteOutlinedIcon fontSize="small" />
-        </IconButton>
-
         <GoogleAppsLauncher />
+
+        <Tooltip title="Settings">
+          <IconButton
+            onClick={() => openSettingsTab(0)}
+            sx={(theme) => ({
+              display: { xs: 'inline-flex', md: settings.showSidebar ? 'none' : 'inline-flex' },
+              width: 36,
+              height: 36,
+              bgcolor: theme.md3.primaryContainer,
+              color: theme.md3.onPrimaryContainer,
+              '&:hover': { opacity: 0.9 }
+            })}
+          >
+            <SettingsRoundedIcon sx={{ fontSize: 17 }} />
+          </IconButton>
+        </Tooltip>
       </Box>
+
+      {/* Separated Fixed Right Open-Sidebar Trigger (Zero Header Layout Shift) */}
+      <Fade in={!settings.showSidebar} unmountOnExit>
+        <Box
+          sx={{
+            display: { xs: 'none', md: 'flex' },
+            position: 'fixed',
+            top: 20,
+            right: 16,
+            zIndex: 34
+          }}
+        >
+          <Tooltip title="Open Sidebar" placement="left">
+            <IconButton
+              onClick={() => updateSettings({ showSidebar: true })}
+              sx={(theme) => ({
+                width: 38,
+                height: 38,
+                bgcolor: theme.md3.primaryContainer,
+                color: theme.md3.onPrimaryContainer,
+                boxShadow: '0 4px 12px rgba(0, 0, 0, 0.16)',
+                '&:hover': { opacity: 0.9 }
+              })}
+            >
+              <ViewSidebarRoundedIcon sx={{ fontSize: 18 }} />
+            </IconButton>
+          </Tooltip>
+        </Box>
+      </Fade>
+
+      {/* Hourly + 5-Day Forecast Popover */}
+      <WeatherPopover
+        anchorEl={weatherAnchor}
+        weather={weather}
+        onClose={() => setWeatherAnchor(null)}
+        onChangeCity={() => setCityPickerOpen(true)}
+      />
 
       {/* Trash Popover */}
       <Popover
@@ -333,8 +367,8 @@ export const TopBar: React.FC = () => {
                 size="small"
                 onClick={toggleDnd}
                 sx={(theme) => ({
-                  bgcolor: dnd ? theme.md3.tertiaryContainer : theme.md3.surfaceContainer,
-                  color: dnd ? theme.md3.onTertiaryContainer : 'text.primary'
+                  bgcolor: dnd ? theme.md3.primaryContainer : theme.md3.surfaceContainer,
+                  color: dnd ? theme.md3.onPrimaryContainer : 'text.primary'
                 })}
               >
                 {dnd ? 'Muted' : 'DND'}

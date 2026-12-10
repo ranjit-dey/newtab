@@ -3,6 +3,7 @@ import {
   Box,
   Chip,
   Dialog,
+  Grow,
   IconButton,
   InputBase,
   List,
@@ -26,10 +27,20 @@ import LocationOnRoundedIcon from '@mui/icons-material/LocationOnRounded';
 import LayersRoundedIcon from '@mui/icons-material/LayersRounded';
 import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
+import RssFeedRoundedIcon from '@mui/icons-material/RssFeedRounded';
+import TabRoundedIcon from '@mui/icons-material/TabRounded';
+import BookmarkBorderRoundedIcon from '@mui/icons-material/BookmarkBorderRounded';
+import RestoreRoundedIcon from '@mui/icons-material/RestoreRounded';
 import { useApp } from '../context/AppContext';
 import { useNotify } from '../context/NotificationContext';
 import { SEARCH_ENGINES } from '../types/app';
 import { soundscapeEngine, type SoundTrackType } from '../services/soundscapes';
+import {
+  focusOrOpenBrowserResult,
+  getOpenChromeTabs,
+  getRecentlyClosedTabs,
+  searchChromeBookmarks
+} from '../services/chromeBrowserData';
 
 interface PaletteActionItem {
   id: string;
@@ -59,7 +70,41 @@ export const CommandPaletteDialog: React.FC = () => {
 
   const [query, setQuery] = useState('');
   const [selectedIdx, setSelectedIdx] = useState(0);
+  const [browserItems, setBrowserItems] = useState<PaletteActionItem[]>([]);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (!paletteOpen) return;
+    let cancelled = false;
+    Promise.all([
+      getOpenChromeTabs(query, 5),
+      query.trim() ? searchChromeBookmarks(query, 4) : Promise.resolve([]),
+      getRecentlyClosedTabs(query, 3)
+    ]).then(([tabs, bms, closed]) => {
+      if (cancelled) return;
+      const mapped: PaletteActionItem[] = [...tabs, ...bms, ...closed].map((item) => ({
+        id: item.id,
+        label: item.title,
+        category: item.source === 'tab' ? 'Open Tab' : item.source === 'closed' ? 'Closed Tab' : 'Bookmark',
+        icon:
+          item.source === 'tab' ? (
+            <TabRoundedIcon fontSize="small" color="primary" />
+          ) : item.source === 'closed' ? (
+            <RestoreRoundedIcon fontSize="small" />
+          ) : (
+            <BookmarkBorderRoundedIcon fontSize="small" />
+          ),
+        run: () => {
+          setPaletteOpen(false);
+          focusOrOpenBrowserResult(item);
+        }
+      }));
+      setBrowserItems(mapped);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [paletteOpen, query, setPaletteOpen]);
 
   useEffect(() => {
     if (paletteOpen) {
@@ -152,6 +197,20 @@ export const CommandPaletteDialog: React.FC = () => {
         category: 'Sidebar',
         icon: <MusicNoteRoundedIcon fontSize="small" />,
         run: closeAnd(() => setActiveNexusTab('sounds'))
+      },
+      {
+        id: 'nexus-feed',
+        label: 'Open Tech & RSS Digest',
+        category: 'Sidebar',
+        icon: <RssFeedRoundedIcon fontSize="small" />,
+        run: closeAnd(() => setActiveNexusTab('feed'))
+      },
+      {
+        id: 'nexus-bookmarks',
+        label: 'Open Saved Bookmarks',
+        category: 'Sidebar',
+        icon: <BookmarkBorderRoundedIcon fontSize="small" />,
+        run: closeAnd(() => setActiveNexusTab('bookmarks'))
       }
     ];
 
@@ -231,11 +290,13 @@ export const CommandPaletteDialog: React.FC = () => {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = q
+    const matchedActions = q
       ? actions.filter(
           (a) => a.label.toLowerCase().includes(q) || a.category.toLowerCase().includes(q)
         )
-      : actions.slice(0, 14);
+      : actions.slice(0, 10);
+
+    const list = [...matchedActions, ...browserItems];
 
     if (q) {
       const engine = SEARCH_ENGINES[settings.searchEngine] || SEARCH_ENGINES.google;
@@ -251,7 +312,7 @@ export const CommandPaletteDialog: React.FC = () => {
       });
     }
     return list.slice(0, 16);
-  }, [actions, query, setPaletteOpen, settings.searchEngine]);
+  }, [actions, browserItems, query, setPaletteOpen, settings.searchEngine]);
 
   useEffect(() => {
     setSelectedIdx(0);
@@ -263,6 +324,7 @@ export const CommandPaletteDialog: React.FC = () => {
       onClose={() => setPaletteOpen(false)}
       maxWidth="sm"
       fullWidth
+      slots={{ transition: Grow }}
       slotProps={{
         paper: {
           sx: (theme) => ({
@@ -270,8 +332,10 @@ export const CommandPaletteDialog: React.FC = () => {
             overflow: 'hidden',
             mt: '8vh',
             verticalAlign: 'top',
-            bgcolor: theme.md3.surfaceContainerLow,
-            border: 'none',
+            bgcolor: theme.md3.surfaceContainer,
+            backdropFilter: theme.md3.blurEnabled ? 'blur(34px) saturate(160%)' : 'none',
+            WebkitBackdropFilter: theme.md3.blurEnabled ? 'blur(34px) saturate(160%)' : 'none',
+            border: theme.md3.blurEnabled ? `1px solid ${theme.md3.outlineVariant}` : 'none',
             p: 1.5
           })
         }

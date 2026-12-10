@@ -24,11 +24,21 @@ import CalculateRoundedIcon from '@mui/icons-material/CalculateRounded';
 import SwapHorizRoundedIcon from '@mui/icons-material/SwapHorizRounded';
 import HistoryRoundedIcon from '@mui/icons-material/HistoryRounded';
 import LinkRoundedIcon from '@mui/icons-material/LinkRounded';
+import TabRoundedIcon from '@mui/icons-material/TabRounded';
+import BookmarkBorderRoundedIcon from '@mui/icons-material/BookmarkBorderRounded';
+import RestoreRoundedIcon from '@mui/icons-material/RestoreRounded';
 import { useApp } from '../context/AppContext';
 import { useNotify } from '../context/NotificationContext';
 import { SEARCH_ENGINES, type SearchEngineKey } from '../types/app';
 import { evaluateOmnibarExpression } from '../services/mathEval';
 import { StorageService } from '../services/storage';
+import {
+  focusOrOpenBrowserResult,
+  getOpenChromeTabs,
+  getRecentlyClosedTabs,
+  searchChromeBookmarks,
+  type BrowserEntryResult
+} from '../services/chromeBrowserData';
 import { PixelClockHero } from './PixelClockHero';
 
 export const HeroStage: React.FC = () => {
@@ -37,6 +47,7 @@ export const HeroStage: React.FC = () => {
 
   const [query, setQuery] = useState('');
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
+  const [browserMatches, setBrowserMatches] = useState<BrowserEntryResult[]>([]);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [activeIdx, setActiveIdx] = useState(-1);
   const [engineAnchor, setEngineAnchor] = useState<HTMLElement | null>(null);
@@ -63,6 +74,25 @@ export const HeroStage: React.FC = () => {
     return () => window.removeEventListener('keydown', onKey);
   }, []);
 
+  useEffect(() => {
+    const clean = query.trim();
+    if (!clean) {
+      setBrowserMatches([]);
+      return;
+    }
+    let cancelled = false;
+    Promise.all([
+      getOpenChromeTabs(clean, 3),
+      searchChromeBookmarks(clean, 3),
+      getRecentlyClosedTabs(clean, 2)
+    ]).then(([tabs, bms, closed]) => {
+      if (!cancelled) setBrowserMatches([...tabs, ...bms, ...closed]);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [query]);
+
   const evalResult = useMemo(() => evaluateOmnibarExpression(query), [query]);
 
   const executeSearch = async (rawTerm: string) => {
@@ -87,12 +117,12 @@ export const HeroStage: React.FC = () => {
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list: { title: string; sub: string; kind: 'link' | 'history'; action: () => void }[] = [];
+    const list: { title: string; sub: string; kind: 'link' | 'history' | 'tab' | 'bookmark' | 'closed'; action: () => void }[] = [];
     if (q) {
       pages.forEach((p) =>
         p.boards.forEach((b) =>
           b.links.forEach((sc) => {
-            if (list.length < 4 && (sc.title.toLowerCase().includes(q) || sc.url.toLowerCase().includes(q))) {
+            if (list.length < 3 && (sc.title.toLowerCase().includes(q) || sc.url.toLowerCase().includes(q))) {
               list.push({
                 title: sc.title,
                 sub: sc.url,
@@ -103,9 +133,19 @@ export const HeroStage: React.FC = () => {
           })
         )
       );
+      browserMatches.forEach((bm) => {
+        if (list.length < 7) {
+          list.push({
+            title: bm.title,
+            sub: `${bm.source === 'tab' ? 'Open Tab' : bm.source === 'closed' ? 'Recently Closed' : 'Chrome Bookmark'} • ${bm.url}`,
+            kind: bm.source,
+            action: () => focusOrOpenBrowserResult(bm)
+          });
+        }
+      });
     }
     recentSearches.forEach((term) => {
-      if (list.length < 7 && (!q || term.toLowerCase().includes(q))) {
+      if (list.length < 9 && (!q || term.toLowerCase().includes(q))) {
         list.push({
           title: term,
           sub: 'Recent search',
@@ -115,7 +155,7 @@ export const HeroStage: React.FC = () => {
       }
     });
     return list;
-  }, [pages, query, recentSearches]);
+  }, [browserMatches, pages, query, recentSearches]);
 
   const handleVoiceSearch = async () => {
     const SpeechRec =
@@ -263,8 +303,8 @@ export const HeroStage: React.FC = () => {
                     navigator.clipboard?.writeText(evalResult.result).catch(() => {});
                   }}
                   sx={(theme) => ({
-                    bgcolor: theme.md3.tertiaryContainer,
-                    color: theme.md3.onTertiaryContainer,
+                    bgcolor: theme.md3.primaryContainer,
+                    color: theme.md3.onPrimaryContainer,
                     fontWeight: 700,
                     height: 30
                   })}
@@ -381,7 +421,17 @@ export const HeroStage: React.FC = () => {
                         sx={{ borderRadius: 3 }}
                       >
                         <ListItemIcon sx={{ minWidth: 34 }}>
-                          {item.kind === 'link' ? <LinkRoundedIcon fontSize="small" /> : <HistoryRoundedIcon fontSize="small" />}
+                          {item.kind === 'tab' ? (
+                            <TabRoundedIcon fontSize="small" color="primary" />
+                          ) : item.kind === 'bookmark' ? (
+                            <BookmarkBorderRoundedIcon fontSize="small" />
+                          ) : item.kind === 'closed' ? (
+                            <RestoreRoundedIcon fontSize="small" />
+                          ) : item.kind === 'link' ? (
+                            <LinkRoundedIcon fontSize="small" />
+                          ) : (
+                            <HistoryRoundedIcon fontSize="small" />
+                          )}
                         </ListItemIcon>
                         <ListItemText
                           primary={item.title}

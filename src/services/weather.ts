@@ -58,10 +58,49 @@ export async function fetchWeatherForCoords(
   unit: 'c' | 'f'
 ): Promise<WeatherData> {
   const tempParam = unit === 'f' ? '&temperature_unit=fahrenheit' : '';
-  const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,weather_code,apparent_temperature,wind_speed_10m&timezone=auto${tempParam}`;
+  const url =
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}` +
+    `&current=temperature_2m,relative_humidity_2m,weather_code,apparent_temperature,wind_speed_10m` +
+    `&hourly=temperature_2m,weather_code&forecast_days=6` +
+    `&daily=weather_code,temperature_2m_max,temperature_2m_min,uv_index_max,precipitation_probability_max,sunrise,sunset` +
+    `&timezone=auto${tempParam}`;
+
   const res = await fetch(url);
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const data = await res.json();
+
+  // Extract next 6 hours starting from current hour
+  const hourly: WeatherData['hourly'] = [];
+  const nowIsoHour = new Date().toISOString().slice(0, 13);
+  if (Array.isArray(data?.hourly?.time)) {
+    const startIdx = Math.max(
+      0,
+      (data.hourly.time as string[]).findIndex((t) => t.slice(0, 13) >= nowIsoHour)
+    );
+    for (let i = startIdx; i < Math.min(startIdx + 6, data.hourly.time.length); i++) {
+      hourly.push({
+        time: String(data.hourly.time[i]),
+        temp: Math.round(data.hourly.temperature_2m[i]),
+        code: Number(data.hourly.weather_code[i] ?? 1)
+      });
+    }
+  }
+
+  // Extract 5-day daily forecast
+  const daily: WeatherData['daily'] = [];
+  if (Array.isArray(data?.daily?.time)) {
+    for (let i = 0; i < Math.min(5, data.daily.time.length); i++) {
+      daily.push({
+        date: String(data.daily.time[i]),
+        code: Number(data.daily.weather_code[i] ?? 1),
+        max: Math.round(data.daily.temperature_2m_max[i]),
+        min: Math.round(data.daily.temperature_2m_min[i]),
+        precipChance: data.daily.precipitation_probability_max?.[i],
+        uvMax: data.daily.uv_index_max?.[i]
+      });
+    }
+  }
+
   const weatherObj: WeatherData = {
     city: cityName,
     temp: Math.round(data.current.temperature_2m),
@@ -70,6 +109,11 @@ export async function fetchWeatherForCoords(
     humidity: data.current.relative_humidity_2m,
     wind: Math.round(data.current.wind_speed_10m),
     unit: unit === 'f' ? '°F' : '°C',
+    uvIndex: data.daily?.uv_index_max?.[0] !== undefined ? Math.round(data.daily.uv_index_max[0]) : undefined,
+    sunrise: data.daily?.sunrise?.[0] ? String(data.daily.sunrise[0]).slice(11, 16) : undefined,
+    sunset: data.daily?.sunset?.[0] ? String(data.daily.sunset[0]).slice(11, 16) : undefined,
+    hourly,
+    daily,
     timestamp: Date.now()
   };
   await StorageService.set({ cachedWeather: weatherObj });

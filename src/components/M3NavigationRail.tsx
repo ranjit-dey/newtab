@@ -11,11 +11,17 @@ import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import CheckCircleOutlineRoundedIcon from '@mui/icons-material/CheckCircleOutlineRounded';
 import DescriptionRoundedIcon from '@mui/icons-material/DescriptionRounded';
 import DescriptionOutlinedIcon from '@mui/icons-material/DescriptionOutlined';
-import MusicNoteRoundedIcon from '@mui/icons-material/MusicNoteRounded';
+import LibraryMusicOutlinedIcon from '@mui/icons-material/LibraryMusicOutlined';
+import LibraryMusicRoundedIcon from '@mui/icons-material/LibraryMusicRounded';
+import NewspaperOutlinedIcon from '@mui/icons-material/NewspaperOutlined';
+import NewspaperRoundedIcon from '@mui/icons-material/NewspaperRounded';
+import BookmarkRoundedIcon from '@mui/icons-material/BookmarkRounded';
+import BookmarkBorderRoundedIcon from '@mui/icons-material/BookmarkBorderRounded';
+import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
-import PaletteOutlinedIcon from '@mui/icons-material/PaletteOutlined';
+import SettingsRoundedIcon from '@mui/icons-material/SettingsRounded';
 import { useApp, type NexusTabKey } from '../context/AppContext';
 
 interface RailNavItem {
@@ -25,43 +31,15 @@ interface RailNavItem {
   idleIcon: React.ReactNode;
 }
 
-const RAIL_ITEMS: RailNavItem[] = [
-  {
-    id: 'home',
-    label: 'Home',
-    activeIcon: <HomeRoundedIcon sx={{ fontSize: 20 }} />,
-    idleIcon: <HomeOutlinedIcon sx={{ fontSize: 20 }} />
-  },
-  {
-    id: 'pulse',
-    label: 'Pulse',
-    activeIcon: <PeopleRoundedIcon sx={{ fontSize: 20 }} />,
-    idleIcon: <PeopleOutlineRoundedIcon sx={{ fontSize: 20 }} />
-  },
-  {
-    id: 'focus',
-    label: 'Focus',
-    activeIcon: <TimerRoundedIcon sx={{ fontSize: 20 }} />,
-    idleIcon: <TimerOutlinedIcon sx={{ fontSize: 20 }} />
-  },
-  {
-    id: 'todos',
-    label: 'Tasks',
-    activeIcon: <CheckCircleRoundedIcon sx={{ fontSize: 20 }} />,
-    idleIcon: <CheckCircleOutlineRoundedIcon sx={{ fontSize: 20 }} />
-  },
-  {
-    id: 'notes',
-    label: 'Notes',
-    activeIcon: <DescriptionRoundedIcon sx={{ fontSize: 20 }} />,
-    idleIcon: <DescriptionOutlinedIcon sx={{ fontSize: 20 }} />
-  },
-  {
-    id: 'sounds',
-    label: 'Sounds',
-    activeIcon: <MusicNoteRoundedIcon sx={{ fontSize: 20 }} />,
-    idleIcon: <MusicNoteRoundedIcon sx={{ fontSize: 20 }} />
-  }
+const ALL_RAIL_ITEMS: RailNavItem[] = [
+  { id: 'home', label: 'Home', activeIcon: <HomeRoundedIcon sx={{ fontSize: 19 }} />, idleIcon: <HomeOutlinedIcon sx={{ fontSize: 19 }} /> },
+  { id: 'bookmarks', label: 'Saved', activeIcon: <BookmarkRoundedIcon sx={{ fontSize: 19 }} />, idleIcon: <BookmarkBorderRoundedIcon sx={{ fontSize: 19 }} /> },
+  { id: 'pulse', label: 'Pulse', activeIcon: <PeopleRoundedIcon sx={{ fontSize: 19 }} />, idleIcon: <PeopleOutlineRoundedIcon sx={{ fontSize: 19 }} /> },
+  { id: 'focus', label: 'Focus', activeIcon: <TimerRoundedIcon sx={{ fontSize: 19 }} />, idleIcon: <TimerOutlinedIcon sx={{ fontSize: 19 }} /> },
+  { id: 'todos', label: 'Tasks', activeIcon: <CheckCircleRoundedIcon sx={{ fontSize: 19 }} />, idleIcon: <CheckCircleOutlineRoundedIcon sx={{ fontSize: 19 }} /> },
+  { id: 'notes', label: 'Notes', activeIcon: <DescriptionRoundedIcon sx={{ fontSize: 19 }} />, idleIcon: <DescriptionOutlinedIcon sx={{ fontSize: 19 }} /> },
+  { id: 'sounds', label: 'Sounds', activeIcon: <LibraryMusicRoundedIcon sx={{ fontSize: 19 }} />, idleIcon: <LibraryMusicOutlinedIcon sx={{ fontSize: 19 }} /> },
+  { id: 'feed', label: 'Digest', activeIcon: <NewspaperRoundedIcon sx={{ fontSize: 19 }} />, idleIcon: <NewspaperOutlinedIcon sx={{ fontSize: 19 }} /> }
 ];
 
 export const M3NavigationRail: React.FC = () => {
@@ -79,8 +57,8 @@ export const M3NavigationRail: React.FC = () => {
   } = useApp();
 
   const isSelected = (id: RailNavItem['id']) => {
-    if (id === 'home') return !deckOpen || !settings.showLocalFriend;
-    return settings.showLocalFriend && deckOpen && activeNexusTab === id;
+    if (id === 'home') return !deckOpen;
+    return deckOpen && activeNexusTab === id;
   };
 
   const handleNavClick = (id: RailNavItem['id']) => {
@@ -91,7 +69,11 @@ export const M3NavigationRail: React.FC = () => {
     }
   };
 
-  const visibleItems = settings.showLocalFriend ? RAIL_ITEMS : RAIL_ITEMS.slice(0, 1);
+  const visibleItems = ALL_RAIL_ITEMS.filter((item) => {
+    if (item.id === 'home' || item.id === 'bookmarks') return true;
+    if (item.id === 'feed') return settings.showNewsFeed;
+    return settings.showLocalFriend;
+  });
 
   return (
     <>
@@ -107,29 +89,52 @@ export const M3NavigationRail: React.FC = () => {
           top: 0,
           right: 0,
           bottom: 0,
-          width: 84,
-          py: 2.5,
-          px: 1,
+          width: 68,
+          py: 2,
+          px: 0.75,
           borderRadius: 0,
           borderRight: 'none',
           borderTop: 'none',
           borderBottom: 'none',
           borderLeft: `1px solid ${theme.md3.outlineVariant}`,
           bgcolor: theme.md3.surfaceContainerLow,
-          zIndex: 35
+          zIndex: 35,
+          transform: settings.showSidebar ? 'translateX(0)' : 'translateX(100%)',
+          opacity: settings.showSidebar ? 1 : 0,
+          pointerEvents: settings.showSidebar ? 'auto' : 'none',
+          transition: 'transform 280ms cubic-bezier(0.2, 0, 0, 1), opacity 220ms ease'
         })}
       >
-        {/* Top: Official M3 Large Squircle FAB */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2.5 }}>
+        {/* Top: Close Sidebar button + Squircle FAB + Destinations */}
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
+          <Tooltip title="Hide Sidebar" placement="left">
+            <IconButton
+              size="small"
+              onClick={() => {
+                setDeckOpen(false);
+                updateSettings({ showSidebar: false });
+              }}
+              sx={(theme) => ({
+                width: 34,
+                height: 34,
+                bgcolor: theme.md3.surfaceContainerHigh,
+                color: 'text.secondary',
+                '&:hover': { bgcolor: theme.md3.secondaryContainer, color: theme.md3.onSecondaryContainer }
+              })}
+            >
+              <CloseRoundedIcon sx={{ fontSize: 16 }} />
+            </IconButton>
+          </Tooltip>
+
           <Tooltip title="Add Quick Shortcut" placement="left">
             <Box
               component="button"
               type="button"
               onClick={() => openAddLinkModal()}
               sx={(theme) => ({
-                width: 56,
-                height: 56,
-                borderRadius: '18px',
+                width: 48,
+                height: 48,
+                borderRadius: '16px',
                 border: 'none',
                 cursor: 'pointer',
                 display: 'flex',
@@ -141,16 +146,15 @@ export const M3NavigationRail: React.FC = () => {
                 transition: 'transform 0.18s cubic-bezier(0.2, 0, 0, 1), border-radius 0.18s ease',
                 '&:hover': {
                   transform: 'scale(1.04)',
-                  borderRadius: '14px'
+                  borderRadius: '12px'
                 }
               })}
             >
-              <AddRoundedIcon sx={{ fontSize: 24 }} />
+              <AddRoundedIcon sx={{ fontSize: 22 }} />
             </Box>
           </Tooltip>
 
-          {/* Middle: M3 Navigation Rail Destinations with 56x32 Pill Indicator */}
-          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.5 }}>
+          <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1.15 }}>
             {visibleItems.map((item) => {
               const selected = isSelected(item.id);
               return (
@@ -161,26 +165,22 @@ export const M3NavigationRail: React.FC = () => {
                     display: 'flex',
                     flexDirection: 'column',
                     alignItems: 'center',
-                    gap: 0.45,
+                    gap: 0.3,
                     cursor: 'pointer',
-                    userSelect: 'none',
-                    '&:hover .m3-rail-pill': {
-                      opacity: 0.92
-                    }
+                    userSelect: 'none'
                   }}
                 >
                   <Box
-                    className="m3-rail-pill"
                     sx={(theme) => ({
-                      width: 56,
-                      height: 32,
+                      width: 48,
+                      height: 28,
                       borderRadius: '999px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
                       bgcolor: selected ? theme.md3.secondaryContainer : 'transparent',
                       color: selected ? theme.md3.onSecondaryContainer : 'text.secondary',
-                      transition: 'background-color 0.18s cubic-bezier(0.2, 0, 0, 1), width 0.18s ease',
+                      transition: 'background-color 0.18s cubic-bezier(0.2, 0, 0, 1)',
                       '&:hover': {
                         bgcolor: selected ? theme.md3.secondaryContainer : theme.md3.surfaceContainerHigh
                       }
@@ -191,7 +191,7 @@ export const M3NavigationRail: React.FC = () => {
                   <Typography
                     variant="caption"
                     sx={{
-                      fontSize: '0.72rem',
+                      fontSize: '0.68rem',
                       fontWeight: selected ? 700 : 500,
                       color: selected ? 'text.primary' : 'text.secondary',
                       lineHeight: 1.1
@@ -206,41 +206,42 @@ export const M3NavigationRail: React.FC = () => {
         </Box>
 
         {/* Bottom: Utility Actions */}
-        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1 }}>
+        <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.85 }}>
           <Tooltip title="Command Palette (Cmd / Ctrl + K)" placement="left">
             <IconButton
               onClick={() => setPaletteOpen(true)}
               sx={(theme) => ({
-                width: 44,
-                height: 44,
+                width: 38,
+                height: 38,
                 bgcolor: theme.md3.surfaceContainerHigh,
                 color: 'text.primary'
               })}
             >
-              <SearchRoundedIcon sx={{ fontSize: 20 }} />
+              <SearchRoundedIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Tooltip>
 
           <Tooltip title={resolvedMode === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'} placement="left">
             <IconButton
               onClick={() => updateSettings({ themeMode: resolvedMode === 'dark' ? 'light' : 'dark' })}
-              sx={{ width: 44, height: 44, color: 'text.secondary' }}
+              sx={{ width: 38, height: 38, color: 'text.secondary' }}
             >
-              {resolvedMode === 'dark' ? <LightModeRoundedIcon sx={{ fontSize: 20 }} /> : <DarkModeRoundedIcon sx={{ fontSize: 20 }} />}
+              {resolvedMode === 'dark' ? <LightModeRoundedIcon sx={{ fontSize: 18 }} /> : <DarkModeRoundedIcon sx={{ fontSize: 18 }} />}
             </IconButton>
           </Tooltip>
 
-          <Tooltip title="Material Settings & Wallpaper" placement="left">
+          <Tooltip title="Settings" placement="left">
             <IconButton
               onClick={() => openSettingsTab(0)}
               sx={(theme) => ({
-                width: 44,
-                height: 44,
-                bgcolor: theme.md3.tertiaryContainer,
-                color: theme.md3.onTertiaryContainer
+                width: 38,
+                height: 38,
+                bgcolor: theme.md3.primaryContainer,
+                color: theme.md3.onPrimaryContainer,
+                '&:hover': { opacity: 0.9 }
               })}
             >
-              <PaletteOutlinedIcon sx={{ fontSize: 20 }} />
+              <SettingsRoundedIcon sx={{ fontSize: 18 }} />
             </IconButton>
           </Tooltip>
         </Box>
@@ -258,12 +259,16 @@ export const M3NavigationRail: React.FC = () => {
           left: 12,
           right: 12,
           bottom: 12,
-          height: 62,
+          height: 58,
           px: 1,
           borderRadius: '999px',
           bgcolor: theme.md3.surfaceContainerHigh,
           zIndex: 35,
-          boxShadow: '0 12px 32px rgba(0, 0, 0, 0.25)'
+          boxShadow: '0 12px 32px rgba(0, 0, 0, 0.25)',
+          transform: settings.showSidebar ? 'translateY(0)' : 'translateY(130%)',
+          opacity: settings.showSidebar ? 1 : 0,
+          pointerEvents: settings.showSidebar ? 'auto' : 'none',
+          transition: 'transform 260ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms ease'
         })}
       >
         {visibleItems.map((item) => {
@@ -273,8 +278,8 @@ export const M3NavigationRail: React.FC = () => {
               key={item.id}
               onClick={() => handleNavClick(item.id)}
               sx={(theme) => ({
-                width: 48,
-                height: 36,
+                width: 42,
+                height: 32,
                 borderRadius: '999px',
                 display: 'flex',
                 alignItems: 'center',

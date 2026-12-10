@@ -31,32 +31,38 @@
 │   │   ├── storage.ts                    # Async chrome.storage.local <-> localStorage bridge with lastError guards
 │   │   ├── mathEval.ts                   # MV3 CSP-safe recursive-descent math & unit evaluator
 │   │   ├── soundscapes.ts                # Procedural Web Audio Rain, Waves, Campfire, Focus Noise & chimes
-│   │   ├── weather.ts                    # Open-Meteo geocoding/forecast + BigDataCloud & IP fallbacks
+│   │   ├── weather.ts                    # Open-Meteo hourly/5-day forecast + BigDataCloud & IP fallbacks
+│   │   ├── colorExtractor.ts             # Canvas Monet dominant-color extractor & dynamic M3 tonal generator
+│   │   ├── chromeBrowserData.ts          # Safe chrome.bookmarks, chrome.tabs & chrome.sessions search bridge
 │   │   └── pulseMesh.ts                  # BroadcastChannel + pure-JS MQTT-over-WSS peer mesh
 │   ├── context/
 │   │   ├── NotificationContext.tsx       # Notification toast stack, DND mode & Notification Center state
 │   │   ├── useWorkspaceState.ts          # Workspace pages, boards, bookmarks, drag-drop, trash, privacy & compact state
 │   │   └── AppContext.tsx                # Settings, weather, theme provider, modal & Nexus orchestrator
 │   └── components/
-│       ├── M3NavigationRail.tsx          # Right-docked M3 Navigation Rail + mobile bar + FAB + pill indicators
-│       ├── GoogleAppsLauncher.tsx        # Chrome Gmail, Images, editable "Your favourites" Google Apps drawer & Avatar
+│       ├── M3NavigationRail.tsx          # Compact 68px toggleable right M3 Navigation Rail + mobile bar + FAB
+│       ├── GoogleAppsLauncher.tsx        # Chrome Gmail, Images & editable "Your favourites" Google Apps drawer
+│       ├── WeatherPopover.tsx            # Hourly & 5-day Material 3 weather forecast popover
+│       ├── WorldClockStrip.tsx           # Customizable multi-timezone world clock strip
 │       ├── PixelClockHero.tsx            # Centered 5-style expressive clock & At-a-Glance greeting pill
-│       ├── TopBar.tsx                    # Header weather capsule, M3 connected controls & Google Apps launcher
-│       ├── HeroStage.tsx                 # Pixel Clock Hero + M3 58px SearchBar & autocomplete view
-│       ├── QuickShortcutsRow.tsx         # Toggleable speed-dial shortcuts row directly below SearchBar
+│       ├── TopBar.tsx                    # Slimmer weather pill, connected toggles & Google Apps launcher
+│       ├── HeroStage.tsx                 # Pixel Clock Hero + M3 58px SearchBar + Chrome tabs/bookmarks search
+│       ├── QuickShortcutsRow.tsx         # Toggleable drag-to-reorder shortcuts row + Alt+1..9 launch badges
 │       ├── FaviconThumb.tsx              # Multi-source favicon resolver with expressive MD3 icon shapes
-│       ├── WorkspaceBoards.tsx           # M3 connected page switcher, 28px tonal boards & drag-drop
+│       ├── WorkspaceBoards.tsx           # M3 connected page switcher, 28px tonal boards & optional label mode
 │       ├── QuoteFooter.tsx               # Daily inspirational quotes footer
 │       ├── SettingsDialog.tsx            # Settings navigation shell (~115 lines)
 │       ├── settings/                     # Modular live-preview Settings sections
 │       │   ├── SettingsShared.tsx        # Reusable PreviewOptionCard & ToggleSettingRow
 │       │   ├── AppearanceSection.tsx     # Theme mode, MD3 palettes, UI blur switch, shortcut shapes, eye-care
 │       │   ├── WallpaperSection.tsx      # Wallpaper presets, custom upload compression, sliders & solid tones
-│       │   ├── ClockHeroSection.tsx      # Display name, 5 clock style previews & 12h/24h format
+│       │   ├── ClockHeroSection.tsx      # Display name, watch color picker & 9 live clock face previews
+│       │   ├── PagesBoardsSection.tsx    # Settings manager for Pages, Boards, Links & label toggles
 │       │   ├── SearchWeatherSection.tsx  # Search/AI engines, tab target, weather units & city trigger
 │       │   ├── TimerSection.tsx          # Focus/break sliders, live chime preview & auto-start
 │       │   └── ModulesDataSection.tsx    # Modular visibility toggles, JSON backup export/import & reset
 │       ├── CommandPaletteDialog.tsx      # Cmd/Ctrl+K fuzzy command, page, bookmark & audio launcher
+│       ├── ContextMenu.tsx               # Position-aware custom right-click M3 context menu
 │       ├── Modals.tsx                    # AddLinkDialog, CityPickerDialog, PromptConfirmDialog
 │       └── nexus/
 │           ├── NexusPanel.tsx            # Collapsible Nexus dock shell & badge counters
@@ -66,6 +72,9 @@
 │           │   ├── PulsePeersList.tsx    # Discovered peers list with direct Ping & Chat actions
 │           │   └── PulseChatView.tsx     # Room & 1-on-1 message thread, attachments & lightbox
 │           ├── FocusPane.tsx             # Pomodoro/custom H:M:S countdown & live duration controls
+│           ├── FocusWeeklyChart.tsx      # 7-day completed focus sessions bar heatmap
+│           ├── FeedPane.tsx              # Hacker News, Dev.to & custom RSS XML reader
+│           ├── BookmarksPane.tsx         # Sidebar quick bookmark creator, workspace & Chrome manager
 │           ├── TasksPane.tsx             # Primary daily focus, tasks & habit streaks
 │           ├── NotesPane.tsx             # Multi-tab autosaving notes editor
 │           └── SoundsPane.tsx            # Procedural Web Audio soundscape mixer

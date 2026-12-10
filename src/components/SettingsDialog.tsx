@@ -3,6 +3,7 @@ import {
   Box,
   Dialog,
   DialogContent,
+  Grow,
   IconButton,
   List,
   ListItemButton,
@@ -13,30 +14,38 @@ import {
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded';
 import PaletteOutlinedIcon from '@mui/icons-material/PaletteOutlined';
 import PaletteRoundedIcon from '@mui/icons-material/PaletteRounded';
-import WallpaperRoundedIcon from '@mui/icons-material/WallpaperRounded';
-import ScheduleRoundedIcon from '@mui/icons-material/ScheduleRounded';
-import SearchRoundedIcon from '@mui/icons-material/SearchRounded';
+import ImageOutlinedIcon from '@mui/icons-material/ImageOutlined';
+import ImageRoundedIcon from '@mui/icons-material/ImageRounded';
+import AccessTimeOutlinedIcon from '@mui/icons-material/AccessTimeOutlined';
+import WatchLaterRoundedIcon from '@mui/icons-material/WatchLaterRounded';
+import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined';
+import ExploreRoundedIcon from '@mui/icons-material/ExploreRounded';
 import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined';
 import TimerRoundedIcon from '@mui/icons-material/TimerRounded';
 import WidgetsOutlinedIcon from '@mui/icons-material/WidgetsOutlined';
 import WidgetsRoundedIcon from '@mui/icons-material/WidgetsRounded';
-import StorageRoundedIcon from '@mui/icons-material/StorageRounded';
+import LayersOutlinedIcon from '@mui/icons-material/LayersOutlined';
+import LayersRoundedIcon from '@mui/icons-material/LayersRounded';
+import FolderOutlinedIcon from '@mui/icons-material/FolderOutlined';
+import FolderRoundedIcon from '@mui/icons-material/FolderRounded';
 import { useApp } from '../context/AppContext';
 import { AppearanceSection } from './settings/AppearanceSection';
 import { WallpaperSection } from './settings/WallpaperSection';
 import { ClockHeroSection } from './settings/ClockHeroSection';
 import { SearchWeatherSection } from './settings/SearchWeatherSection';
 import { TimerSection } from './settings/TimerSection';
+import { PagesBoardsSection } from './settings/PagesBoardsSection';
 import { DataBackupSection, ModulesSection } from './settings/ModulesDataSection';
 
 const NAV_TABS = [
   { label: 'Appearance', desc: 'Theme, palettes, shapes & blur', icon: <PaletteOutlinedIcon fontSize="small" />, activeIcon: <PaletteRoundedIcon fontSize="small" /> },
-  { label: 'Wallpaper', desc: 'Material You backdrops & brightness', icon: <WallpaperRoundedIcon fontSize="small" />, activeIcon: <WallpaperRoundedIcon fontSize="small" /> },
-  { label: 'Clock & Hero', desc: 'Display styles, greeting & format', icon: <ScheduleRoundedIcon fontSize="small" />, activeIcon: <ScheduleRoundedIcon fontSize="small" /> },
-  { label: 'Search & Weather', desc: 'Search engines, links & location', icon: <SearchRoundedIcon fontSize="small" />, activeIcon: <SearchRoundedIcon fontSize="small" /> },
+  { label: 'Wallpaper', desc: 'Material You backdrops & brightness', icon: <ImageOutlinedIcon fontSize="small" />, activeIcon: <ImageRoundedIcon fontSize="small" /> },
+  { label: 'Clock & Hero', desc: 'Watch styles, colors, greeting & format', icon: <AccessTimeOutlinedIcon fontSize="small" />, activeIcon: <WatchLaterRoundedIcon fontSize="small" /> },
+  { label: 'Pages & Boards', desc: 'Manage pages, visual boards & links', icon: <LayersOutlinedIcon fontSize="small" />, activeIcon: <LayersRoundedIcon fontSize="small" /> },
+  { label: 'Search & Weather', desc: 'Search engines, links & location', icon: <ExploreOutlinedIcon fontSize="small" />, activeIcon: <ExploreRoundedIcon fontSize="small" /> },
   { label: 'Focus Timer', desc: 'Pomodoro intervals & completion chime', icon: <TimerOutlinedIcon fontSize="small" />, activeIcon: <TimerRoundedIcon fontSize="small" /> },
   { label: 'Modules', desc: 'Show or hide dashboard widgets', icon: <WidgetsOutlinedIcon fontSize="small" />, activeIcon: <WidgetsRoundedIcon fontSize="small" /> },
-  { label: 'Data & Reset', desc: 'Export archive or restore defaults', icon: <StorageRoundedIcon fontSize="small" />, activeIcon: <StorageRoundedIcon fontSize="small" /> }
+  { label: 'Data & Reset', desc: 'Export archive or restore defaults', icon: <FolderOutlinedIcon fontSize="small" />, activeIcon: <FolderRoundedIcon fontSize="small" /> }
 ];
 
 export const SettingsDialog: React.FC = () => {
@@ -49,6 +58,7 @@ export const SettingsDialog: React.FC = () => {
       onClose={() => setSettingsOpen(false)}
       maxWidth="md"
       fullWidth
+      slots={{ transition: Grow }}
       slotProps={{
         paper: {
           sx: (theme) => ({
@@ -57,8 +67,10 @@ export const SettingsDialog: React.FC = () => {
             overflow: 'hidden',
             display: 'flex',
             flexDirection: 'column',
-            bgcolor: theme.md3.surfaceContainerLow,
-            border: 'none'
+            bgcolor: theme.md3.surfaceContainer,
+            backdropFilter: theme.md3.blurEnabled ? 'blur(34px) saturate(160%)' : 'none',
+            WebkitBackdropFilter: theme.md3.blurEnabled ? 'blur(34px) saturate(160%)' : 'none',
+            border: theme.md3.blurEnabled ? `1px solid ${theme.md3.outlineVariant}` : 'none'
           })
         }
       }}
@@ -69,7 +81,7 @@ export const SettingsDialog: React.FC = () => {
           sx={(theme) => ({
             width: { xs: '100%', sm: 248 },
             flexShrink: 0,
-            bgcolor: theme.md3.surfaceContainerLow,
+            bgcolor: theme.md3.blurEnabled ? 'transparent' : theme.md3.surfaceContainerLow,
             p: { xs: 1.5, sm: 2 },
             display: 'flex',
             flexDirection: 'column',
@@ -154,15 +166,19 @@ export const SettingsDialog: React.FC = () => {
 
         {/* Right: Elevated M3 Surface Content Area */}
         <Box
-          sx={{
+          sx={(theme) => ({
             flex: 1,
             display: 'flex',
             flexDirection: 'column',
             overflow: 'hidden',
-            bgcolor: 'background.default',
+            bgcolor: theme.md3.blurEnabled
+              ? theme.palette.mode === 'dark'
+                ? 'rgba(0, 0, 0, 0.16)'
+                : 'rgba(255, 255, 255, 0.28)'
+              : 'background.default',
             borderTopLeftRadius: { sm: '28px' },
             borderBottomLeftRadius: { sm: '28px' }
-          }}
+          })}
         >
           <Box
             sx={{
@@ -199,10 +215,11 @@ export const SettingsDialog: React.FC = () => {
             {settingsTab === 0 && <AppearanceSection />}
             {settingsTab === 1 && <WallpaperSection />}
             {settingsTab === 2 && <ClockHeroSection />}
-            {settingsTab === 3 && <SearchWeatherSection />}
-            {settingsTab === 4 && <TimerSection />}
-            {settingsTab === 5 && <ModulesSection />}
-            {settingsTab === 6 && <DataBackupSection />}
+            {settingsTab === 3 && <PagesBoardsSection />}
+            {settingsTab === 4 && <SearchWeatherSection />}
+            {settingsTab === 5 && <TimerSection />}
+            {settingsTab === 6 && <ModulesSection />}
+            {settingsTab === 7 && <DataBackupSection />}
           </Box>
         </Box>
       </DialogContent>

@@ -7,6 +7,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Grow,
   IconButton,
   List,
   ListItemButton,
@@ -67,7 +68,7 @@ export const AddLinkDialog: React.FC = () => {
   };
 
   return (
-    <Dialog open={addLinkModal.open} onClose={closeAddLinkModal} maxWidth="xs" fullWidth slotProps={m3DialogProps}>
+    <Dialog open={addLinkModal.open} onClose={closeAddLinkModal} maxWidth="xs" fullWidth slots={{ transition: Grow }} slotProps={m3DialogProps}>
       <Box component="form" onSubmit={handleSubmit}>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
           <Typography sx={{ fontWeight: 700 }} variant="h6">
@@ -170,7 +171,7 @@ export const CityPickerDialog: React.FC = () => {
   };
 
   return (
-    <Dialog open={cityPickerOpen} onClose={() => setCityPickerOpen(false)} maxWidth="xs" fullWidth slotProps={m3DialogProps}>
+    <Dialog open={cityPickerOpen} onClose={() => setCityPickerOpen(false)} maxWidth="xs" fullWidth slots={{ transition: Grow }} slotProps={m3DialogProps}>
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
         <Typography sx={{ fontWeight: 700 }} variant="h6">
           Weather Location
@@ -262,7 +263,7 @@ export const PromptConfirmDialog: React.FC = () => {
   };
 
   return (
-    <Dialog open={promptModal.open} onClose={closePrompt} maxWidth="xs" fullWidth slotProps={m3DialogProps}>
+    <Dialog open={promptModal.open} onClose={closePrompt} maxWidth="xs" fullWidth slots={{ transition: Grow }} slotProps={m3DialogProps}>
       <Box component="form" onSubmit={handleConfirm}>
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
           <Stack sx={{ alignItems: 'center' }} direction="row" spacing={1}>

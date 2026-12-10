@@ -12,9 +12,10 @@ import {
 import { createAppTheme } from '../theme/createAppTheme';
 import { StorageService } from '../services/storage';
 import { detectAndFetchWeather } from '../services/weather';
+import { extractAccentFromImage } from '../services/colorExtractor';
 import { useWorkspaceState } from './useWorkspaceState';
 
-export type NexusTabKey = 'pulse' | 'focus' | 'todos' | 'notes' | 'sounds';
+export type NexusTabKey = 'pulse' | 'focus' | 'todos' | 'notes' | 'sounds' | 'feed' | 'bookmarks';
 
 export interface PromptModalState {
   open: boolean;
@@ -36,6 +37,8 @@ interface AppContextValue {
   quickDockLinks: BookmarkLink[];
   addQuickDockLink: (title: string, rawUrl: string) => void;
   removeQuickDockLink: (id: string) => void;
+  reorderQuickDockLinks: (fromId: string, toId: string) => void;
+  extractWallpaperMonet: (urlOverride?: string) => Promise<void>;
   activePageId: string;
   setActivePageId: (id: string) => void;
   addPage: (name: string) => void;
@@ -160,7 +163,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       try {
         setDeckOpenState(localStorage.getItem('aura_deck_collapsed') !== 'true');
         const savedTab = localStorage.getItem('aura_active_widget') as NexusTabKey | null;
-        if (savedTab && ['pulse', 'focus', 'todos', 'notes', 'sounds'].includes(savedTab)) {
+        if (savedTab && ['pulse', 'focus', 'todos', 'notes', 'sounds', 'feed', 'bookmarks'].includes(savedTab)) {
           setActiveNexusTabState(savedTab);
         }
       } catch {
@@ -189,8 +192,36 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const w = await detectAndFetchWeather(patch.weatherUnit);
       if (w) setWeather(w);
     }
+    if ((patch.theme || patch.customBgUrl) && nextSettings.md3Palette === 'monet') {
+      const targetUrl =
+        nextSettings.theme === 'custom' && nextSettings.customBgUrl
+          ? nextSettings.customBgUrl
+          : WALLPAPER_PRESETS[nextSettings.theme]?.url || '';
+      const hex = await extractAccentFromImage(targetUrl);
+      if (hex) {
+        setSettings((prev) => {
+          const updated = { ...prev, monetSeedHex: hex };
+          StorageService.set({ settings: updated });
+          return updated;
+        });
+      }
+    }
     return ok;
   }, []);
+
+  const extractWallpaperMonet = useCallback(async (urlOverride?: string) => {
+    const targetUrl =
+      urlOverride ||
+      (settings.theme === 'custom' && settings.customBgUrl
+        ? settings.customBgUrl
+        : WALLPAPER_PRESETS[settings.theme]?.url || '');
+    const hex = await extractAccentFromImage(targetUrl);
+    if (hex) {
+      await updateSettings({ monetSeedHex: hex, md3Palette: 'monet' });
+    } else {
+      await updateSettings({ md3Palette: 'monet' });
+    }
+  }, [settings.customBgUrl, settings.theme, updateSettings]);
 
   const resetAllSettings = useCallback(async () => {
     setSettings(DEFAULT_SETTINGS);
@@ -237,8 +268,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     settings.themeMode === 'light' || (settings.themeMode === 'system' && !systemDark) ? 'light' : 'dark';
 
   const muiTheme = useMemo(
-    () => createAppTheme(settings.md3Palette, resolvedMode, settings.enableUiBlur),
-    [settings.md3Palette, resolvedMode, settings.enableUiBlur]
+    () => createAppTheme(settings.md3Palette, resolvedMode, settings.enableUiBlur, settings.monetSeedHex),
+    [settings.md3Palette, resolvedMode, settings.enableUiBlur, settings.monetSeedHex]
   );
 
   return (
@@ -247,6 +278,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         loaded,
         settings,
         updateSettings,
+        extractWallpaperMonet,
         resetAllSettings,
         resolvedMode,
         ...workspace,

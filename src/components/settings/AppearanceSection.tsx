@@ -1,10 +1,13 @@
 import React from 'react';
-import { Box, Stack, Typography } from '@mui/material';
+import { Box, Button, Stack, Typography } from '@mui/material';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import DarkModeRoundedIcon from '@mui/icons-material/DarkModeRounded';
 import LightModeRoundedIcon from '@mui/icons-material/LightModeRounded';
 import SettingsBrightnessRoundedIcon from '@mui/icons-material/SettingsBrightnessRounded';
+import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
 import { useApp } from '../../context/AppContext';
+import { useNotify } from '../../context/NotificationContext';
+import { buildMonetPaletteFromHex } from '../../services/colorExtractor';
 import {
   MD3_PALETTES,
   SHORTCUT_SHAPE_STYLES,
@@ -15,7 +18,8 @@ import {
 import { ConnectedSegmentedRow, M3SectionTitle, PreviewOptionCard, ToggleSettingRow } from './SettingsShared';
 
 export const AppearanceSection: React.FC = () => {
-  const { settings, updateSettings, resolvedMode } = useApp();
+  const { settings, updateSettings, extractWallpaperMonet, resolvedMode } = useApp();
+  const { notify } = useNotify();
 
   return (
     <Stack spacing={3}>
@@ -33,10 +37,30 @@ export const AppearanceSection: React.FC = () => {
       </Box>
 
       <Box>
-        <M3SectionTitle>Material You Color Palette</M3SectionTitle>
+        <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.25 }}>
+          <M3SectionTitle>Material You Color Palette</M3SectionTitle>
+          <Button
+            size="small"
+            startIcon={<AutoAwesomeRoundedIcon sx={{ fontSize: 15 }} />}
+            onClick={async () => {
+              await extractWallpaperMonet();
+              notify({ title: 'Pixel Monet Extracted', message: 'Dynamic theme matched to current wallpaper.', type: 'success', recordHistory: false, duration: 2200 });
+            }}
+            sx={(theme) => ({
+              bgcolor: theme.md3.primaryContainer,
+              color: theme.md3.onPrimaryContainer,
+              fontSize: '0.72rem'
+            })}
+          >
+            Extract from Wallpaper
+          </Button>
+        </Box>
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', md: 'repeat(3, 1fr)' }, gap: 1.25 }}>
-          {(Object.keys(MD3_PALETTES) as Md3PaletteKey[]).map((key) => {
-            const palette = MD3_PALETTES[key];
+          {([...Object.keys(MD3_PALETTES), 'monet'] as Md3PaletteKey[]).map((key) => {
+            const palette =
+              key === 'monet'
+                ? buildMonetPaletteFromHex(settings.monetSeedHex)
+                : MD3_PALETTES[key as Exclude<Md3PaletteKey, 'monet'>];
             const tone = palette[resolvedMode];
             const selected = settings.md3Palette === key;
             return (

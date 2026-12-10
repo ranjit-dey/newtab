@@ -1,6 +1,15 @@
-export type Md3PaletteKey = 'plum' | 'ocean' | 'sage' | 'amber' | 'slate';
+export type Md3PaletteKey = 'plum' | 'ocean' | 'sage' | 'amber' | 'slate' | 'monet';
 export type ThemeMode = 'dark' | 'light' | 'system';
-export type ClockStyle = 'minimal' | 'capsule' | 'digital' | 'editorial' | 'bento';
+export type ClockStyle =
+  | 'minimal'
+  | 'capsule'
+  | 'digital'
+  | 'editorial'
+  | 'bento'
+  | 'analog'
+  | 'stacked'
+  | 'outline'
+  | 'ring';
 export type ShortcutShape = 'squircle' | 'circle' | 'square' | 'cookie' | 'clover' | 'sunny';
 
 export interface Md3ColorScheme {
@@ -34,7 +43,7 @@ export interface Md3PaletteTokens {
   light: Md3ColorScheme;
 }
 
-export const MD3_PALETTES: Record<Md3PaletteKey, Md3PaletteTokens> = {
+export const MD3_PALETTES: Record<Exclude<Md3PaletteKey, 'monet'>, Md3PaletteTokens> = {
   plum: {
     label: 'Pixel Plum',
     dark: {

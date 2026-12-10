@@ -31,6 +31,7 @@ export interface AppSettings {
   userName: string;
   clockStyle: ClockStyle;
   clockExpressive: boolean;
+  clockColor: string;
   timeFormat: '12' | '24';
   showSeconds: boolean;
   searchEngine: SearchEngineKey;
@@ -46,10 +47,17 @@ export interface AppSettings {
   showGreeting: boolean;
   showSearch: boolean;
   showQuickDock: boolean;
+  showShortcutNames: boolean;
+  showShortcutIndexes: boolean;
+  showPagesBar: boolean;
   showShortcuts: boolean;
+  showWorldClock: boolean;
+  showNewsFeed: boolean;
+  showSidebar: boolean;
   showQuotes: boolean;
   showLocalFriend: boolean;
   enableEyeCare: boolean;
+  monetSeedHex: string;
 }
 
 export const DEFAULT_SETTINGS: AppSettings = {
@@ -69,6 +77,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   userName: 'Ranjit',
   clockStyle: 'minimal',
   clockExpressive: false,
+  clockColor: '',
   timeFormat: '12',
   showSeconds: false,
   searchEngine: 'google',
@@ -84,10 +93,17 @@ export const DEFAULT_SETTINGS: AppSettings = {
   showGreeting: true,
   showSearch: true,
   showQuickDock: true,
+  showShortcutNames: true,
+  showShortcutIndexes: false,
+  showPagesBar: true,
   showShortcuts: true,
+  showWorldClock: true,
+  showNewsFeed: true,
+  showSidebar: true,
   showQuotes: true,
   showLocalFriend: true,
-  enableEyeCare: true
+  enableEyeCare: true,
+  monetSeedHex: '#7d4495'
 };
 
 export const SEARCH_ENGINES: Record<SearchEngineKey, { name: string; url: string; domain: string }> = {
@@ -198,6 +214,21 @@ export interface NoteItem {
   updatedAt: number;
 }
 
+export interface HourlyWeatherPoint {
+  time: string;
+  temp: number;
+  code: number;
+}
+
+export interface DailyWeatherPoint {
+  date: string;
+  code: number;
+  max: number;
+  min: number;
+  precipChance?: number;
+  uvMax?: number;
+}
+
 export interface WeatherData {
   city: string;
   temp: number | string;
@@ -206,7 +237,26 @@ export interface WeatherData {
   humidity: number;
   wind: number;
   unit: string;
+  uvIndex?: number;
+  sunrise?: string;
+  sunset?: string;
+  hourly?: HourlyWeatherPoint[];
+  daily?: DailyWeatherPoint[];
   timestamp?: number;
+}
+
+export interface WorldClockZone {
+  id: string;
+  label: string;
+  timeZone: string;
+}
+
+export interface FeedArticle {
+  id: string;
+  title: string;
+  url: string;
+  source: string;
+  meta?: string;
 }
 
 export type PeerPresenceStatus = 'online' | 'focus' | 'break' | 'away';

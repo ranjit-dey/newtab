@@ -6,6 +6,7 @@ import { WALLPAPER_PRESETS } from './types/app';
 import { M3NavigationRail } from './components/M3NavigationRail';
 import { TopBar } from './components/TopBar';
 import { HeroStage } from './components/HeroStage';
+import { WorldClockStrip } from './components/WorldClockStrip';
 import { QuickShortcutsRow } from './components/QuickShortcutsRow';
 import { WorkspaceBoards } from './components/WorkspaceBoards';
 import { QuoteFooter } from './components/QuoteFooter';
@@ -13,12 +14,14 @@ import { NexusPanel } from './components/nexus/NexusPanel';
 import { SettingsDialog } from './components/SettingsDialog';
 import { CommandPaletteDialog } from './components/CommandPaletteDialog';
 import { AddLinkDialog, CityPickerDialog, PromptConfirmDialog } from './components/Modals';
+import { CustomContextMenu, type ContextMenuState } from './components/ContextMenu';
 
 const FALLBACK_WALLPAPER = 'assets/wallpapers/md3-bloom.svg';
 
 export const App: React.FC = () => {
-  const { settings, deckOpen, setPaletteOpen, setActiveNexusTab } = useApp();
+  const { settings, quickDockLinks, setPaletteOpen, setActiveNexusTab } = useApp();
   const { notify } = useNotify();
+  const [ctxMenu, setCtxMenu] = useState<ContextMenuState | null>(null);
 
   const targetBgRaw =
     settings.bgType === 'wallpaper'
@@ -67,13 +70,27 @@ export const App: React.FC = () => {
     return () => window.clearInterval(id);
   }, [settings.enableEyeCare, notify]);
 
-  // Global Keyboard Shortcuts
+  // Global Keyboard Shortcuts (Cmd/Ctrl+K, T, N, Alt+1..9)
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault();
         setPaletteOpen(true);
         return;
+      }
+
+      if (e.altKey && !e.metaKey && !e.ctrlKey && /^[1-9]$/.test(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        const link = quickDockLinks[idx];
+        if (link) {
+          e.preventDefault();
+          if (settings.openLinksNewTab) {
+            window.open(link.url, '_blank', 'noopener,noreferrer');
+          } else {
+            window.location.href = link.url;
+          }
+          return;
+        }
       }
 
       const activeEl = document.activeElement;
@@ -94,13 +111,33 @@ export const App: React.FC = () => {
     };
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [setPaletteOpen, setActiveNexusTab, settings.showLocalFriend]);
+  }, [quickDockLinks, setActiveNexusTab, setPaletteOpen, settings.openLinksNewTab, settings.showLocalFriend]);
 
   const isDynamic = settings.bgType === 'wallpaper' && resolvedBgUrl === 'dynamic';
   const isGradient = settings.bgType === 'wallpaper' && resolvedBgUrl.startsWith('linear-gradient');
 
+  const handleContextMenu = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest('input, textarea, [contenteditable="true"]')) return;
+    e.preventDefault();
+    const anchor = target?.closest('[data-ctx]') as HTMLElement | null;
+    const rawKind = anchor?.dataset.ctx;
+    const kind: ContextMenuState['kind'] =
+      rawKind === 'clock' || rawKind === 'board' || rawKind === 'board-link' || rawKind === 'quick-link'
+        ? rawKind
+        : 'canvas';
+    setCtxMenu({
+      mouseX: e.clientX,
+      mouseY: e.clientY,
+      kind,
+      boardId: anchor?.dataset.boardId,
+      linkId: anchor?.dataset.linkId
+    });
+  };
+
   return (
     <Box
+      onContextMenu={handleContextMenu}
       sx={{
         minHeight: '100vh',
         position: 'relative',
@@ -141,7 +178,7 @@ export const App: React.FC = () => {
       {/* Material 3 Navigation Rail */}
       <M3NavigationRail />
 
-      {/* Main Content Shell */}
+      {/* Main Content Shell (stationary right reserve avoids layout shift on rail/panel toggle) */}
       <Box
         sx={{
           position: 'relative',
@@ -149,7 +186,7 @@ export const App: React.FC = () => {
           display: 'flex',
           flexDirection: 'column',
           minHeight: '100vh',
-          pr: { xs: 0, md: '84px' }
+          pr: { xs: 0, md: '68px' }
         }}
       >
         <TopBar />
@@ -162,9 +199,7 @@ export const App: React.FC = () => {
             flexDirection: 'column',
             justifyContent: 'center',
             px: { xs: 2, sm: 3, md: 4 },
-            py: { xs: 2, md: 3 },
-            pr: { md: settings.showLocalFriend && deckOpen ? '428px' : 4 },
-            transition: 'padding-right 0.28s cubic-bezier(0.2, 0, 0, 1)'
+            py: { xs: 2, md: 3 }
           }}
         >
           <Box
@@ -175,10 +210,11 @@ export const App: React.FC = () => {
               display: 'flex',
               flexDirection: 'column',
               alignItems: 'center',
-              gap: 3
+              gap: 2.75
             }}
           >
             <HeroStage />
+            <WorldClockStrip />
             <QuickShortcutsRow />
             <WorkspaceBoards />
           </Box>
@@ -202,6 +238,7 @@ export const App: React.FC = () => {
       <AddLinkDialog />
       <CityPickerDialog />
       <PromptConfirmDialog />
+      <CustomContextMenu state={ctxMenu} onClose={() => setCtxMenu(null)} />
     </Box>
   );
 };

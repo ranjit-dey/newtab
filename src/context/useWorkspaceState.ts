@@ -387,6 +387,20 @@ export function useWorkspaceState() {
     });
   }, []);
 
+  const reorderQuickDockLinks = useCallback((fromId: string, toId: string) => {
+    if (!fromId || !toId || fromId === toId) return;
+    setQuickDockLinks((prev) => {
+      const fromIdx = prev.findIndex((l) => l.id === fromId);
+      const toIdx = prev.findIndex((l) => l.id === toId);
+      if (fromIdx === -1 || toIdx === -1) return prev;
+      const next = [...prev];
+      const [item] = next.splice(fromIdx, 1);
+      next.splice(toIdx, 0, item);
+      StorageService.set({ quick_dock_links: next });
+      return next;
+    });
+  }, []);
+
   const toggleCompactMode = useCallback(() => {
     setCompactMode((prev) => {
       const next = !prev;
@@ -400,6 +414,7 @@ export function useWorkspaceState() {
     quickDockLinks,
     addQuickDockLink,
     removeQuickDockLink,
+    reorderQuickDockLinks,
     activePageId,
     setActivePageId,
     addPage,

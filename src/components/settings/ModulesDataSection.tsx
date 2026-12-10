@@ -17,6 +17,9 @@ const BACKUP_KEYS = [
   'workspace_privacy_blur',
   'workspace_compact_mode',
   'quick_dock_links',
+  'world_clock_zones',
+  'custom_rss_url',
+  'google_apps_favorites',
   'todos',
   'habits',
   'habits_last_date',
@@ -35,14 +38,20 @@ export const ModulesSection: React.FC = () => {
   const { settings, updateSettings } = useApp();
 
   const modules: readonly [keyof typeof settings, string, string][] = [
-    ['showWeather', 'Weather Capsule', 'At-a-Glance local weather in header'],
+    ['showSidebar', 'Right Navigation Sidebar', 'Show docked Material 3 navigation rail on right edge'],
+    ['showWeather', 'Weather Forecast Pill', 'Header temperature with hourly & 5-day outlook popover'],
     ['showClock', 'Hero Clock & Date', 'Main expressive timepiece and date pill'],
     ['showGreeting', 'Personalized Greeting', 'Time-of-day salutation with editable name'],
-    ['showSearch', 'Search Omnibar', 'Web search, AI shortcuts, live math & unit converter'],
-    ['showQuickDock', 'Quick Shortcuts Row (Below Search)', 'Pinned speed-dial shortcuts directly below search bar'],
-    ['showShortcuts', 'Workspace Pages & Boards', 'Drag-and-drop bookmark collections'],
+    ['showWorldClock', 'World Clock Strip', 'Multi-timezone horizontal clock pills below hero'],
+    ['showSearch', 'Search Omnibar', 'Web search, Chrome tabs/bookmarks, math & unit converter'],
+    ['showQuickDock', 'Quick Shortcuts Row (Below Search)', 'Drag-to-reorder shortcuts row directly below search bar'],
+    ['showShortcutNames', 'Show Shortcut Labels', 'Display titles under shortcut icons & board items'],
+    ['showShortcutIndexes', 'Show Keyboard Badges (Alt + 1..9)', 'Quick-launch badges on shortcuts row below search'],
+    ['showPagesBar', 'Workspace Pages Bar', 'Switch between workspace pages above your boards'],
+    ['showShortcuts', 'Visual Bookmark Boards', 'Drag-and-drop bookmark board collections'],
     ['showQuotes', 'Daily Quote Footer', 'Curated wisdom pill at bottom of canvas'],
-    ['showLocalFriend', 'Nexus Productivity Sheet', 'Pulse peers, Focus timer, Tasks, Notes & Sounds']
+    ['showNewsFeed', 'Tech & RSS Digest in Sidebar', 'Hacker News, Dev.to & custom RSS feed reader'],
+    ['showLocalFriend', 'Productivity Panes (Pulse, Focus, Tasks, Notes, Sounds)', 'Show collaborative & focus modules in sidebar']
   ];
 
   return (

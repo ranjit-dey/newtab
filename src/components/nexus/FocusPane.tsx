@@ -22,6 +22,7 @@ import { useApp } from '../../context/AppContext';
 import { useNotify } from '../../context/NotificationContext';
 import { StorageService } from '../../services/storage';
 import { soundscapeEngine, type SoundTrackType } from '../../services/soundscapes';
+import { FocusWeeklyChart } from './FocusWeeklyChart';
 
 type TimerMode = 'pomodoro' | 'short' | 'long' | 'custom';
 
@@ -429,6 +430,8 @@ export const FocusPane: React.FC = () => {
           </Box>
         </Box>
       </Box>
+
+      <FocusWeeklyChart todayCount={completedToday} />
     </Box>
   );
 };

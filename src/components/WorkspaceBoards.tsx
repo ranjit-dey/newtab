@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Chip,
+  Collapse,
   IconButton,
   Tooltip,
   Typography
@@ -47,16 +48,24 @@ export const WorkspaceBoards: React.FC = () => {
   const [dragItem, setDragItem] = useState<{ linkId: string; fromBoardId: string } | null>(null);
   const [dragOverBoardId, setDragOverBoardId] = useState<string | null>(null);
 
-  if (!settings.showShortcuts) return null;
-
   const activePage = pages.find((p) => p.id === activePageId) || pages[0];
   if (!activePage) return null;
 
   return (
-    <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2.25 }}>
-      {/* M3 Expressive Connected Page Selector + Action Pill */}
-      <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 1.25 }}>
-        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
+    <Collapse in={settings.showShortcuts} timeout={260} unmountOnExit sx={{ width: '100%' }}>
+      <Box sx={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 2.25 }}>
+        {/* M3 Expressive Connected Page Selector + Action Pill */}
+        <Box
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: settings.showPagesBar ? 'space-between' : 'flex-end',
+            flexWrap: 'wrap',
+            gap: 1.25
+          }}
+        >
+          {settings.showPagesBar && (
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
           <Box sx={{ display: 'inline-flex', alignItems: 'center', gap: '3px', maxWidth: '100%', overflowX: 'auto' }}>
             {pages.map((p, idx) => {
               const selected = p.id === activePage.id;
@@ -147,9 +156,10 @@ export const WorkspaceBoards: React.FC = () => {
           >
             Page
           </Button>
-        </Box>
+          </Box>
+          )}
 
-        <Button
+          <Button
           size="small"
           startIcon={<AddRoundedIcon />}
           onClick={() =>
@@ -184,6 +194,8 @@ export const WorkspaceBoards: React.FC = () => {
         {activePage.boards.map((board) => (
           <Card
             key={board.id}
+            data-ctx="board"
+            data-board-id={board.id}
             onDragOver={(e) => {
               e.preventDefault();
               setDragOverBoardId(board.id);
@@ -258,7 +270,8 @@ export const WorkspaceBoards: React.FC = () => {
             <Box
               sx={{
                 display: 'flex',
-                flexDirection: 'column',
+                flexDirection: settings.showShortcutNames ? 'column' : 'row',
+                flexWrap: settings.showShortcutNames ? 'nowrap' : 'wrap',
                 gap: 0.85,
                 minHeight: 40,
                 filter: privacyBlur ? 'blur(8px)' : 'none',
@@ -267,80 +280,93 @@ export const WorkspaceBoards: React.FC = () => {
               }}
             >
               {board.links.map((link) => (
-                <Box
-                  key={link.id}
-                  component="a"
-                  href={link.url}
-                  target={settings.openLinksNewTab ? '_blank' : undefined}
-                  rel={settings.openLinksNewTab ? 'noopener noreferrer' : undefined}
-                  draggable
-                  onDragStart={() => setDragItem({ linkId: link.id, fromBoardId: board.id })}
-                  onDragEnd={() => setDragItem(null)}
-                  onDragOver={(e: React.DragEvent) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                  }}
-                  onDrop={(e: React.DragEvent) => {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    setDragOverBoardId(null);
-                    if (dragItem && dragItem.linkId !== link.id) {
-                      moveBookmark(dragItem.linkId, dragItem.fromBoardId, board.id, link.id);
-                      setDragItem(null);
-                    }
-                  }}
-                  sx={(theme) => ({
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 1.5,
-                    px: compactMode ? 1.25 : 1.5,
-                    py: compactMode ? 0.65 : 1.05,
-                    borderRadius: '18px',
-                    textDecoration: 'none',
-                    color: 'text.primary',
-                    bgcolor: theme.md3.surfaceContainer,
-                    transition: 'transform 0.18s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease',
-                    '&:hover': {
-                      bgcolor: theme.md3.surfaceContainerHigh,
-                      transform: 'translateY(-1px)',
-                      '& .link-del': { opacity: 1 }
-                    }
-                  })}
-                >
-                  <FaviconThumb
-                    url={link.url}
-                    title={link.title}
-                    shape={settings.shortcutShape}
-                    compact={compactMode}
-                  />
-                  <Box sx={{ minWidth: 0, flex: 1 }}>
-                    <Typography sx={{ fontWeight: 600, display: 'block', fontSize: '0.85rem' }} variant="caption" noWrap>
-                      {link.title}
-                    </Typography>
-                    {!compactMode && (
-                      <Typography sx={{ display: 'block', fontSize: '0.7rem' }} variant="caption" color="text.secondary" noWrap>
-                        {getDomainLabel(link.url)}
-                      </Typography>
-                    )}
-                  </Box>
-                  <IconButton
-                    size="small"
-                    className="link-del"
-                    onClick={(e) => {
+                <Tooltip key={link.id} title={settings.showShortcutNames ? '' : link.title} disableHoverListener={settings.showShortcutNames}>
+                  <Box
+                    data-ctx="board-link"
+                    data-board-id={board.id}
+                    data-link-id={link.id}
+                    component="a"
+                    href={link.url}
+                    target={settings.openLinksNewTab ? '_blank' : undefined}
+                    rel={settings.openLinksNewTab ? 'noopener noreferrer' : undefined}
+                    draggable
+                    onDragStart={() => setDragItem({ linkId: link.id, fromBoardId: board.id })}
+                    onDragEnd={() => setDragItem(null)}
+                    onDragOver={(e: React.DragEvent) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      removeBookmark(board.id, link.id);
                     }}
-                    sx={{ opacity: 0, transition: 'opacity 0.15s ease', p: 0.45 }}
+                    onDrop={(e: React.DragEvent) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      setDragOverBoardId(null);
+                      if (dragItem && dragItem.linkId !== link.id) {
+                        moveBookmark(dragItem.linkId, dragItem.fromBoardId, board.id, link.id);
+                        setDragItem(null);
+                      }
+                    }}
+                    sx={(theme) => ({
+                      position: 'relative',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: settings.showShortcutNames ? 1.5 : 0,
+                      px: settings.showShortcutNames ? (compactMode ? 1.25 : 1.5) : 1.1,
+                      py: settings.showShortcutNames ? (compactMode ? 0.65 : 1.05) : 1.1,
+                      borderRadius: '18px',
+                      textDecoration: 'none',
+                      color: 'text.primary',
+                      bgcolor: theme.md3.surfaceContainer,
+                      transition: 'transform 0.18s cubic-bezier(0.2, 0, 0, 1), background-color 0.18s ease',
+                      '&:hover': {
+                        bgcolor: theme.md3.surfaceContainerHigh,
+                        transform: 'translateY(-1px)',
+                        '& .link-del': { opacity: 1 }
+                      }
+                    })}
                   >
-                    <CloseRoundedIcon sx={{ fontSize: 15 }} />
-                  </IconButton>
-                </Box>
+                    <FaviconThumb
+                      url={link.url}
+                      title={link.title}
+                      shape={settings.shortcutShape}
+                      compact={compactMode}
+                    />
+                    {settings.showShortcutNames && (
+                      <Box sx={{ minWidth: 0, flex: 1 }}>
+                        <Typography sx={{ fontWeight: 600, display: 'block', fontSize: '0.85rem' }} variant="caption" noWrap>
+                          {link.title}
+                        </Typography>
+                        {!compactMode && (
+                          <Typography sx={{ display: 'block', fontSize: '0.7rem' }} variant="caption" color="text.secondary" noWrap>
+                            {getDomainLabel(link.url)}
+                          </Typography>
+                        )}
+                      </Box>
+                    )}
+                    <IconButton
+                      size="small"
+                      className="link-del"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        removeBookmark(board.id, link.id);
+                      }}
+                      sx={{
+                        ...(settings.showShortcutNames ? {} : { position: 'absolute', top: -4, right: -4 }),
+                        opacity: 0,
+                        transition: 'opacity 0.15s ease',
+                        p: 0.35
+                      }}
+                    >
+                      <CloseRoundedIcon sx={{ fontSize: 13 }} />
+                    </IconButton>
+                  </Box>
+                </Tooltip>
               ))}
             </Box>
           </Card>
         ))}
       </Box>
-    </Box>
+      </Box>
+    </Collapse>
   );
 };

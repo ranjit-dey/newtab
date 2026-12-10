@@ -1,5 +1,6 @@
 import { createTheme } from '@mui/material/styles';
 import { MD3_PALETTES, type Md3PaletteKey } from './tokens';
+import { buildMonetPaletteFromHex } from '../services/colorExtractor';
 
 declare module '@mui/material/styles' {
   interface Theme {
@@ -29,9 +30,13 @@ declare module '@mui/material/styles' {
 export function createAppTheme(
   paletteKey: Md3PaletteKey,
   resolvedMode: 'dark' | 'light',
-  enableUiBlur: boolean
+  enableUiBlur: boolean,
+  monetSeedHex = '#7d4495'
 ) {
-  const paletteGroup = MD3_PALETTES[paletteKey] || MD3_PALETTES.plum;
+  const paletteGroup =
+    paletteKey === 'monet'
+      ? buildMonetPaletteFromHex(monetSeedHex)
+      : MD3_PALETTES[paletteKey as Exclude<Md3PaletteKey, 'monet'>] || MD3_PALETTES.plum;
   const t = paletteGroup[resolvedMode];
 
   const paperBg = enableUiBlur ? t.surfaceGlass : t.surfaceContainer;
@@ -140,9 +145,9 @@ export function createAppTheme(
         styleOverrides: {
           paper: {
             backgroundImage: 'none',
-            backgroundColor: t.surfaceContainer,
-            backdropFilter: enableUiBlur ? 'blur(34px)' : 'none',
-            WebkitBackdropFilter: enableUiBlur ? 'blur(34px)' : 'none',
+            backgroundColor: enableUiBlur ? t.surfaceGlass : t.surfaceContainer,
+            backdropFilter: enableUiBlur ? 'blur(34px) saturate(160%)' : 'none',
+            WebkitBackdropFilter: enableUiBlur ? 'blur(34px) saturate(160%)' : 'none',
             border: `1px solid ${t.outlineVariant}`,
             borderRadius: 28,
             boxShadow: '0 24px 64px rgba(0, 0, 0, 0.36)'
@@ -153,9 +158,9 @@ export function createAppTheme(
         styleOverrides: {
           paper: {
             backgroundImage: 'none',
-            backgroundColor: t.surfaceContainerHigh,
-            backdropFilter: enableUiBlur ? 'blur(28px)' : 'none',
-            WebkitBackdropFilter: enableUiBlur ? 'blur(28px)' : 'none',
+            backgroundColor: enableUiBlur ? t.surfaceGlassHigh : t.surfaceContainerHigh,
+            backdropFilter: enableUiBlur ? 'blur(28px) saturate(155%)' : 'none',
+            WebkitBackdropFilter: enableUiBlur ? 'blur(28px) saturate(155%)' : 'none',
             border: `1px solid ${t.outlineVariant}`,
             borderRadius: 24,
             boxShadow: '0 16px 40px rgba(0, 0, 0, 0.28)'
@@ -166,8 +171,10 @@ export function createAppTheme(
         styleOverrides: {
           paper: {
             backgroundImage: 'none',
-            backgroundColor: t.surfaceContainerHigh,
-            borderRadius: 20,
+            backgroundColor: enableUiBlur ? t.surfaceGlassHigh : t.surfaceContainerHigh,
+            backdropFilter: enableUiBlur ? 'blur(28px) saturate(155%)' : 'none',
+            WebkitBackdropFilter: enableUiBlur ? 'blur(28px) saturate(155%)' : 'none',
+            borderRadius: 22,
             border: `1px solid ${t.outlineVariant}`,
             boxShadow: '0 14px 36px rgba(0, 0, 0, 0.28)'
           }

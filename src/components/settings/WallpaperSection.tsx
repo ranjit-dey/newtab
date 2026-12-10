@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Box, Button, Chip, Slider, Stack, TextField, Typography } from '@mui/material';
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded';
 import UploadFileRoundedIcon from '@mui/icons-material/UploadFileRounded';
+import AutoAwesomeRoundedIcon from '@mui/icons-material/AutoAwesomeRounded';
 import { useApp } from '../../context/AppContext';
 import { useNotify } from '../../context/NotificationContext';
 import { SOLID_COLOR_PRESETS, WALLPAPER_PRESETS } from '../../types/app';
@@ -43,7 +44,7 @@ async function compressWallpaperFile(file: File): Promise<string> {
 }
 
 export const WallpaperSection: React.FC = () => {
-  const { settings, updateSettings } = useApp();
+  const { settings, updateSettings, extractWallpaperMonet } = useApp();
   const { notify } = useNotify();
 
   const [wpCategory, setWpCategory] = useState<(typeof WALLPAPER_CATEGORIES)[number]>('all');
@@ -206,6 +207,21 @@ export const WallpaperSection: React.FC = () => {
                 Upload
               </Button>
             </Stack>
+            <Button
+              size="small"
+              startIcon={<AutoAwesomeRoundedIcon sx={{ fontSize: 15 }} />}
+              onClick={async () => {
+                await extractWallpaperMonet();
+                notify({ title: 'Pixel Monet Applied', message: 'UI palette synced to active wallpaper.', type: 'success', recordHistory: false, duration: 2200 });
+              }}
+              sx={(theme) => ({
+                mt: 1.25,
+                bgcolor: theme.md3.primaryContainer,
+                color: theme.md3.onPrimaryContainer
+              })}
+            >
+              Match UI Palette to Current Wallpaper (Monet)
+            </Button>
           </Box>
 
           <Box sx={(theme) => ({ p: 2.25, borderRadius: '22px', bgcolor: theme.md3.surfaceContainer })}>
